@@ -2052,7 +2052,7 @@ object MihomoConnectionOptionsPatcher {
 object MihomoDpiBypassPatcher {
     /**
      * beta220: `finalMask=tlshello-…` (the Irancell «F&F» recipe) is an Xray TLS-ClientHello fragmentation option.
-     * The Cat core (mihomo v1.19.30) has no such field — its option decoder silently ignores unknown keys, so the
+     * The Cat core (mihomo v1.19.34) has no such field — its option decoder silently ignores unknown keys, so the
      * `final-mask` line in the YAML did nothing. Those proxies are now dialled through the app's own fragmenting
      * proxy (ByeByeDPI, carrier preset), which is what the recipe asks for. Other proxies are left alone.
      */

@@ -76,7 +76,7 @@ compiler runs in CI's fail-fast `:app:compileDebugKotlin` step.
 - `app/src/main/assets/panels/` — bundled worker JS for the built-in panel.
 - `app/src/main/cpp/` — JNI bridge that loads libclash.so (the Mihomo core).
 - `SubConv/` — share-link parsing library.
-- `scripts/build-flclash-core.sh` — pinned Mihomo v1.19.30 + FlClash JNI build.
+- `scripts/build-flclash-core.sh` — pinned Mihomo v1.19.34 + FlClash JNI build.
 - `scripts/panels/cat-panel.test.mjs` — Node test harness for the built-in
   Cat Panel worker (no dependencies: `node scripts/panels/cat-panel.test.mjs`).
 - `scripts/panels/preview-server.mjs` — serves the worker locally (panel + API).

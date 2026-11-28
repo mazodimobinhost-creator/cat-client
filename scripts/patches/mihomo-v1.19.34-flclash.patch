@@ -1,5 +1,5 @@
 diff --git a/adapter/adapter.go b/adapter/adapter.go
-index 6f20c08..22054f0 100644
+index 422232b..1b2a8dd 100644
 --- a/adapter/adapter.go
 +++ b/adapter/adapter.go
 @@ -167,6 +167,10 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
@@ -14,7 +14,7 @@ index 6f20c08..22054f0 100644
  		record := C.DelayHistory{Time: time.Now()}
  		if alive {
 diff --git a/adapter/outbound/wireguard.go b/adapter/outbound/wireguard.go
-index b856c5c..e4c784d 100644
+index 54a671e..972966e 100644
 --- a/adapter/outbound/wireguard.go
 +++ b/adapter/outbound/wireguard.go
 @@ -2,10 +2,13 @@ package outbound
@@ -313,7 +313,17 @@ index b856c5c..e4c784d 100644
  type WireGuard struct {
  	*Base
  	bind      *wireguard.ClientBind
-@@ -80,7 +343,8 @@ type WireGuardOption struct {
+@@ -64,6 +327,9 @@ type WireGuard struct {
+ 	connectAddr   M.Socksaddr
+ 	localPrefixes []netip.Prefix
+ 
++	dpiControl        *wireGuardDPIWriteControl
++	initiationPattern wireGuardInitiationPattern
++
+ 	serverAddrMap   map[M.Socksaddr]netip.AddrPort
+ 	serverAddrTime  atomic.TypedValue[time.Time]
+ 	serverAddrMutex sync.Mutex
+@@ -83,7 +349,8 @@ type WireGuardOption struct {
  
  	IPStack IPStackOption `proxy:"ip-stack,omitempty"`
  
@@ -323,7 +333,7 @@ index b856c5c..e4c784d 100644
  
  	Peers []WireGuardPeerOption `proxy:"peers,omitempty"`
  
-@@ -288,6 +552,16 @@ func newWireguardDevice(stack ipStack) (wireguardDevice, error) {
+@@ -295,6 +562,16 @@ func newWireguardDevice(stack ipStack) (wireguardDevice, error) {
  	}, nil
  }
  
@@ -340,7 +350,7 @@ index b856c5c..e4c784d 100644
  type wgSingErrorHandler struct {
  	name string
  }
-@@ -345,6 +619,35 @@ func (option WireGuardOption) Prefixes() ([]netip.Prefix, error) {
+@@ -352,6 +629,35 @@ func (option WireGuardOption) Prefixes() ([]netip.Prefix, error) {
  }
  
  func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
@@ -376,7 +386,7 @@ index b856c5c..e4c784d 100644
  	outbound := &WireGuard{
  		Base: NewBase(BaseOption{
  			Name:         option.Name,
-@@ -359,6 +662,14 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
+@@ -366,6 +672,14 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
  	}
  	outbound.dialer = option.NewDialer(outbound.DialOptions())
  	singDialer := proxydialer.NewSingDialer(proxydialer.NewSlowDownDialer(outbound.dialer, slowdown.New()))
@@ -391,47 +401,53 @@ index b856c5c..e4c784d 100644
  
  	var reserved [3]uint8
  	if len(option.Reserved) > 0 {
-@@ -376,9 +687,8 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
- 			outbound.connectAddr = option.Addr()
+@@ -384,13 +698,14 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
  		}
  	}
--	outbound.bind = wireguard.NewClientBind(context.Background(), wgSingErrorHandler{outbound.Name()}, singDialer, isConnect, outbound.connectAddr.AddrPort(), reserved)
-+	outbound.bind = wireguard.NewClientBind(context.Background(), wgSingErrorHandler{outbound.Name()}, clientDialer, isConnect, outbound.connectAddr.AddrPort(), reserved)
+ 	outbound.runCtx, outbound.runCancel = context.WithCancel(context.Background())
+-	outbound.bind = wireguard.NewClientBind(outbound.runCtx, wgSingErrorHandler{outbound.Name()}, singDialer, isConnect, outbound.connectAddr.AddrPort(), reserved)
++	outbound.bind = wireguard.NewClientBind(outbound.runCtx, wgSingErrorHandler{outbound.Name()}, clientDialer, isConnect, outbound.connectAddr.AddrPort(), reserved)
+ 
+ 	if outbound.bind == nil {
+ 		return nil, E.New("failed to create wireguard client bind")
+ 	}
  
 -	var err error
++	outbound.dpiControl = dpiControl
++	outbound.initiationPattern = initiationPattern
  	outbound.localPrefixes, err = option.Prefixes()
  	if err != nil {
  		return nil, err
-@@ -474,15 +784,26 @@ func NewWireGuard(option WireGuardOption) (*WireGuard, error) {
- 			log.SingLogger.Error(fmt.Sprintf("[WG](%s) %s", option.Name, fmt.Sprintf(format, args...)))
+@@ -563,15 +878,26 @@ func (w *WireGuard) init0(ctx context.Context) (err error) {
+ 			log.SingLogger.Error(fmt.Sprintf("[WG](%s) %s", w.option.Name, fmt.Sprintf(format, args...)))
  		},
  	}
-+	deviceBind := wgconn.Bind(outbound.bind)
-+	if dpiOption != nil {
++	deviceBind := wgconn.Bind(w.bind)
++	if w.option.DPIOption != nil {
 +		deviceBind = &wireGuardDPIBind{
 +			Bind:      deviceBind,
-+			option:    *dpiOption,
-+			pattern:   initiationPattern,
-+			control:   dpiControl,
-+			identity:  option.Name,
++			option:    *w.option.DPIOption,
++			pattern:   w.initiationPattern,
++			control:   w.dpiControl,
++			identity:  w.option.Name,
 +			rotations: make(map[string]uint32),
 +		}
 +	}
- 	if option.AmneziaWGOption != nil {
- 		outbound.bind.SetParseReserved(false) // AmneziaWG don't need parse reserved
- 		if option.AmneziaWGOption.Version == 3 {
--			outbound.device = amneziav3.NewDevice(outbound.tunDevice, outbound.bind, logger, option.Workers)
-+			outbound.device = amneziav3.NewDevice(outbound.tunDevice, deviceBind, logger, option.Workers)
+ 	var wgDevice wireguardGoDevice
+ 	if w.option.AmneziaWGOption != nil {
+ 		if w.option.AmneziaWGOption.Version == 3 {
+-			wgDevice = amneziav3.NewDevice(tunDevice, w.bind, logger, w.option.Workers)
++			wgDevice = amneziav3.NewDevice(tunDevice, deviceBind, logger, w.option.Workers)
  		} else {
--			outbound.device = amnezia.NewDevice(outbound.tunDevice, outbound.bind, logger, option.Workers)
-+			outbound.device = amnezia.NewDevice(outbound.tunDevice, deviceBind, logger, option.Workers)
+-			wgDevice = amnezia.NewDevice(tunDevice, w.bind, logger, w.option.Workers)
++			wgDevice = amnezia.NewDevice(tunDevice, deviceBind, logger, w.option.Workers)
  		}
  	} else {
--		outbound.device = device.NewDevice(outbound.tunDevice, outbound.bind, logger, option.Workers)
-+		outbound.device = device.NewDevice(outbound.tunDevice, deviceBind, logger, option.Workers)
+-		wgDevice = device.NewDevice(tunDevice, w.bind, logger, w.option.Workers)
++		wgDevice = device.NewDevice(tunDevice, deviceBind, logger, w.option.Workers)
  	}
- 
- 	var has6 bool
+ 	defer func() {
+ 		if err != nil {
 diff --git a/adapter/outbound/wireguard_dpi_ttl_other.go b/adapter/outbound/wireguard_dpi_ttl_other.go
 new file mode 100644
 index 0000000..c322d1b
@@ -903,7 +919,7 @@ index 63e6d15..19c5a21 100644
  	}
  	if len(data) == 0 {
 diff --git a/config/config.go b/config/config.go
-index 45efb29..26ec59a 100644
+index cc8c101..0d88d4a 100644
 --- a/config/config.go
 +++ b/config/config.go
 @@ -28,6 +28,7 @@ import (
@@ -914,7 +930,7 @@ index 45efb29..26ec59a 100644
  	P "github.com/metacubex/mihomo/constant/provider"
  	snifferTypes "github.com/metacubex/mihomo/constant/sniffer"
  	"github.com/metacubex/mihomo/dns"
-@@ -609,7 +610,11 @@ func UnmarshalRawConfig(buf []byte) (*RawConfig, error) {
+@@ -615,7 +616,11 @@ func UnmarshalRawConfig(buf []byte) (*RawConfig, error) {
  		return nil, fmt.Errorf("decrypt config error: %w", err)
  	}
  
@@ -927,7 +943,7 @@ index 45efb29..26ec59a 100644
  		return nil, err
  	}
  
-@@ -989,6 +994,7 @@ func parseProxies(cfg *RawConfig) (proxies map[string]C.Proxy, providersMap map[
+@@ -995,6 +1000,7 @@ func parseProxies(cfg *RawConfig) (proxies map[string]C.Proxy, providersMap map[
  		return nil, nil, err
  	}
  
@@ -1100,10 +1116,10 @@ index 0000000..ccba671
 +	}
 +}
 diff --git a/constant/adapters.go b/constant/adapters.go
-index a28ac54..0cf51f5 100644
+index 9b0b70c..ffb1f2a 100644
 --- a/constant/adapters.go
 +++ b/constant/adapters.go
-@@ -61,9 +61,10 @@ const (
+@@ -62,9 +62,10 @@ const (
  	DefaultUDPTimeout = dialer.DefaultUDPTimeout
  	DefaultDropTime   = 12 * DefaultTCPTimeout
  	DefaultTLSTimeout = DefaultTCPTimeout
@@ -1160,7 +1176,7 @@ index f7ef082..0000000
 -
 -const CMFA = false
 diff --git a/constant/features/tags.go b/constant/features/tags.go
-index 524c4d7..ac12385 100644
+index bf27c24..4c90ac2 100644
 --- a/constant/features/tags.go
 +++ b/constant/features/tags.go
 @@ -1,9 +1,6 @@
@@ -1432,10 +1448,10 @@ index 0000000..a755844
 +	}
 +}
 diff --git a/listener/sing_tun/server.go b/listener/sing_tun/server.go
-index 3e5ef59..281f634 100644
+index 5415b25..3373a46 100644
 --- a/listener/sing_tun/server.go
 +++ b/listener/sing_tun/server.go
-@@ -469,12 +469,6 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
+@@ -477,12 +477,6 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
  		}
  
  	}

@@ -4,6 +4,16 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta329] — 2026-11-28 (Panel 6.93.0)
+
+Owner: lower real RTT, ship Mihomo v1.19.34.
+
+### Changed
+- **Mihomo** `v1.19.30` → `v1.19.34` (TUN auto-route fix, TFO on current Go, HTTP CONNECT leftover bytes). FlClash AWG3/DPI patches ported onto the new lazy-init WireGuard. EasyTier stays off (`no_easytier`) — Cat has no EasyTier UI.
+- **TUN stack:** `gvisor` → `mixed` so TCP uses the system stack (Clash Meta default). UDP still gvisor.
+- **Sniffing** on by default (route-only) so Iran-direct/ads apply to apps that skip system DNS.
+- **Panel remarks:** scanner RTT is appended when known (`· 45ms`). Line test still only *suggests* Fragment.
+
 ## [1.10.0-beta328] — 2026-11-28 (Panel 6.93.0)
 
 Owner: connect like Aras / v2rayNG / V2Box / PatchNG — last saved node, TUN up, stay up.

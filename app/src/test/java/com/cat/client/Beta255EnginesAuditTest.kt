@@ -10,7 +10,7 @@ import java.io.File
  * beta255: audit of Cat Warp / Psiphon / Xray / panel pins.
  * Xray-core v26.11.9 (MPTCP stays off — IPv4 MPTCP kernel bug).
  * Aether stays 2.4.0 (WhiteAestherMobile v1.15.0): v1.15.1 is their Worker/proxy UI, which Cat already has.
- * Psiphon Android library is already the latest 2.0.42. Mihomo stays v1.19.30 (custom FlClash patches).
+ * Psiphon Android library is already the latest 2.0.42. Mihomo is v1.19.34 (custom FlClash patches).
  */
 class Beta255EnginesAuditTest {
     private fun root(): File = listOf(File("."), File("..")).first { File(it, "scripts/build-xray-core.sh").isFile }
@@ -50,5 +50,16 @@ class Beta255EnginesAuditTest {
         assertTrue("a second start stops the previous tunnel instead of ignoring the request", service.contains("if (tunnel != null) stopCarrier()"))
         val client = File(src(), "PsiphonCarrierClient.kt").readText()
         assertTrue(client.contains("if (bound) close()"))
+    }
+
+    @Test
+    fun mihomoIsRebasedTo11934WithFlClashPatches() {
+        val script = File(root(), "scripts/build-flclash-core.sh").readText()
+        assertTrue(script.contains("MIHOMO_VERSION=\"v1.19.34\""))
+        assertTrue(script.contains("0455d0d28c4526937380505153e65a843d8612e8"))
+        assertTrue(script.contains("mihomo-v1.19.34-flclash.patch"))
+        assertTrue(script.contains("-tags=with_gvisor,no_easytier"))
+        assertTrue(File(root(), "scripts/patches/mihomo-v1.19.34-flclash.patch").isFile)
+        assertFalse(File(root(), "scripts/patches/mihomo-v1.19.30-flclash.patch").isFile)
     }
 }

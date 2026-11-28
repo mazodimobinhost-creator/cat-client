@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * beta220: Irancell «F&F» (`finalMask=tlshello-0-len`) is an Xray option the Cat core (mihomo v1.19.30) does not have —
+ * beta220: Irancell «F&F» (`finalMask=tlshello-0-len`) is an Xray option the Cat core (mihomo v1.19.34) does not have —
  * its decoder silently drops unknown keys. Proxies carrying it are now dialled through the local fragmenting proxy.
  */
 class Beta220FinalMaskTest {
