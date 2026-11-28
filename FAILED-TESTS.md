@@ -6,7 +6,7 @@
 # Subtest: scripts/panels/cat-panel.test.mjs
 not ok 15 - scripts/panels/cat-panel.test.mjs
   ---
-  duration_ms: 1735.143337
+  duration_ms: 1703.488052
   type: 'test'
   location: '/home/runner/work/cat-client/cat-client/scripts/panels/cat-panel.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -28,7 +28,7 @@ not ok 15 - scripts/panels/cat-panel.test.mjs
 # Subtest: scripts/panels/panel-dom.test.mjs
 not ok 47 - scripts/panels/panel-dom.test.mjs
   ---
-  duration_ms: 13217.864266
+  duration_ms: 13013.344813
   type: 'test'
   location: '/home/runner/work/cat-client/cat-client/scripts/panels/panel-dom.test.mjs:1:1'
   failureType: 'testCodeFailure'
