@@ -4312,7 +4312,9 @@ class CatClientVpnService : VpnService() {
         const val FRONTING_SKIPPED_NOTICE =
             "Fronting IPs failed on this network a moment ago, so the original connection was used first (faster)."
         const val SCAN_DIAGNOSTICS_ENABLED = true
-        const val MIHOMO_TUN_STACK = "gvisor"
+        // mixed = TCP on the system stack (lower RTT than gvisor userspace), UDP still gvisor.
+        // v2rayNG/Clash Meta use this for ping; gvisor added a hop on every packet.
+        const val MIHOMO_TUN_STACK = "mixed"
         const val MIHOMO_TUN_MTU = 9000
         const val AETHER_TUN_MTU = 1280
         const val SSTP_TUN_MTU = 1400

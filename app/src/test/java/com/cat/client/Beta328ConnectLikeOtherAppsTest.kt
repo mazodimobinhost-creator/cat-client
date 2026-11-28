@@ -37,4 +37,11 @@ class Beta328ConnectLikeOtherAppsTest {
         assertFalse(PostConnectHealthPolicy.shouldRecover(2, 10_000L, 0L))
         assertTrue(MihomoRuntimeDefaults.HEALTH_URLS.first().contains("cloudflare.com"))
     }
+
+    @Test
+    fun tunUsesMixedStackForLowerRtt() {
+        val service = src("CatClientVpnService.kt")
+        assertTrue(service.contains("MIHOMO_TUN_STACK = \"mixed\""))
+        assertFalse(service.contains("MIHOMO_TUN_STACK = \"gvisor\""))
+    }
 }

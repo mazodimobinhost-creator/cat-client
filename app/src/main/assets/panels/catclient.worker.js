@@ -12978,7 +12978,7 @@ function plcLoad(){var c=$('#plcCard'),off=$('#plcOff');if(!c)return;api('/api/p
   if(!j||!j.ok||j.platform!=='cf'){c.style.display='none';if(off)off.style.display='';return}
   c.style.display='';if(off)off.style.display='none';PLC.v=PLC.sel=j.value||'off';PLC.regions=j.regions||{};PLC.names=j.names||{};PLC.canApply=!!j.canApply;
   $('#plcTitle').textContent=tx('تغییر ریجن پنل','Change panel region');
-  $('#plcHint').textContent=tx('می‌توانید لوکیشن کانفیگ‌های مستقیم 🌐 را تغییر دهید','You can change the location of the direct 🌐 configs');
+  $('#plcHint').textContent=tx('می‌توانید لوکیشن کانفیگ‌های مستقیم 🌐 را تغییر دهید. برای پینگ کمتر همان «پیش‌فرض» بماند (ورکر نزدیک تو). ریجن دور (آمریکا/آسیا) IP قشنگ می‌دهد ولی پینگ بالا می‌رود.','You can change the location of the direct 🌐 configs. Keep Default for lower ping (Worker next to you). A far region (US/Asia) changes the IP but adds RTT.');
   var now=[tx('تنظیم فعلی: ','Current setting: ')+plcLabel(PLC.v)];
   if(j.live&&j.live.colo)now.push(tx('الان واقعاً در دیتاسنتر ','Really running now in data centre ')+j.live.colo+tx(' اجرا می‌شود',''));
   if(j.header)now.push('cf-placement: '+j.header.kind+'-'+j.header.colo);
