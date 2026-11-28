@@ -801,6 +801,9 @@ let user;
   check('panel version is 6.93.0', T.CAT_PANEL_VERSION === '6.93.0');
   check('line test recommends Cat fragment from this browser’s jitter',
     html.includes('tlPingMe') && readFileSync(workerPath, 'utf8').includes('پیشنهاد کت برای همین خط'));
+  check('scanner RTT is in the remark so the client list shows the fast ones',
+    T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1, 42).includes('42ms') &&
+    !T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1).includes('ms'));
   check('6.87.0 compiles panelPage at isolate startup so a cold GET is not Error 1102',
     readFileSync(workerPath, 'utf8').includes('warmup.workers.dev'));
   check('6.90.0 keeps a compiled panelPage shell and fills only host/uuid',

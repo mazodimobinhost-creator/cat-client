@@ -5868,17 +5868,19 @@ function withCatMark(name) {
   return n.indexOf(CAT_MARK) === 0 ? n : CAT_MARK + ' ' + n;
 }
 
-function configName(proto, addr, port, tls, cc, host, index) {
+function configName(proto, addr, port, tls, cc, host, index, ms) {
   // BPB-style remarks: "🐈‍⬛ 💦 12. VLESS - Clean IP : 8080". Entries on the panel's
   // own address are 🔌 WorkerOnly; everything else is a clean IP (💦). A country
   // flag (when known) still leads the name so clients can group by country.
+  // Scanner RTT (owner's line) is appended when known so the app list shows the fast ones.
   const protoName = proto === 'vless' ? 'VLESS' : 'TROJAN';
   const isWorker = !!host && String(addr).toLowerCase().replace(/^\[/, '').replace(/\]$/, '') === String(host).toLowerCase();
   const isVercelEdge = !isWorker && VERCEL_EDGE_NAMES.includes(String(addr).toLowerCase());
   const isHostIp = !isWorker && !isVercelEdge && !!host && nodeHostIpsCached(host).includes(String(addr));
   const label = (isWorker ? 'WorkerOnly' : (isVercelEdge ? 'Vercel Edge' : (isHostIp ? 'Server IP' : 'Clean IP'))) + (tls ? ' TLS' : '');
   const n = index ? index + '. ' : '';
-  return withCatMark((cc ? flagOf(cc) + ' ' : '') + (isWorker ? '🔌 ' : (isVercelEdge ? '▲ ' : (isHostIp ? '🏠 ' : '💦 '))) + n + protoName + ' - ' + label + ' : ' + port);
+  const ping = (Number(ms) > 0 && Number(ms) < 60000) ? ' · ' + Math.round(Number(ms)) + 'ms' : '';
+  return withCatMark((cc ? flagOf(cc) + ' ' : '') + (isWorker ? '🔌 ' : (isVercelEdge ? '▲ ' : (isHostIp ? '🏠 ' : '💦 '))) + n + protoName + ' - ' + label + ' : ' + port + ping);
 }
 
 function wsParams(hostHeader, path, sni, fp, tls, ech, alpn) {
@@ -6153,8 +6155,8 @@ function buildConfigEntries(host, env, settings, uuid, user, q) {
     const bare = addr.slice(0, addr.lastIndexOf(':')).replace(/^\[/, '').replace(/\]$/, '');
     const cc = ccOf(addr);
     const ptls = !PLAIN_PORTS.includes(pin);
-    if (ctx.protocols[PROTO_VLESS]) { vi++; const esni = ptls ? sniFor(vi - 1) : ctx.sni; const nm = configName('vless', bare, pin, ptls, cc, host, vi); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'vless', addr: bare, port: pin, tls: ptls, cc, sni: esni, link: vlessLink(ectx, bare, pin, ptls, cc, { name: nm }), name: nm }); }
-    if (ctx.protocols[TROJAN_KEY]) { ti++; const esni = ptls ? sniFor(ti - 1) : ctx.sni; const tm = configName('trojan', bare, pin, ptls, cc, host, ti); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'trojan', addr: bare, port: pin, tls: ptls, cc, sni: esni, link: trojanLink(ectx, bare, pin, ptls, cc, { name: tm }), name: tm }); }
+    if (ctx.protocols[PROTO_VLESS]) { vi++; const esni = ptls ? sniFor(vi - 1) : ctx.sni; const nm = configName('vless', bare, pin, ptls, cc, host, vi, msOf(addr) || msOf(bare)); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'vless', addr: bare, port: pin, tls: ptls, cc, sni: esni, link: vlessLink(ectx, bare, pin, ptls, cc, { name: nm }), name: nm }); }
+    if (ctx.protocols[TROJAN_KEY]) { ti++; const esni = ptls ? sniFor(ti - 1) : ctx.sni; const tm = configName('trojan', bare, pin, ptls, cc, host, ti, msOf(addr) || msOf(bare)); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'trojan', addr: bare, port: pin, tls: ptls, cc, sni: esni, link: trojanLink(ectx, bare, pin, ptls, cc, { name: tm }), name: tm }); }
   }
   // Interleave: iterate ports in the outer loop so the first N entries span
   // many addresses on 443/80 rather than every port of one address.
@@ -6186,8 +6188,8 @@ function buildConfigEntries(host, env, settings, uuid, user, q) {
       const bare = pin ? addr.slice(0, addr.lastIndexOf(':')).replace(/^\[/, '').replace(/\]$/, '') : addr;
       const cc = ccOf(addr);
       const naddr = (workerDial !== host && bare === String(workerDial)) ? String(host) : bare; // keep the 🔌 WorkerOnly remark on the resolved dial IP
-      if (ctx.protocols[PROTO_VLESS]) { vi++; const esni = tls ? sniFor(vi - 1) : ctx.sni; const nm = configName('vless', naddr, port, tls, cc, host, vi) + (tls ? sniSuffix(esni) : ''); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'vless', addr: bare, port, tls, cc, sni: esni, link: vlessLink(ectx, bare, port, tls, cc, { name: nm }), name: nm }); }
-      if (ctx.protocols[TROJAN_KEY]) { ti++; const esni = tls ? sniFor(ti - 1) : ctx.sni; const tm = configName('trojan', naddr, port, tls, cc, host, ti) + (tls ? sniSuffix(esni) : ''); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'trojan', addr: bare, port, tls, cc, sni: esni, link: trojanLink(ectx, bare, port, tls, cc, { name: tm }), name: tm }); }
+      if (ctx.protocols[PROTO_VLESS]) { vi++; const esni = tls ? sniFor(vi - 1) : ctx.sni; const nm = configName('vless', naddr, port, tls, cc, host, vi, msOf(addr) || msOf(bare)) + (tls ? sniSuffix(esni) : ''); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'vless', addr: bare, port, tls, cc, sni: esni, link: vlessLink(ectx, bare, port, tls, cc, { name: nm }), name: nm }); }
+      if (ctx.protocols[TROJAN_KEY]) { ti++; const esni = tls ? sniFor(ti - 1) : ctx.sni; const tm = configName('trojan', naddr, port, tls, cc, host, ti, msOf(addr) || msOf(bare)) + (tls ? sniSuffix(esni) : ''); const ectx = esni === ctx.sni ? ctx : Object.assign({}, ctx, { sni: esni }); entries.push({ proto: 'trojan', addr: bare, port, tls, cc, sni: esni, link: trojanLink(ectx, bare, port, tls, cc, { name: tm }), name: tm }); }
       waveUsed += entries.length - waveBefore;
       if (entries.length >= limit) break outer;
     }

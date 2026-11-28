@@ -333,7 +333,7 @@ class RoutingModePreferenceStore(context: Context) {
      * beta240 core options other clients carry in their settings (v2rayNG-style «Sniffing», «FakeDNS»,
      * «Append HTTP proxy to VPN»). Defaults keep the behaviour Cat always had.
      */
-    fun isSniffingEnabled(): Boolean = prefs.getBoolean(KEY_SNIFFING, false)
+    fun isSniffingEnabled(): Boolean = prefs.getBoolean(KEY_SNIFFING, true)
     fun saveSniffingEnabled(enabled: Boolean) { prefs.edit().putBoolean(KEY_SNIFFING, enabled).apply() }
 
     /** beta244 «دور زدن تحریم» (AntiSanctionRouting.kt): off by default. */

@@ -112,6 +112,7 @@ class Beta240CoreOptionsTest {
         }
         assertTrue("FakeDNS stays on by default", store.contains("getBoolean(KEY_FAKE_DNS, true)"))
         assertTrue("IPv6 stays on by default so TUN IPv6 is not blackholed", store.contains("getBoolean(KEY_IPV6, true)"))
+        assertTrue("sniffing on: Iran-direct/ads apply to apps that skip system DNS", store.contains("getBoolean(KEY_SNIFFING, true)"))
         val vpn = File(main, "CatClientVpnService.kt").readText()
             .substringAfter("fun establishTun(").substringBefore("applySplitTunnel(builder")
         assertTrue(vpn.contains("isSystemHttpProxyEnabled()"))
