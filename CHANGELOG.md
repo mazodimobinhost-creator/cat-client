@@ -4,6 +4,15 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta328] — 2026-11-28 (Panel 6.93.0)
+
+Owner: connect like Aras / v2rayNG / V2Box / PatchNG — last saved node, TUN up, stay up.
+
+### Changed
+- **Connect:** uses the last imported subscription immediately (no wait for a stale refresh). Split-tunnel Off no longer scans every installed app before TUN.
+- **Connect:** no HTTP 204 / delay test before the tunnel. Other apps pick the node and bring TUN up; ping runs in the background.
+- **Stay connected:** a missed 204 no longer restarts or drops the VPN. Radio blips no longer flip the button back to Connecting.
+
 ## [1.10.0-beta327] — 2026-11-28 (Panel 6.93.0)
 
 Owner: connect like other clients — TUN up without waiting for Google 204.

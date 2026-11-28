@@ -171,6 +171,24 @@ class ConfigRepository(private val context: Context) {
         return runCatching { subscriptionSnapshots.cached(subscriptionId) }.getOrNull()
     }
 
+    /**
+     * Connect path for v2rayNG / V2Box / Aras / PatchNG: use the last imported list immediately.
+     * A stale subscription must not block TUN; refresh runs after Connected.
+     */
+    suspend fun snapshotForVpnConnect(subscriptionId: String): MihomoSubscriptionSnapshot = withContext(Dispatchers.IO) {
+        val cached = runCatching { subscriptionSnapshots.cached(subscriptionId) }.getOrNull()
+        if (cached != null) {
+            pruneProfileCaches(subscriptionId, cached.catalog)
+            DiagnosticLogger.info(
+                context,
+                "subscription.snapshot.connect",
+                "subscription=$subscriptionId origin=cache profiles=${cached.catalog.profiles.size} groups=${cached.summary.groups.size} fetchedAt=${cached.catalog.fetchedAt}",
+            )
+            return@withContext cached
+        }
+        fetchOrCachedMihomoConfig(subscriptionId)
+    }
+
     suspend fun fetchOrCachedMihomoConfig(
         subscriptionId: String = subscriptionStore.readSelectedSubscriptionId(),
     ): MihomoSubscriptionSnapshot = withContext(Dispatchers.IO) {

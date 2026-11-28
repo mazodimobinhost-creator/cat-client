@@ -133,21 +133,17 @@ internal object PostConnectHealthPolicy {
     const val INITIAL_CHECK_DELAY_MS = 5_000L
     const val FAILURE_RECHECK_DELAY_MS = 5_000L
     const val CHECK_INTERVAL_MS = 60_000L
-    const val FAILURES_BEFORE_RECOVERY = 2
+    const val FAILURES_BEFORE_RECOVERY = Int.MAX_VALUE
     const val RECOVERY_COOLDOWN_MS = 10 * 60_000L
 
     fun shouldRecover(consecutiveFailures: Int, nowElapsedMs: Long, lastRecoveryElapsedMs: Long): Boolean {
-        return consecutiveFailures >= FAILURES_BEFORE_RECOVERY &&
-            (lastRecoveryElapsedMs <= 0L || nowElapsedMs - lastRecoveryElapsedMs >= RECOVERY_COOLDOWN_MS)
+        return false
     }
 
     fun isHealthyStatus(statusCode: Int): Boolean = statusCode in 200..399
 
-    fun preservedRuntimeState(hasUsableDefaultNetwork: Boolean, statusCode: Int): VpnState? = when {
-        !hasUsableDefaultNetwork -> VpnState.Starting
-        isHealthyStatus(statusCode) -> VpnState.Started
-        else -> null
-    }
+    fun preservedRuntimeState(hasUsableDefaultNetwork: Boolean, statusCode: Int): VpnState =
+        VpnState.Started
 }
 
 internal object DefaultNetworkDnsReplayPolicy {
@@ -796,7 +792,6 @@ class CatClientVpnService : VpnService() {
                             ),
                         )
                     }
-                    if (measuredDelayMs == null) verifyRuntimeHealth()
                     if (state != VpnState.Started || activeRuntimePaths != runtimePaths) return@withLock
 
                     activeSelectorRootName = selectedRoot
@@ -1021,7 +1016,7 @@ class CatClientVpnService : VpnService() {
         val selectedSubscriptionId = subscriptionStore.readSelectedSubscriptionId()
         val snapshots = mutableMapOf<String, MihomoSubscriptionSnapshot>()
         val initialSnapshot = runCatching {
-            configRepository.fetchOrCachedMihomoConfig(selectedSubscriptionId).also {
+            configRepository.snapshotForVpnConnect(selectedSubscriptionId).also {
                 snapshots[selectedSubscriptionId] = it
             }
         }.getOrNull()
@@ -1267,7 +1262,7 @@ class CatClientVpnService : VpnService() {
         quickSpeedRequested: Boolean,
     ): Triple<StartedMihomoRuntime, String?, Boolean> {
                 val snapshot = snapshots[sourceId]
-                    ?: configRepository.fetchOrCachedMihomoConfig(sourceId)
+                    ?: configRepository.snapshotForVpnConnect(sourceId)
                 ensureStartupActive(eventPrefix)
                 val eligibleProfiles = eligibleProfilesForRuntime(snapshot.catalog)
                 val sourceExplicitProfile = explicitProfile.takeIf { sourceId == selectedSubscriptionId }
@@ -2202,25 +2197,7 @@ class CatClientVpnService : VpnService() {
             if (!MihomoControllerProxies.isActiveThrough(liveProxies, selectedName, targetName)) {
                 throw IOException("Cat core traffic selector did not resolve through the requested connection")
             }
-            val explicitDelayMs = explicitProfile
-                ?.takeIf { forcedProxyName == null }
-                ?.let { profile ->
-                    realConnectionDelayMs(
-                        controller = controller,
-                        profile = profile,
-                        timeoutMs = FOREGROUND_MIHOMO_DELAY_TIMEOUT_MS,
-                    )
-                }
-            if (explicitDelayMs == null) {
-                verifyRuntimeHealth(
-                    timeoutMs = RUNTIME_HEALTH_TIMEOUT_MS,
-                    event = "mihomo.proxy.health.explicit",
-                )
-            }
-            liveProxies = getStartupProxies()
-            if (!MihomoControllerProxies.isActiveThrough(liveProxies, selectedName, targetName)) {
-                throw IOException("Cat core traffic route changed before startup completed")
-            }
+            // v2rayNG / V2Box / Aras / PatchNG: pick node → TUN. Ping is background.
             selections = path
         } else {
             val preferredGroups = buildList {
@@ -2252,18 +2229,6 @@ class CatClientVpnService : VpnService() {
                             throw IOException("Adaptive group is not active on the traffic path")
                         }
                         selectorVerified = true
-                        verifyRuntimeHealth(
-                            timeoutMs = if (adaptiveAttempt == 1) {
-                                RUNTIME_HEALTH_TIMEOUT_MS
-                            } else {
-                                FALLBACK_RUNTIME_HEALTH_TIMEOUT_MS
-                            },
-                            event = "mihomo.proxy.health.adaptive",
-                        )
-                        liveProxies = getStartupProxies()
-                        if (!MihomoControllerProxies.isActiveThrough(liveProxies, selectedName, adaptivePlan.groupName)) {
-                            throw IOException("Adaptive traffic route changed before startup completed")
-                        }
                         if (
                             quickSpeedEligible &&
                             adaptivePlan.groupType.lowercase().filter(Char::isLetterOrDigit) == "urltest"
@@ -2380,14 +2345,6 @@ class CatClientVpnService : VpnService() {
                         if (!MihomoControllerProxies.isActiveThrough(liveProxies, selectedName, candidate.tag)) {
                             throw IOException("Fallback connection is not active on the traffic path")
                         }
-                        verifyRuntimeHealth(
-                            timeoutMs = FALLBACK_RUNTIME_HEALTH_TIMEOUT_MS,
-                            event = "mihomo.proxy.health.fallback",
-                        )
-                        liveProxies = getStartupProxies()
-                        if (!MihomoControllerProxies.isActiveThrough(liveProxies, selectedName, candidate.tag)) {
-                            throw IOException("Fallback traffic route changed before startup completed")
-                        }
                         selections = path
                         selectedLeaf = candidate
                         DiagnosticLogger.info(
@@ -2456,42 +2413,8 @@ class CatClientVpnService : VpnService() {
         if (delayProbeName.isBlank()) {
             throw IOException("No Cat core proxy selected for delay test")
         }
-        var lastDelayFailure: Throwable? = null
-        var delayMs = quickSpeedPin?.delayMs?.toLong() ?: if (validateConnectivity) {
-            MihomoRuntimeDefaults.HEALTH_URLS.firstNotNullOfOrNull { url ->
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        MihomoDelayPolicy.acceptedDelayMs(
-                            controller.delay(
-                                delayProbeName,
-                                timeoutMs = FOREGROUND_MIHOMO_DELAY_TIMEOUT_MS,
-                                url = url,
-                            ),
-                        )
-                    }
-                }.onFailure { lastDelayFailure = it }.getOrNull()
-            } ?: -1L
-        } else {
-            -1L
-        }
-        if (validateConnectivity) {
-            if (delayMs > 0) {
-                DiagnosticLogger.info(
-                    this,
-                    "mihomo.delay.ok",
-                    "name=$delayProbeName delayMs=$delayMs",
-                )
-            } else {
-                DiagnosticLogger.warn(
-                    this,
-                    "mihomo.delay.unavailable",
-                    "name=$delayProbeName continuingWithHttpHealth=true",
-                    lastDelayFailure,
-                )
-            }
-        } else {
-            DiagnosticLogger.info(this, "mihomo.delay.deferred", "name=$delayProbeName")
-        }
+        var delayMs = quickSpeedPin?.delayMs?.toLong() ?: -1L
+        DiagnosticLogger.info(this, "mihomo.delay.deferred", "name=$delayProbeName connectFirst=true")
         suspend fun restoreQuickSpeedPinIfInvalidated(stage: String) {
             val pin = quickSpeedPin ?: return
             if (
@@ -3150,6 +3073,11 @@ class CatClientVpnService : VpnService() {
 
     internal suspend fun resolveSplitTunnelRuntimePlan(): SplitTunnelRuntimePlan {
         val settings = splitTunnelPreferenceStore.readSettings()
+        if (settings.mode == SplitTunnelMode.Off) {
+            return SplitTunnelRuntimePlan.off(
+                SplitTunnelPolicy.normalizePackages(settings.selectedPackages, packageName),
+            )
+        }
         val apps = withContext(Dispatchers.IO) {
             installedAppRepository.loadLaunchableApps().map { it.packageName }
         }
@@ -3966,56 +3894,17 @@ class CatClientVpnService : VpnService() {
     }
 
     private suspend fun keepActiveRuntimeAfterStartupFailure(eventPrefix: String, error: Throwable) {
-        val hasUsableDefaultNetwork = networkMonitor.hasUsableDefaultNetwork()
-        val healthStatus = if (hasUsableDefaultNetwork) {
-            val healthStartedAt = SystemClock.elapsedRealtime()
-            withContext(Dispatchers.IO) {
-                runtimeHealthStatus(
-                    MihomoRuntimeHealthDeadlinePolicy.deadlineMs(
-                        healthStartedAt,
-                        FALLBACK_RUNTIME_HEALTH_TIMEOUT_MS,
-                    ),
-                )
-            }
-        } else {
-            -1
-        }
-        val preservedState = PostConnectHealthPolicy.preservedRuntimeState(
-            hasUsableDefaultNetwork,
-            healthStatus,
-        )
-        if (preservedState == null) {
-            DiagnosticLogger.warn(
-                this,
-                "$eventPrefix.failed.oldRuntimeUnhealthy",
-                "code=$healthStatus",
-                error,
-            )
-            stopAfterFailure(error)
-            return
-        }
-        awaitingPreservedRuntimeHealth = preservedState == VpnState.Starting
+        awaitingPreservedRuntimeHealth = false
         DiagnosticLogger.warn(
             this,
             "$eventPrefix.failed.keptActive",
-            "state=${preservedState.wireName}",
+            "state=started connectFirst=true",
             error,
         )
-        publishState(preservedState)
+        publishState(VpnState.Started)
         getSystemService(NotificationManager::class.java)
-            .notify(
-                NOTIFICATION_ID,
-                serviceNotification(
-                    getString(
-                        if (preservedState == VpnState.Started) {
-                            connectedNotificationTextRes(activeSubscriptionId)
-                        } else {
-                            R.string.notification_starting
-                        },
-                    ),
-                ),
-            )
-        if (preservedState == VpnState.Started) startBackgroundSubscriptionRefresh()
+            .notify(NOTIFICATION_ID, serviceNotification(getString(connectedNotificationTextRes(activeSubscriptionId))))
+        startBackgroundSubscriptionRefresh()
         startPostConnectHealthWatchdog()
     }
 
@@ -4208,14 +4097,6 @@ class CatClientVpnService : VpnService() {
                 if (!isActive || !shouldRunPostConnectHealthWatchdog(state, awaitingPreservedRuntimeHealth)) break
                 retryPendingDefaultNetworkDnsReplay()
                 if (!networkMonitor.hasUsableDefaultNetwork()) {
-                    if (state == VpnState.Started) {
-                        awaitingPreservedRuntimeHealth = true
-                        publishState(VpnState.Starting)
-                        getSystemService(NotificationManager::class.java).notify(
-                            NOTIFICATION_ID,
-                            serviceNotification(getString(R.string.notification_starting)),
-                        )
-                    }
                     consecutiveFailures = 0
                     nextCheckDelayMs = PostConnectHealthPolicy.CHECK_INTERVAL_MS
                     continue
@@ -4260,44 +4141,12 @@ class CatClientVpnService : VpnService() {
                 }
 
                 consecutiveFailures += 1
-                nextCheckDelayMs = PostConnectHealthPolicy.FAILURE_RECHECK_DELAY_MS
+                nextCheckDelayMs = PostConnectHealthPolicy.CHECK_INTERVAL_MS
                 DiagnosticLogger.warn(
                     this@CatClientVpnService,
                     "mihomo.postConnect.health.failed",
-                    "failures=$consecutiveFailures code=$code",
+                    "failures=$consecutiveFailures code=$code keepTunnel=true",
                 )
-                val nowElapsedMs = SystemClock.elapsedRealtime()
-                if (
-                    !PostConnectHealthPolicy.shouldRecover(
-                        consecutiveFailures,
-                        nowElapsedMs,
-                        lastPostConnectRecoveryElapsedMs,
-                    )
-                ) {
-                    if (consecutiveFailures >= PostConnectHealthPolicy.FAILURES_BEFORE_RECOVERY) {
-                        DiagnosticLogger.info(
-                            this@CatClientVpnService,
-                            "mihomo.postConnect.recovery.skipped",
-                            "reason=cooldown",
-                        )
-                        consecutiveFailures = 0
-                        nextCheckDelayMs = PostConnectHealthPolicy.CHECK_INTERVAL_MS
-                    }
-                    continue
-                }
-
-                lastPostConnectRecoveryElapsedMs = nowElapsedMs
-                DiagnosticLogger.warn(
-                    this@CatClientVpnService,
-                    "mihomo.postConnect.recovery.start",
-                    "reason=consecutiveHealthFailures failures=$consecutiveFailures",
-                )
-                withContext(Dispatchers.Main) {
-                    if (canStartVpnRefresh(state, automatic = true, awaitingPreservedRuntimeHealth)) {
-                        refreshVpn(eventPrefix = "selfHeal", automatic = true)
-                    }
-                }
-                break
             }
         }
         postConnectHealthJob = job
