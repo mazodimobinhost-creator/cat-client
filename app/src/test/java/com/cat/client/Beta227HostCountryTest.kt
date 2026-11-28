@@ -19,7 +19,11 @@ class Beta227HostCountryTest {
         assertEquals(HostRegions.Mode.YOU_PICK, HostRegions.mode(NodeHostPanel.SHIPRR))
         assertEquals(HostRegions.Mode.YOU_PICK, HostRegions.mode(NodeHostPanel.SMARTERASP))
         assertEquals(HostRegions.Mode.YOU_PICK, HostRegions.mode(NodeHostPanel.CLOADY))
-        assertEquals(listOf("Germany", "US East", "US West"), HostRegions.choices(NodeHostPanel.CLOADY).map { it.site })
+        assertEquals(
+            listOf("Germany", "US East", "US West", "US Central", "United Kingdom", "Japan", "India", "Australia"),
+            HostRegions.choices(NodeHostPanel.CLOADY).map { it.site },
+        )
+        assertEquals(8, HostRegions.choices(NodeHostPanel.CLOADY).size)
         assertEquals(HostRegions.Mode.FIXED, HostRegions.mode(NodeHostPanel.KATABUMP))
         assertEquals(HostRegions.Mode.FIXED, HostRegions.mode(NodeHostPanel.LUCITY))
         assertEquals(HostRegions.Mode.HOST_DECIDES, HostRegions.mode(NodeHostPanel.BOTHOSTING))

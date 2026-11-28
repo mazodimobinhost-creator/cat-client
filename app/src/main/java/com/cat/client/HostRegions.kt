@@ -48,6 +48,11 @@ internal object HostRegions {
             Region("eu1", "🇩🇪 آلمان (EU1) — لایهٔ رایگان، پیشنهادی", "🇩🇪 Germany (EU1) — free tier, recommended", "Germany"),
             Region("use1", "🇺🇸 شرق آمریکا (USE1) — لایهٔ رایگان", "🇺🇸 US East (USE1) — free tier", "US East"),
             Region("usw1", "🇺🇸 غرب آمریکا (USW1) — لایهٔ رایگان", "🇺🇸 US West (USW1) — free tier", "US West"),
+            Region("usc1", "🇺🇸 مرکز آمریکا (USC1) — یک ماه آزمایشی", "🇺🇸 US Central (USC1) — one-month trial", "US Central"),
+            Region("uk1", "🇬🇧 بریتانیا (UK1) — یک ماه آزمایشی", "🇬🇧 United Kingdom (UK1) — one-month trial", "United Kingdom"),
+            Region("jpn1", "🇯🇵 ژاپن (JPN1) — یک ماه آزمایشی", "🇯🇵 Japan (JPN1) — one-month trial", "Japan"),
+            Region("ind1", "🇮🇳 هند (IND1) — یک ماه آزمایشی", "🇮🇳 India (IND1) — one-month trial", "India"),
+            Region("aus1", "🇦🇺 استرالیا (AUS1) — یک ماه آزمایشی", "🇦🇺 Australia (AUS1) — one-month trial", "Australia"),
         )
         "bothosting" -> listOf(Region("auto", "🎲 خودکار: معمولاً 🇫🇮 فنلاند یا 🇩🇪 آلمان، گاهی 🇺🇸 آمریکا", "🎲 Automatic: usually 🇫🇮 Finland or 🇩🇪 Germany, sometimes 🇺🇸 USA"))
         else -> emptyList()
