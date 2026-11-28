@@ -298,7 +298,7 @@ check('iOS motion CSS present', css.includes('--spring') && css.includes('@keyfr
   await sleep(350);
   let fwLink = new URL(document.querySelector('#bLink').value);
   const fwXrayLink = new URL(document.querySelector('#bXrayLink').value);
-  check('Builder links the Irancell profile, its suggested IP and Xray endpoint per-link', fwLink.searchParams.get('fw') === 'irancell-ff' && fwLink.searchParams.get('addr') === '188.114.97.6' && fwXrayLink.pathname.includes('/xray/') && fwXrayLink.searchParams.get('fw') === 'irancell-ff', fwLink.href + ' | ' + fwXrayLink.href);
+  check('Builder links the Irancell profile, its suggested IP and Xray endpoint per-link', fwLink.searchParams.get('fw') === 'irancell-ff' && fwLink.searchParams.get('addr') === '188.114.98.0' && fwXrayLink.pathname.includes('/xray/') && fwXrayLink.searchParams.get('fw') === 'irancell-ff', fwLink.href + ' | ' + fwXrayLink.href);
   check('Builder shows Xray import and hides incompatible Cat Client/Hiddify buttons', document.querySelector('#bXrayWrap').style.display === 'block' && document.querySelector('#bCat').style.display === 'none' && document.querySelector('#bHid').style.display === 'none');
   const builderCustomIp = document.querySelector('#bAddr');
   builderCustomIp.value = '198.51.100.42';

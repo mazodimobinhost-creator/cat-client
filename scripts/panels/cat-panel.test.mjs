@@ -798,7 +798,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.92.0', T.CAT_PANEL_VERSION === '6.92.0');
+  check('panel version is 6.93.0', T.CAT_PANEL_VERSION === '6.93.0');
   check('6.87.0 compiles panelPage at isolate startup so a cold GET is not Error 1102',
     readFileSync(workerPath, 'utf8').includes('warmup.workers.dev'));
   check('6.90.0 keeps a compiled panelPage shell and fills only host/uuid',
@@ -1111,7 +1111,7 @@ let user;
     const ffBody = (await ffRes.text()).trim();
     const ffLink = ffBody.split('\n')[0];
     const ffUri = new URL(ffLink);
-    check('Irancell F&F preset pins 188.114.97.6 and Xray TLS options', ffRes.status === 200 && ffUri.hostname === '188.114.97.6' && ffUri.searchParams.get('fp') === 'unsafe' && ffUri.searchParams.get('alpn') === 'http/1.1' && !ffUri.searchParams.has('ech'), ffLink.slice(0, 200));
+    check('Irancell F&F preset pins 188.114.98.0 and Xray TLS options', ffRes.status === 200 && ffUri.hostname === '188.114.98.0' && ffUri.searchParams.get('fp') === 'unsafe' && ffUri.searchParams.get('alpn') === 'http/1.1' && !ffUri.searchParams.has('ech'), ffLink.slice(0, 200));
     check('Irancell F&F uses BlueKnight finalMask + exact cipher suites', ffUri.searchParams.get('fm') === T.FIREWALL_FF_FINAL_MASK && ffUri.searchParams.get('cs') === T.FIREWALL_FF_CIPHER_SUITES);
     const ffTrojanEnv = Object.assign({}, ENV, { CAT_KV: new FakeKV() });
     const ffTrojanSettings = T.defaultSettings();
@@ -1122,7 +1122,7 @@ let user;
     const ffTrojanBody = await ffTrojanRes.text();
     T.kvCacheClear();
     const ffTrojanUri = new URL(ffTrojanBody.trim().split('\n')[0]);
-    check('Irancell F&F also emits a Trojan URI with the same exact TLS profile', ffTrojanRes.status === 200 && ffTrojanUri.protocol === 'trojan:' && ffTrojanUri.hostname === '188.114.97.6' && ffTrojanUri.searchParams.get('fp') === 'unsafe' && ffTrojanUri.searchParams.get('alpn') === 'http/1.1' && ffTrojanUri.searchParams.get('fm') === T.FIREWALL_FF_FINAL_MASK && ffTrojanUri.searchParams.get('cs') === T.FIREWALL_FF_CIPHER_SUITES);
+    check('Irancell F&F also emits a Trojan URI with the same exact TLS profile', ffTrojanRes.status === 200 && ffTrojanUri.protocol === 'trojan:' && ffTrojanUri.hostname === '188.114.98.0' && ffTrojanUri.searchParams.get('fp') === 'unsafe' && ffTrojanUri.searchParams.get('alpn') === 'http/1.1' && ffTrojanUri.searchParams.get('fm') === T.FIREWALL_FF_FINAL_MASK && ffTrojanUri.searchParams.get('cs') === T.FIREWALL_FF_CIPHER_SUITES);
     const xrayRes = await req('/xray/' + MASTER + '?fw=irancell-ff&proto=vless&port=443&limit=1&rotate=off&survive=1&raw=1');
     const xray = JSON.parse(await xrayRes.text());
     const proxy = xray[0] && xray[0].outbounds.find((o) => o.tag === 'proxy');
