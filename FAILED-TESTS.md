@@ -1,51 +1,69 @@
-### npm test failure excerpt
-```
-# - panel version is 6.92.0
-# - Irancell F&F preset pins 188.114.97.6 and Xray TLS options — vless://11111111-2222-4333-8444-555555555555@188.114.98.0:443?encryption=none&security=tls&type=ws&host=catpanel-demo.workers.dev&path=%2Fvl%2F73atqjr5mmk1yojdcOYueuH%3Fed%3D2560&sni=catpanel-demo.wor
-# - Irancell F&F also emits a Trojan URI with the same exact TLS profile
-# Subtest: scripts/panels/cat-panel.test.mjs
-not ok 15 - scripts/panels/cat-panel.test.mjs
-  ---
-  duration_ms: 1703.488052
-  type: 'test'
-  location: '/home/runner/work/cat-client/cat-client/scripts/panels/cat-panel.test.mjs:1:1'
-  failureType: 'testCodeFailure'
-  exitCode: 1
-  signal: ~
-  error: 'test failed'
-  code: 'ERR_TEST_FAILURE'
-  ...
-# ✓ syntax check passed
-# ✓ merge keeps previous rows (table is never wiped)
-# ✓ at most 8 countries sampled in one night
-# ✓ at most 2 IPs probed per country (≤16 connects total)
-# ✓ every sampled country has n ≤ 2
-# ✓ country tags match the seeded list
---
-# ✓ no JS errors overall
-# ✓ login page has form
-# 1 FAILED
-# Subtest: scripts/panels/panel-dom.test.mjs
-not ok 47 - scripts/panels/panel-dom.test.mjs
-  ---
-  duration_ms: 13013.344813
-  type: 'test'
-  location: '/home/runner/work/cat-client/cat-client/scripts/panels/panel-dom.test.mjs:1:1'
-  failureType: 'testCodeFailure'
-  exitCode: 1
-  signal: ~
-  error: 'test failed'
-  code: 'ERR_TEST_FAILURE'
-  ...
-# ✓ worker source parses
-# ✓ panel page carries exactly one inline script
-# ✓ inline script is not empty
-# ✓ inline panel script parses (a broken script kills every button)
-# ✓ every <form> has exactly one submit handler (none = a dead Save, two = racing PUTs)
-# ✓ every submit handler belongs to a real <form>
-```
-FAIL cat-panel
-```
+# Android failure report (9f6bbae)
+
+
+## files with compile errors
+## log tail
+### panel-tests.log
+✓ health: silent endpoint → no-http-response
+✓ health: px probed on its OWN port (8443)
+✓ health: addr with :port suffix split defensively (port honored)
+✓ health: hint explains entry-port vs relay-port
+✓ socksRelayList parses socks5://user:pass@ip:port, skips CF relays
+✓ dial plan: CF target → CF relays then socks
+✓ dial plan: non-CF target → socks FIRST then direct then CF relays
+✓ sub: 🧦 config emitted with an encoded relay reference (never the credentials)
+✓ sub: the 🧦 path exposes no username or password
+✓ health: socks probe ok (no auth)
+✓ health: socks probe with user:pass auth
+✓ health: socks method rejected → relay✗ with reason
+✓ panel: socks placeholder mentions socks5:// form
+✓ panel: IPCheck.ing exit-test link + hint
+✓ panel inline script parses (no syntax errors)
+✓ svc: gemini through 🧦 socks-first chain → open
+✓ svc: gemini dialled the SOCKS relay (not direct/CF)
+✓ svc: CF egress refused by Google → ⚠ 403 verdict
+✓ panel: 🧪 service-test button + gemini hint + chips row
+✓ svc: default host list covers Gemini/ChatGPT/X/YouTube
+✓ fm/cs: TLS links carry cs= and fm= (two-stage fragment profile)
+✓ fm/cs: fm payload is valid JSON with two fragment stages
+✓ fm/cs: :80 plain links stay clean (no fm)
+✓ fm/cs: toggle off → legacy links
+✓ fm/cs: CIPHER_SUITES_DEFAULT is a colon-separated TLS list
+✗ Irancell F&F preset pins 188.114.97.6 and Xray TLS options — vless://11111111-2222-4333-8444-555555555555@188.114.98.0:443?encryption=none&security=tls&type=ws&host=catpanel-demo.workers.dev&path=%2Fvl%2F73atqjr5mmk1yojdcOYueuH%3Fed%3D2560&sni=catpanel-demo.wor
+✓ Irancell F&F uses BlueKnight finalMask + exact cipher suites
+✗ Irancell F&F also emits a Trojan URI with the same exact TLS profile
+✓ Xray JSON carries preset fingerprint, ALPN, cipher suites and finalmask
+✓ F&F finalmask replaces (does not stack with) survival Fragment outbound
+✓ MCI ECH preset emits its documented address, ECH resolver and no F&F
+✓ MCI IPv6 + F&F preset pins IPv6 and omits the Irancell-only cipher list
+✓ MCI IPv6 preset uses 2a06:98c1:3101::6812:202f + chrome and clears ECH/FM/CS
+✓ Irancell F&F 188.114.98.0 + XHTTP sets h2,http/1.1 ALPN and F&F mask/ciphers
+✓ Clash rejects an Xray-only firewall preset instead of silently dropping finalmask
+✓ sing-box rejects an Xray-only firewall preset instead of silently dropping finalmask
+✓ firewall presets are per-link and do not persist into panel settings
+✓ v6: 2606:4700 endpoints are recognized CF IPs
+✓ v6: defaults include IPv6 endpoints
+✓ v6: sub emits bracketed IPv6 endpoint link
+✓ svc: hosts cover ChatGPT, Claude, Gemini web + API and AI Studio
+✓ svc: 404 on an API root counts as reachable (open)
+✓ panel: v6 accepted hint + svc exit chip handler
+✓ src: mixed (default) keeps the owner IPs and the host anchor
+✓ src: qos drops non-Cloudflare IPs and bare domains
+✓ src: qos never empties the sub (list left intact when nothing is a CF IP)
+✓ src: host serves only the worker hostname
+✓ src: custom serves only ?addr=
+✓ panel: entry-source picker, note box and src= link param
+✓ latency: per-country P50/P95 sorted, dead IPs excluded
+✓ panel: latency card container + title + neighbor badge + svc note
+✓ panel: best-ms summary wired
+✓ panel: inline script still parses
+✓ neighbor: import ok with neighborIps
+✓ neighbor: flagged IP gets src=neighbor
+✓ neighbor: regular scanner IP keeps src=scanner
+✓ neighbor: crown badge wired in UI
+✓ stealth: one-time latch defaults panelPath=panel
+✓ stealth: explicit path respected
+✓ stealth: opting out stays off
 ✓ panel: manual-add card wired
 ✓ panel: inline script still parses (manual add)
 ✓ panel path: settings PUT ok
@@ -106,96 +124,3 @@ FAIL cat-panel
 - panel version is 6.92.0
 - Irancell F&F preset pins 188.114.97.6 and Xray TLS options — vless://11111111-2222-4333-8444-555555555555@188.114.98.0:443?encryption=none&security=tls&type=ws&host=catpanel-demo.workers.dev&path=%2Fvl%2F73atqjr5mmk1yojdcOYueuH%3Fed%3D2560&sni=catpanel-demo.wor
 - Irancell F&F also emits a Trojan URI with the same exact TLS profile
-```
-PASS ccq
-PASS ech
-FAIL panel-dom
-```
-✓ تغییر ریجن opens #v-region (card on that page) and closes the drawer
-Not implemented: Window's scrollTo() method
-✓ menu item switches view + closes
-✓ no bottom nav in DOM
-Not implemented: Window's scrollTo() method
-✓ settings = 10 topic cards
-✓ card titles rendered (fa)
-✓ chain card separate from deploy card
-✓ chain card comes before telegram card
-Not implemented: Window's scrollTo() method
-✓ service-proof card present
-✓ scan page has a tab bar (scanner / panel IPs / pools / sources / app)
-✓ «nodes» link opens Clean IP → panel IPs tab
-Not implemented: Window's scrollTo() method
-✓ tab click switches cards
-✓ loc page tabs exist and spoof cards moved into it
-✓ tools page holds the survival pack + DNS lab as tabs
-✓ builder: numbered steps + optional firewall section
-✓ sidebar lists the IP list (nodes → panel IPs tab) and has no spoof page
-Not implemented: Window's scrollTo() method
-✓ dashboard marquee strip
-✓ iOS motion CSS present
-✓ manual add: 3 entries stored
-✓ manual add: list grew by 3
-✓ manual add: src=manual badge
-✓ survival pack card + button are present
-✓ survival button applies fallback settings
-✓ survival button renders shareable ?survive=1 link
-✓ survival has raw, base64, Clash, sing-box and Xray format links
-Not implemented: Window's scrollTo() method
-✓ builder shows status, content type + CF-Ray when subscription request fails
-✓ builder does not expose the raw response body
-✓ builder counts successful URI lines
-✓ builder preview contains generated configs
-✓ builder distinguishes a successful but empty HTTP response
-✓ builder exposes four firewall presets and an editable entry IP
-✗ Builder links the Irancell profile, its suggested IP and Xray endpoint per-link — https://p.workers.dev/sub/11111111-2222-4333-8444-555555555555?fw=irancell-ff&ech=0&addr=188.114.98.0&limit=24 | https://p.workers.dev/xray/11111111-2222-4333-8444-555555555555?fw=irancell-ff&ech=0&addr=188.114.98.0&limit=24
-✓ Builder shows Xray import and hides incompatible Cat Client/Hiddify buttons
-✓ Builder keeps the editable IP in the profile link
-✓ Builder clears profile-only state when reset to default
-✓ Builder firewall selection never persists into settings
-✓ WhiteDNS Resolver & DNS Tunnel Lab card is present in scan view
-✓ WhiteDNS Lab generates CottenMax, StormDNS, Soar, DNSTT and DoQ/DoH3 lines
-Not implemented: Window's scrollTo() method
-✓ 🔗 link page opens from the sidebar
-✓ … lists «no linked panel yet» from GET /api/links
-✓ «make code» shows a CATLINK1- code
-✓ pasting the code in the same panel shows a clear refusal
-✓ the plain-words guide is on the page
-✓ repo picker: candidates listed with a result each
-✓ repo picker: «add» appears once something answered
-✓ repo picker: exactly the 3 that answered are added, each on :443 (instant refusal + timeout left out)
-✓ ECH: fetched names and DNS fill the boxes
-✓ ECH: combine = UDP for each DNS + DoH only where the resolver has an IP certificate, no tcp://
-✓ ECH: «save» stores the list in the panel settings
-✓ user modal has the auto-reset field
-✓ Reality card hidden on a Cloudflare panel
-✓ no JS errors overall
-✓ login page has form
-1 FAILED
-```
-PASS wizard
-PASS multipart-upload
-PASS chain-protocols
-PASS android-guard
-PASS link-shape
-PASS panel-integrity
-PASS kv-persistence
-PASS panel-update-contract
-PASS panel-selfupdate
-PASS sni-host
-PASS proxyip-sub
-PASS proxyip-dataplane
-PASS addr-port-query
-PASS proxyip-feeds
-PASS browser-probe
-PASS ws-probe
-PASS survival
-PASS hostile-env
-PASS content-type
-PASS paste-artifact
-PASS secrets-tokens
-PASS quicklink-version
-PASS chain-tunnel
-PASS sni-lab
-PASS builder-link-repro
-PASS devcop-parity
-PASS bestping-custom
