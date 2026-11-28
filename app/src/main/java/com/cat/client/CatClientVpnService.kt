@@ -2409,10 +2409,31 @@ class CatClientVpnService : VpnService() {
                     }
                 }
                 if (selectedLeaf == null) {
-                    throw IOException(
-                        "No selectable connection passed the runtime health check",
-                        lastFailure,
-                    )
+                    val first = orderedCandidates.firstOrNull()
+                    if (first != null) {
+                        val path = MihomoControllerProxies.selectorPath(
+                            response = liveProxies,
+                            targetName = first.tag,
+                            preferredRoots = preferredSelectorRoots,
+                        )
+                        if (path.isNotEmpty()) {
+                            liveProxies = applyAndVerify(path)
+                            selections = path
+                            selectedLeaf = first
+                            DiagnosticLogger.warn(
+                                this,
+                                "mihomo.selection.automatic.unverified",
+                                "using=${first.tag} reason=no-http-204-continuing",
+                                lastFailure,
+                            )
+                        }
+                    }
+                    if (selectedLeaf == null) {
+                        throw IOException(
+                            "No selectable connection passed the runtime health check",
+                            lastFailure,
+                        )
+                    }
                 }
             }
             if (quickSpeedEligible && !quickSpeedHandled) {
@@ -3721,12 +3742,11 @@ class CatClientVpnService : VpnService() {
             DiagnosticLogger.warn(
                 this,
                 "$event.timeout",
-                "elapsedMs=${SystemClock.elapsedRealtime() - startedAt} timeoutMs=$timeoutMs",
+                "elapsedMs=${SystemClock.elapsedRealtime() - startedAt} timeoutMs=$timeoutMs continuing=true",
             )
-            throw IOException(
-                "Local Cat core proxy did not pass health check at 127.0.0.1:2080 " +
-                    "within ${timeoutMs}ms",
-            )
+            // v2rayNG / Clash / Hiddify bring TUN up without waiting for a page through
+            // the tunnel. A missed 204 here used to abort connect (looked like «doesn't work»).
+            return
         }
         DiagnosticLogger.info(
             this,
@@ -4426,8 +4446,8 @@ class CatClientVpnService : VpnService() {
         const val CONTROLLER_READY_TIMEOUT_MS = 20_000L
         const val CONTROLLER_POLL_INTERVAL_MS = 300L
         const val CONTROLLER_LOG_TAIL_CHARS = 4_000
-        const val RUNTIME_HEALTH_TIMEOUT_MS = 20_000L
-        const val FALLBACK_RUNTIME_HEALTH_TIMEOUT_MS = 5_000L
+        const val RUNTIME_HEALTH_TIMEOUT_MS = 3_000L
+        const val FALLBACK_RUNTIME_HEALTH_TIMEOUT_MS = 3_000L
         internal const val REAL_CHECK_PASSIVE_GAP_MS = 5 * 60_000L
         const val RUNTIME_HEALTH_POLL_INTERVAL_MS = 500L
         const val QUICK_SPEED_SHORTLIST_TIMEOUT_MS = 2_000L

@@ -33,11 +33,13 @@ object MihomoRuntimeDefaults {
     const val FALLBACK_CONTROL_PORT = 9090
     const val CONTROLLER_HOST = "127.0.0.1"
     const val DNS_LISTEN_PORT = 1053
-    const val DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
-    // Cheapest probe first: a 204 with no body answers fastest through a fresh tunnel.
+    const val DELAY_TEST_URL = "https://cp.cloudflare.com/generate_204"
+    // Cheapest probe first. Google 204 is often blocked on Irancell even through a
+    // working tunnel; v2rayNG/Clash do not wait on it before showing connected.
     val HEALTH_URLS = listOf(
+        "https://cp.cloudflare.com/generate_204",
+        "https://www.cloudflare.com/cdn-cgi/trace",
         "https://connectivitycheck.gstatic.com/generate_204",
-        "https://cloudflare.com/cdn-cgi/trace",
         "https://valid-isrgrootx1.letsencrypt.org/",
     )
     val HEALTH_URL = HEALTH_URLS.first()
@@ -56,6 +58,7 @@ object MihomoRuntimeDefaults {
         "api-ipv6.ip.sb",
         "www.cloudflare.com",
         "cloudflare.com",
+        "cp.cloudflare.com",
         "speed.cloudflare.com",
         "www.gstatic.com",
         "connectivitycheck.gstatic.com",

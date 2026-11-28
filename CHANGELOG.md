@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta327] — 2026-11-28 (Panel 6.93.0)
+
+Owner: connect like other clients — TUN up without waiting for Google 204.
+
+### Changed
+- **Connect:** health/ping use Cloudflare first (`cp.cloudflare.com`), not Google. A missed HTTP 204 no longer aborts the tunnel (v2rayNG/Clash/Hiddify do not wait for a page before Connected). First health wait is 3 s, then the session stays up.
+- **Automatic:** if no node returned 204, the first selectable node is still used instead of failing the whole connect.
+
 ## [1.10.0-beta326] — 2026-11-28 (Panel 6.93.0)
 
 Owner: Irancell connect, ProxyIP countries, panel locations.

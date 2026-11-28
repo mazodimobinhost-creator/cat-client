@@ -102,8 +102,8 @@ class Beta265IranMethodsTest {
         assertTrue(finder.contains("showCatWindDialog()"))
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 393"))
-        assertTrue(gradle.contains("1.10.0-beta326"))
+        assertTrue(gradle.contains("versionCode = 394"))
+        assertTrue(gradle.contains("1.10.0-beta327"))
     }
 
     companion object {

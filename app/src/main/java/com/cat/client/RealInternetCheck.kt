@@ -91,7 +91,7 @@ internal data class RealInternetResult(
 
 internal object RealInternetCheck {
     /** Wait this long after «connected» so the core's DNS/route caches are warm, then measure. */
-    const val START_DELAY_MS = 2_000L
+    const val START_DELAY_MS = 800L
     /** One failed check is not enough to blame a route: check again after this pause. */
     const val RECHECK_DELAY_MS = 4_000L
     const val PROBE_TIMEOUT_MS = 6_000

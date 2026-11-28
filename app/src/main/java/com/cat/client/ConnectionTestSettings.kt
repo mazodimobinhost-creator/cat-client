@@ -36,7 +36,7 @@ data class ConnectionTestSettings(
         const val DEFAULT_DELAY_TEST_URL = MihomoRuntimeDefaults.DELAY_TEST_URL
 
         /** HTTPS «204 No Content» endpoints only: plain HTTP can be answered by a middlebox and fake a good ping. */
-        val DELAY_TEST_URLS = listOf(DEFAULT_DELAY_TEST_URL, "https://cp.cloudflare.com/generate_204")
+        val DELAY_TEST_URLS = listOf(DEFAULT_DELAY_TEST_URL, "https://www.gstatic.com/generate_204")
     }
 }
 
