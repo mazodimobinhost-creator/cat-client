@@ -108,8 +108,9 @@ internal object RealInternetCheck {
 
     /** HTTPS only (cleartext is disabled app-wide); all of them answer 204 with an empty body. */
     val PROBE_URLS = listOf(
-        "https://www.gstatic.com/generate_204",
         "https://cp.cloudflare.com/generate_204",
+        "https://www.cloudflare.com/cdn-cgi/trace",
+        "https://www.gstatic.com/generate_204",
         "https://www.google.com/generate_204",
     )
     val DOWNLOAD_URLS = listOf(
@@ -173,6 +174,9 @@ internal object RealInternetCheck {
             probe = probeOnce(url)
             if (probe.ok) break
         }
+        // A failed 204 is enough to call it dead. The 200 KB download on Irancell DPI often
+        // stalls for 9 s even when the tunnel works, then the hop watchdog kills the session.
+        if (probe?.ok != true) return classify(probe, null)
         var download: Download? = null
         for (url in DOWNLOAD_URLS) {
             val d = downloadOnce(url)

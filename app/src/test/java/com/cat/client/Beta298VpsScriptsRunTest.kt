@@ -10,8 +10,8 @@ class Beta298VpsScriptsRunTest {
     fun versionIsBeta298() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 392"))
-        assertTrue(gradle.contains("1.10.0-beta325"))
+        assertTrue(gradle.contains("versionCode = 393"))
+        assertTrue(gradle.contains("1.10.0-beta326"))
     }
 
     @Test

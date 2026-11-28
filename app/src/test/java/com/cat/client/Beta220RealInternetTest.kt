@@ -67,6 +67,17 @@ class Beta220RealInternetTest {
         assertEquals(3, RealInternetCheck.MAX_AUTO_HOPS)
         assertEquals(-1, RealInternetCheck.kbps(1000, 0))
         assertTrue(RealInternetCheck.WATCHDOG_INTERVAL_MS >= 30_000L)
+        assertTrue(RealInternetCheck.PROBE_URLS.first().contains("cloudflare.com"))
+        assertTrue(RealInternetCheck.PROBE_URLS.any { it.contains("cdn-cgi/trace") })
+    }
+
+    @Test fun failedProbeWithoutDownloadIsNoInternet() {
+        val r = RealInternetCheck.classify(
+            RealInternetCheck.Probe(false, 1_200, "SocketTimeoutException: connect timed out"),
+            null,
+        )
+        assertEquals(RealInternetStatus.NoInternet, r.status)
+        assertTrue(r.detail.contains("connect timed out"))
     }
 
     @Test fun lightProbeIsWorksOrNoInternetNeverSlow() {

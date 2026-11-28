@@ -62,7 +62,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.92.0';
+const CAT_PANEL_VERSION = '6.93.0';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -1167,7 +1167,7 @@ const FIREWALL_BYPASS_PRESETS = Object.freeze({
   'mci-ech': { address: '188.114.97.6', fingerprint: 'chrome', echList: 'cloudflare-ech.com+udp://1.1.1.1', finalMask: '', cipherSuites: '', note: 'b_fw_mci_ech_n' },
   'mci-ipv6': { address: '2a06:98c1:3101::6812:202f', fingerprint: 'chrome', echList: '', finalMask: '', cipherSuites: '', note: 'b_fw_mci_ipv6_n' },
   'mci-ipv6-ff': { address: '2a06:98c1:3121::7', fingerprint: 'chrome', echList: '', finalMask: FIREWALL_FF_FINAL_MASK, cipherSuites: '', note: 'b_fw_mci_ff_n' },
-  'irancell-ff': { address: '188.114.97.6', fingerprint: 'unsafe', echList: '', finalMask: FIREWALL_FF_FINAL_MASK, cipherSuites: FIREWALL_FF_CIPHER_SUITES, note: 'b_fw_irancell_ff_n' },
+  'irancell-ff': { address: '188.114.98.0', fingerprint: 'unsafe', echList: '', finalMask: FIREWALL_FF_FINAL_MASK, cipherSuites: FIREWALL_FF_CIPHER_SUITES, note: 'b_fw_irancell_ff_n' },
   'irancell-ff-98': { address: '188.114.98.0', fingerprint: 'unsafe', echList: '', finalMask: FIREWALL_FF_FINAL_MASK, cipherSuites: FIREWALL_FF_CIPHER_SUITES, note: 'b_fw_irancell_ff_n' },
 });
 function maskParams(ctx, tls) {
@@ -1431,7 +1431,7 @@ const PLAIN_PORTS = [80, 8080, 8880, 2052, 2082, 2086, 2095];
  */
 const DEFAULT_CLEAN_ADDRESSES = [
   // QoS / spectrum edges that from Iran often land on a closer colo than a random 104.16.
-  '188.114.97.6', '188.114.96.6', '162.159.36.1',
+  '188.114.97.6', '188.114.98.0', '188.114.96.6', '162.159.36.1',
   '104.16.132.229', '104.17.148.22', '172.67.181.32', '172.64.80.1',
   '104.18.32.47', '104.19.144.33', '104.21.48.201', '172.66.40.112',
   '162.159.135.42', '108.162.192.142', '141.101.90.96', '104.26.10.230',
@@ -2977,8 +2977,42 @@ function socksRelayList(env, settings) {
 }
 
 /* ---- countries ------------------------------------------------------- */
-const PX_FA_NAMES = { DE:'آلمان', FR:'فرانسه', US:'آمریکا', GB:'بریتانیا', NL:'هلند', TR:'ترکیه', AE:'امارات', FI:'فنلاند', SE:'سوئد', PL:'لهستان', AT:'اتریش', CH:'سوئیس', IT:'ایتالیا', ES:'اسپانیا', CZ:'چک', RO:'رومانی', BG:'بلغارستان', HU:'مجارستان', CA:'کانادا', SG:'سنگاپور', JP:'ژاپن', HK:'هنگ‌کنگ', IN:'هند', KR:'کرهٔ جنوبی', IR:'ایران', BR:'برزیل', AU:'استرالیا', ZA:'آفریقای جنوبی', IL:'اسرائیل', RU:'روسیه', UA:'اوکراین', MY:'مالزی', ID:'اندونزی', TH:'تایلند', VN:'ویتنام', PH:'فیلیپین', KZ:'قزاقستان', AZ:'آذربایجان', AM:'ارمنستان', GE:'گرجستان', QA:'قطر', KW:'کویت', SA:'عربستان', IQ:'عراق', MX:'مکزیک', AR:'آرژانتین', EG:'مصر', NO:'نروژ', DK:'دانمارک', IE:'ایرلند' };
-const COUNTRY_NAMES = { DE: 'Germany', NL: 'Netherlands', FR: 'France', GB: 'United Kingdom', US: 'United States', TR: 'Turkey', AE: 'UAE', FI: 'Finland', SE: 'Sweden', PL: 'Poland', AT: 'Austria', CH: 'Switzerland', IT: 'Italy', ES: 'Spain', CZ: 'Czechia', RO: 'Romania', BG: 'Bulgaria', HU: 'Hungary', UA: 'Ukraine', RU: 'Russia', AM: 'Armenia', GE: 'Georgia', KZ: 'Kazakhstan', IN: 'India', SG: 'Singapore', JP: 'Japan', KR: 'Korea', HK: 'Hong Kong', TW: 'Taiwan', AU: 'Australia', CA: 'Canada', BR: 'Brazil', IR: 'Iran', IQ: 'Iraq', OM: 'Oman', QA: 'Qatar', SA: 'Saudi Arabia', BH: 'Bahrain', KW: 'Kuwait', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', BE: 'Belgium', PT: 'Portugal', GR: 'Greece', RS: 'Serbia', LT: 'Lithuania', LV: 'Latvia', EE: 'Estonia', MD: 'Moldova', CY: 'Cyprus', IL: 'Israel', EG: 'Egypt', ZA: 'South Africa', MY: 'Malaysia', TH: 'Thailand', VN: 'Vietnam', ID: 'Indonesia', PH: 'Philippines', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', PK: 'Pakistan', AZ: 'Azerbaijan', UZ: 'Uzbekistan' };
+const PX_FA_NAMES = { DE:'آلمان', FR:'فرانسه', US:'آمریکا', GB:'بریتانیا', NL:'هلند', TR:'ترکیه', AE:'امارات', FI:'فنلاند', SE:'سوئد', PL:'لهستان', AT:'اتریش', CH:'سوئیس', IT:'ایتالیا', ES:'اسپانیا', CZ:'چک', RO:'رومانی', BG:'بلغارستان', HU:'مجارستان', CA:'کانادا', SG:'سنگاپور', JP:'ژاپن', HK:'هنگ‌کنگ', IN:'هند', KR:'کرهٔ جنوبی', IR:'ایران', BR:'برزیل', AU:'استرالیا', ZA:'آفریقای جنوبی', IL:'اسرائیل', RU:'روسیه', UA:'اوکراین', MY:'مالزی', ID:'اندونزی', TH:'تایلند', VN:'ویتنام', PH:'فیلیپین', KZ:'قزاقستان', AZ:'آذربایجان', AM:'ارمنستان', GE:'گرجستان', QA:'قطر', KW:'کویت', SA:'عربستان', IQ:'عراق', MX:'مکزیک', AR:'آرژانتین', EG:'مصر', NO:'نروژ', DK:'دانمارک', IE:'ایرلند', PE:'پرو', CO:'کلمبیا', NZ:'نیوزیلند', KE:'کنیا', NG:'نیجریه', BD:'بنگلادش', LK:'سری‌لانکا' };
+const COUNTRY_NAMES = { DE: 'Germany', NL: 'Netherlands', FR: 'France', GB: 'United Kingdom', US: 'United States', TR: 'Turkey', AE: 'UAE', FI: 'Finland', SE: 'Sweden', PL: 'Poland', AT: 'Austria', CH: 'Switzerland', IT: 'Italy', ES: 'Spain', CZ: 'Czechia', RO: 'Romania', BG: 'Bulgaria', HU: 'Hungary', UA: 'Ukraine', RU: 'Russia', AM: 'Armenia', GE: 'Georgia', KZ: 'Kazakhstan', IN: 'India', SG: 'Singapore', JP: 'Japan', KR: 'Korea', HK: 'Hong Kong', TW: 'Taiwan', AU: 'Australia', CA: 'Canada', BR: 'Brazil', IR: 'Iran', IQ: 'Iraq', OM: 'Oman', QA: 'Qatar', SA: 'Saudi Arabia', BH: 'Bahrain', KW: 'Kuwait', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', BE: 'Belgium', PT: 'Portugal', GR: 'Greece', RS: 'Serbia', LT: 'Lithuania', LV: 'Latvia', EE: 'Estonia', MD: 'Moldova', CY: 'Cyprus', IL: 'Israel', EG: 'Egypt', ZA: 'South Africa', MY: 'Malaysia', TH: 'Thailand', VN: 'Vietnam', ID: 'Indonesia', PH: 'Philippines', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', PK: 'Pakistan', AZ: 'Azerbaijan', UZ: 'Uzbekistan', PE: 'Peru', CO: 'Colombia', NZ: 'New Zealand', KE: 'Kenya', NG: 'Nigeria', BD: 'Bangladesh', LK: 'Sri Lanka' };
+
+/** Map a NiREvil «Location» cell (city, region or country name) to ISO-2. Empty if unknown — never guessed as an exit. */
+function pxLocToCc(loc) {
+  const raw = String(loc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  const s = raw.toLowerCase();
+  const CITY = {
+    brussels:'BE', madrid:'ES', barcelona:'ES', 'hong kong':'HK', iowa:'US', 'council bluffs':'US',
+    mumbai:'IN', maharashtra:'IN', delhi:'IN', bangalore:'IN', bengaluru:'IN', hyderabad:'IN',
+    tokyo:'JP', osaka:'JP', dubai:'AE', 'kuala lumpur':'MY', singapore:'SG', stockholm:'SE',
+    calgary:'CA', alberta:'CA', toronto:'CA', montreal:'CA', vancouver:'CA',
+    zurich:'CH', 'zürich':'CH', incheon:'KR', seoul:'KR', oregon:'US', boardman:'US',
+    ohio:'US', columbus:'US', virginia:'US', ashburn:'US', london:'GB', frankfurt:'DE',
+    amsterdam:'NL', paris:'FR', dublin:'IE', sydney:'AU', melbourne:'AU',
+    'new york':'US', 'los angeles':'US', chicago:'US', seattle:'US', dallas:'US', miami:'US', atlanta:'US',
+    'sao paulo':'BR', 'são paulo':'BR', warsaw:'PL', vienna:'AT', milan:'IT', rome:'IT', lisbon:'PT',
+    prague:'CZ', budapest:'HU', bucharest:'RO', sofia:'BG', athens:'GR', helsinki:'FI', oslo:'NO',
+    copenhagen:'DK', tallinn:'EE', riga:'LV', vilnius:'LT', taipei:'TW', bangkok:'TH', jakarta:'ID',
+    manila:'PH', hanoi:'VN', istanbul:'TR', ankara:'TR', riyadh:'SA', jeddah:'SA', doha:'QA',
+    cairo:'EG', johannesburg:'ZA', 'cape town':'ZA', 'mexico city':'MX', 'buenos aires':'AR',
+    santiago:'CL', lima:'PE', bogota:'CO', karachi:'PK', lahore:'PK', tashkent:'UZ', baku:'AZ',
+    yerevan:'AM', tbilisi:'GE', almaty:'KZ', kyiv:'UA', kiev:'UA', moscow:'RU', 'washington':'US',
+    portland:'US', phoenix:'US', denver:'US', 'san jose':'US', 'san francisco':'US', manchester:'GB',
+    munich:'DE', hamburg:'DE', berlin:'DE', rotterdam:'NL', lyon:'FR', marseille:'FR',
+  };
+  const keys = Object.keys(CITY).sort(function (a, b) { return b.length - a.length; });
+  for (let i = 0; i < keys.length; i++) if (s.indexOf(keys[i]) !== -1) return CITY[keys[i]];
+  for (const cc of Object.keys(COUNTRY_NAMES)) {
+    const en = String(COUNTRY_NAMES[cc] || '').toLowerCase();
+    if (en.length >= 4 && (s === en || s.endsWith(', ' + en) || s.endsWith(' ' + en))) return cc;
+  }
+  return '';
+}
+
 
 function normalizeCountry(code) {
   const c = String(code || '').trim().toUpperCase();
@@ -3365,7 +3399,8 @@ async function chainProbe(sockets, chain) {
  * Every entry keeps its own listed port. A user can be pinned to one country: their subscription then
  * carries only that country's 🎯/🧦 configs. Owner clicks only — nothing runs in the background. */
 const LOC_MAX = 80;
-const LOC_CHOICES = ['DE', 'NL', 'GB', 'FR', 'FI', 'SE', 'PL', 'AT', 'CH', 'IT', 'ES', 'RO', 'CZ', 'TR', 'AE', 'AM', 'GE', 'RU', 'US', 'CA', 'SG', 'JP', 'HK', 'KR', 'IN'];
+const LOC_POPULAR = ['DE', 'NL', 'GB', 'FR', 'FI', 'SE', 'PL', 'AT', 'CH', 'IT', 'ES', 'RO', 'CZ', 'TR', 'AE', 'AM', 'GE', 'RU', 'US', 'CA', 'SG', 'JP', 'HK', 'KR', 'IN', 'AU', 'TW', 'BE', 'IE', 'NO', 'DK'];
+const LOC_CHOICES = LOC_POPULAR.concat(Object.keys(COUNTRY_NAMES).filter(function (cc) { return LOC_POPULAR.indexOf(cc) < 0; }));
 function cleanExitEntry(raw) {
   const s = String(raw || '').trim();
   if (!s) return '';
@@ -3609,7 +3644,7 @@ async function locFetch(env, settings, cc, want, kinds) {
     rep.listedPx = tagged.length;
     rep.skippedCf = 0;
     const seen = new Set();
-    const list = tagged.slice(0, 24).concat(untagged.slice(0, tagged.length < 8 ? 8 : 4)).filter((c) => {
+    const list = tagged.slice(0, 48).concat(untagged.slice(0, tagged.length < 8 ? 8 : 4)).filter((c) => {
       const a = cleanExitEntry(c.ip);
       if (!a || seen.has(a)) return false;
       seen.add(a);
@@ -5116,13 +5151,13 @@ function parseProxyFeed(kind, body) {
     // verified): «| <pre><code>IP</code></pre> | ISP | Location | risk badge/-N-…»
     // rows. Keep only risk ≤ 5 — the long tail (6…51) carries real risk scores and
     // mostly CAPTCHA-spamming exits (the «Oracle IPs keep showing CAPTCHAs» reports).
-    const re = /\|\s*<pre><code>\s*([^<\s]+)\s*<\/code><\/pre>\s*\|[^|]*\|[^|]*\|\s*<img[^>]*badge\/-(\d+)-/g;
+    const re = /\|\s*<pre><code>\s*([^<\s]+)\s*<\/code><\/pre>\s*\|[^|]*\|\s*([^|]+?)\s*\|\s*<img[^>]*badge\/-(\d+)-/g;
     let m;
     while ((m = re.exec(String(body || ''))) !== null) {
       const ip = m[1].trim();
       if (!(isIpv4(ip) || isIpv6(ip))) continue;
-      if (Number(m[2]) > 5) continue;
-      out.push({ ip, cc: '', ms: 9999 });
+      if (Number(m[3]) > 5) continue;
+      out.push({ ip, cc: pxLocToCc(m[2]), ms: 9999 });
     }
     return out.slice(0, 400);
   }
@@ -13776,7 +13811,7 @@ export default {
 export const _testing = {
   echPoolOf, echNext, ECH_COMBO_RE, ipRepoCandidates, genV4, genV6, trafficOf, cronUsageReset, cfQuota, realityLines, realityClients, normalizeUser,
   nodeHostIps, nodeHostIpsCached, nodeVerifyTyped, nodeIpCheck, cfHostedName, withUserExits, configName, CAT_MARK, withCatMark, stripCatMark,
-  dnsFilterFor, resolveDnsOverDoh, DNS_FILTERS, DEFAULT_PROXY_IPS,
+  dnsFilterFor, resolveDnsOverDoh, DNS_FILTERS, DEFAULT_PROXY_IPS, pxLocToCc, LOC_CHOICES, COUNTRY_NAMES,
   linkExitChain, normalizeLinkExit, parseLinkCode, linkExitCapable, linkPseudoUsers, linkUrlOk, dialTarget,
   admitLimitedUser, startFirstUseClock, subResponse,
   buildCustomConfig, singboxWsTransport, buildXrayConfigs, BEST_PING_MAX,

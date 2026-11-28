@@ -65,6 +65,11 @@ const MD_SAMPLE = [
   check('md-daily drops risk > 5 (the CAPTCHA tail)', !ips.includes('146.70.37.253'), JSON.stringify(ips));
   check('md-daily drops junk cells', !ips.includes('not-an-ip'));
   check('md-daily on garbage → empty, no throw', T.parseProxyFeed('md-daily', 'no tables here').length === 0);
+  check('md-daily tags Brussels as BE', list.some((x) => x.ip === '35.210.99.51' && x.cc === 'BE'), JSON.stringify(list));
+  check('md-daily tags Dubai as AE', list.some((x) => x.ip === '3.29.240.49' && x.cc === 'AE'), JSON.stringify(list));
+  check('pxLocToCc maps Hong Kong / Iowa / Mumbai', T.pxLocToCc('Unknown, Hong Kong') === 'HK' && T.pxLocToCc('Iowa, Council Bluffs') === 'US' && T.pxLocToCc('Maharashtra, Mumbai') === 'IN', [T.pxLocToCc('Unknown, Hong Kong'), T.pxLocToCc('Iowa, Council Bluffs'), T.pxLocToCc('Maharashtra, Mumbai')].join(','));
+  check('pxLocToCc empty on junk', T.pxLocToCc('???') === '' && T.pxLocToCc('') === '');
+  check('location picker is not a 25-country stub', T.LOC_CHOICES.length >= 50 && T.LOC_CHOICES.includes('TW') && T.LOC_CHOICES.includes('AU') && T.LOC_CHOICES.includes('BE'), String(T.LOC_CHOICES.length));
 }
 
 /* ── txt: the SPACE-separated country files ────────────────────────────────── */

@@ -4,6 +4,18 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta326] — 2026-11-28 (Panel 6.93.0)
+
+Owner: Irancell connect, ProxyIP countries, panel locations.
+
+### Fixed
+- **Connect:** Cloudflare 204/trace is probed first. A failed probe no longer waits on a 200 KB download, so Irancell DPI cannot stall 9 s then hop the tunnel off.
+- **Panel ProxyIP:** the daily NiREvil table now keeps the real country of each IP (Brussels → BE, Dubai → AE, …). «Find» for a country can actually match the 66-country feed.
+- **Panel locations:** the country picker is every named country, not a 25-country stub.
+
+### Changed
+- **Panel 6.93.0:** default clean IPs include Irancell edge `188.114.98.0`. F&F builder preset uses that address. Cloady region list includes Singapore (SIN1).
+
 ## [1.10.0-beta325] — 2026-11-28 (Panel 6.92.0)
 
 Owner: free V2Ray feeds, Cloady host, Xray-core pin.

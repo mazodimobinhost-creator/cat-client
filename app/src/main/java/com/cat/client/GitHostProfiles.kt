@@ -147,8 +147,8 @@ internal object GitHostProfiles {
         site = "https://cloady.com",
         signup = "https://cloady.com/login",
         addressExample = "https://name-xxxx-workspace.cloady.io",
-        creditFa = "۸ منطقه؛ لایهٔ رایگان بدون کارت در آلمان / شرق و غرب آمریکا؛ بقیه یک ماه آزمایشی",
-        creditEn = "8 regions; free tier, no card in Germany / US East / US West; others a one-month trial",
+        creditFa = "۹ منطقه؛ لایهٔ رایگان بدون کارت در آلمان / شرق و غرب آمریکا؛ بقیه یک ماه آزمایشی",
+        creditEn = "9 regions; free tier, no card in Germany / US East / US West; others a one-month trial",
         accountFa = "1) «🌐 ثبت‌نام Cloady» ← Start free / Sign in (ایمیل). برای لایهٔ رایگان کارت لازم نیست.\n" +
             "2) یک Workspace بسازید.\n" +
             "3) وقتی GitHub را خواست وصل کنید، اجازهٔ دسترسی به همان cat-node-panel-xxxxx را بدهید.",
@@ -156,10 +156,10 @@ internal object GitHostProfiles {
             "2) Create a workspace.\n" +
             "3) When it asks to connect GitHub, allow access to that cat-node-panel-xxxxx.",
         appFa = "1) Deploy ← GitHub repo ← مخزن cat-node-panel-xxxxx ← شاخه main. اگر Dockerfile در مخزن باشد Cloady همان را می‌سازد (برنامه این فایل را می‌گذارد؛ پورت 8080).\n" +
-            "2) ⚠️ حجم را روی ۰٫۵ vCPU / ۱ GB RAM / ۵ GB SSD نگه دارید. منطقه را از فهرست ۸تایی برنامه بزنید (آلمان / شرق و غرب آمریکا رایگان دائمی؛ بریتانیا، ژاپن، هند، استرالیا، مرکز آمریکا یک ماه آزمایشی). بزرگ‌تر شود کارت می‌خواهد.\n" +
+            "2) ⚠️ حجم را روی ۰٫۵ vCPU / ۱ GB RAM / ۵ GB SSD نگه دارید. منطقه را از فهرست ۹تایی برنامه بزنید (آلمان / شرق و غرب آمریکا رایگان دائمی؛ بریتانیا، ژاپن، هند، استرالیا، مرکز آمریکا یک ماه آزمایشی). بزرگ‌تر شود کارت می‌خواهد.\n" +
             "3) وقتی بالا آمد آدرس https://نام-کد-ورک‌اسپیس.cloady.io را کپی کنید ← «✍️ پنلم را اضافه کن». برنامه واقعاً تست می‌کند WebSocket رد می‌شود یا نه.",
         appEn = "1) Deploy → GitHub repo → cat-node-panel-xxxxx → branch main. If the repo has a Dockerfile, Cloady builds it (the app writes that file; port 8080).\n" +
-            "2) ⚠️ Keep size at 0.5 vCPU / 1 GB RAM / 5 GB SSD. Pick a region from the app's list of 8 (Germany / US East / US West stay free; UK, Japan, India, Australia, US Central are a one-month trial). Larger asks for a card.\n" +
+            "2) ⚠️ Keep size at 0.5 vCPU / 1 GB RAM / 5 GB SSD. Pick a region from the app's list of 9 (Germany / US East / US West stay free; UK, Japan, India, Australia, US Central are a one-month trial). Larger asks for a card.\n" +
             "3) When it is up copy https://name-code-workspace.cloady.io → «✍️ Add my panel». The app really tests whether WebSocket passes.",
         extraFiles = mapOf("Dockerfile" to dockerfile()),
     )

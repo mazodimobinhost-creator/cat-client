@@ -51,6 +51,7 @@ internal object HostRegions {
             Region("usc1", "🇺🇸 مرکز آمریکا (USC1) — یک ماه آزمایشی", "🇺🇸 US Central (USC1) — one-month trial", "US Central"),
             Region("uk1", "🇬🇧 بریتانیا (UK1) — یک ماه آزمایشی", "🇬🇧 United Kingdom (UK1) — one-month trial", "United Kingdom"),
             Region("jpn1", "🇯🇵 ژاپن (JPN1) — یک ماه آزمایشی", "🇯🇵 Japan (JPN1) — one-month trial", "Japan"),
+            Region("sin1", "🇸🇬 سنگاپور (SIN1) — یک ماه آزمایشی", "🇸🇬 Singapore (SIN1) — one-month trial", "Singapore"),
             Region("ind1", "🇮🇳 هند (IND1) — یک ماه آزمایشی", "🇮🇳 India (IND1) — one-month trial", "India"),
             Region("aus1", "🇦🇺 استرالیا (AUS1) — یک ماه آزمایشی", "🇦🇺 Australia (AUS1) — one-month trial", "Australia"),
         )
