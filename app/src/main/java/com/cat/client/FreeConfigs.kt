@@ -177,7 +177,113 @@ object FreeConfigs {
                 "ArasTey", "ArasClient", "main", "free-sub-list.txt", limit = 20,
             ),
         )
+        add(
+            githubSource(
+                "radikal-top100", "🐱 Cat Feed · Top 100", "🐱 Cat Feed · ۱۰۰تای برتر",
+                "0xRadikal", "Free-v2ray-Configs", "main", "top100.txt", limit = 120,
+            ),
+        )
+        add(
+            githubSource(
+                "mahdibland-v2ray", "🐱 Cat Feed · V2Ray mix", "🐱 Cat Feed · میکس V2Ray",
+                "mahdibland", "V2RayAggregator", "master", "Eternity", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "barry-far", "🐱 Cat Feed · Sub1", "🐱 Cat Feed · ساب ۱",
+                "barry-far", "V2ray-Config", "main", "Sub1.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hiztin-1", "🐱 Cat Feed · PO 1", "🐱 Cat Feed · PO ۱",
+                "hiztin", "VLESS-PO-GRIBI", "main", "deploy/subscriptions/1.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hiztin-2", "🐱 Cat Feed · PO 2", "🐱 Cat Feed · PO ۲",
+                "hiztin", "VLESS-PO-GRIBI", "main", "deploy/subscriptions/2.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "igareck-rus", "🐱 Cat Feed · RU mobile", "🐱 Cat Feed · موبایل روسیه",
+                "igareck", "vpn-configs-for-russia", "main", "BLACK_VLESS_RUS_mobile.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "zieng2", "🐱 Cat Feed · Universal", "🐱 Cat Feed · یونیورسال",
+                "zieng2", "wl", "main", "vless_universal.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "ripaojiedian", "🐱 Cat Feed · Freenode", "🐱 Cat Feed · فرینود",
+                "ripaojiedian", "freenode", "main", "sub", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "pawdroid", "🐱 Cat Feed · Free servers", "🐱 Cat Feed · سرور رایگان",
+                "Pawdroid", "Free-servers", "main", "sub", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "peasoft", "🐱 Cat Feed · NoMoreWalls", "🐱 Cat Feed · بدون دیوار",
+                "peasoft", "NoMoreWalls", "master", "list.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "roosterkid", "🐱 Cat Feed · Open proxy", "🐱 Cat Feed · پراکسی باز",
+                "roosterkid", "openproxylist", "main", "V2RAY_RAW.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "aviamastersgh", "🐱 Cat Feed · RU verified", "🐱 Cat Feed · روسیه تأییدشده",
+                "aviamastersgh", "vpn-free-russia", "main", "verified_configs.txt", limit = 200,
+            ),
+        )
+        add(httpsSource("free-nodes-io", "🐱 Cat Feed · Pages", "🐱 Cat Feed · پیجز", "https://735754647.github.io/Free-Nodes/v2ray.txt"))
+        add(
+            githubSource(
+                "lalatinahub", "🐱 Cat Feed · Mineral", "🐱 Cat Feed · مینرال",
+                "LalatinaHub", "Mineral", "master", "result/nodes", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "alirewa", "🐱 Cat Feed · Sub pack", "🐱 Cat Feed · پک ساب",
+                "Alirewa", "V2ray-Configs", "main", "sub1.txt", limit = 220,
+            ),
+        )
+        add(httpsSource("radarhub", "🐱 Cat Feed · Radar", "🐱 Cat Feed · رادار", "https://radarhub.top/v2ray.txt"))
+        add(
+            githubSource(
+                "configforge-all", "🐱 Cat Feed · ConfigForge", "🐱 Cat Feed · ConfigForge",
+                "ShatakVPN", "ConfigForge-V2Ray", "main", "configs/all.txt", limit = 250,
+            ),
+        )
+        add(
+            githubSource(
+                "configforge-vless", "🐱 Cat Feed · ConfigForge VLESS", "🐱 Cat Feed · ConfigForge VLESS",
+                "ShatakVPN", "ConfigForge-V2Ray", "main", "configs/vless.txt", limit = 220,
+            ),
+        )
     }
+
+    private fun httpsSource(
+        id: String,
+        nameEn: String,
+        nameFa: String,
+        url: String,
+        limit: Int = 250,
+    ): FreeSource = FreeSource(id, nameEn, nameFa, listOf(url), limit)
 
     const val DEFAULT_FREEVLESSNODE_BASE = "https://freevlessnode.github.io"
 

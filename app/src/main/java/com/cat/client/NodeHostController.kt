@@ -400,7 +400,7 @@ class NodeHostController(
                     "🔄 «🔁 Update» deploys the same service again. Railway has no permanent disk: the main UUID is fixed (it is in the variables) but users you create in the panel vanish on each deploy unless you add Upstash (KV_REST_API_URL/TOKEN) to Variables.",
             )
             NodeHostPanel.SMARTERASP -> smarterAspGuide()
-            NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM -> gitProfileGuide(kind)
+            NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM, NodeHostPanel.CLOADY -> gitProfileGuide(kind)
             NodeHostPanel.LUCITY -> t(
                 "Lucity یک هاست اروپایی است که برنامه را از یک مخزن GitHub می‌سازد. ۱۴ روز (۵ یورو اعتبار) رایگان، بعد پولی. کانفیگ‌ها TLS روی 443 هستند.\n📍 کشور: فقط اروپا (Lucity در اتحادیهٔ اروپا میزبانی می‌شود و انتخاب کشور ندارد). پورت: Lucity خودش PORT=8080 می‌دهد و لانچر همان را می‌خواند؛ فقط Generate Domain را بزنید.\n\n" +
                     "1) اگر GitHub ندارید: «⚡ ساخت خودکار» ← «ثبت‌نام GitHub».\n" +

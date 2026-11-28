@@ -292,7 +292,7 @@ internal object XrayConfigBuilder {
                 "serviceName" to proxy.child("grpc-opts")?.str("grpc-service-name").orEmpty(),
             )
         }
-        // v26.10.31: MPTCP is off by default (IPv4 MPTCP kernel bug). Keep it explicit on our SOCKS/outbounds.
+        // v26.11.9: MPTCP stays off (IPv4 MPTCP kernel bug). Keep it explicit on our SOCKS/outbounds.
         stream["sockopt"] = mapOf("domainStrategy" to "UseIP", "tcpMptcp" to false)
         XrayFinalMask.build(proxy)?.let { stream["finalmask"] = XrayJson.Raw(it) }
         return stream

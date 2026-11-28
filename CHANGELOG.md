@@ -4,6 +4,18 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta325] — 2026-11-28 (Panel 6.92.0)
+
+Owner: free V2Ray feeds, Cloady host, Xray-core pin.
+
+### Added
+- **Free configs:** DigiHub + ConfigForge GitHub feeds next to the existing Cat Feed sources.
+- **Cloud catalog:** NightLine, Zarp, and Foxhole as GitHub guides (not bundled engines).
+- **Cloady:** free-tier Node host card (GitHub + Dockerfile, `*.cloady.io`, Germany / US East / US West).
+
+### Changed
+- **Xray-core** `v26.10.31` → `v26.11.9` (app engine pin and node Reality download). Mihomo stays `v1.19.30` (FlClash patches). Panel stays `6.92.0`.
+
 ## [1.10.0-beta324] — 2026-11-17 (Panel 6.92.0)
 
 Owner: Cat design file — navy / sky-blue panel + app.

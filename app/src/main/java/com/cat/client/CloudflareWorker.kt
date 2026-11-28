@@ -426,6 +426,37 @@ object CloudflareWorker {
             deployKind = DeployKind.GUIDE,
             url = "https://github.com/mlmvpn/cloud-web-panel",
         ),
+        Panel(
+            id = "nightline",
+            displayName = "NightLine",
+            displayNameFa = "نایت‌لاین",
+            scope = PanelScope.CF_WORKER,
+            description = "Cloudflare Workers/Pages panel with a browser DNS/HTTPS lab. Green there is DoH/TLS, not a WireGuard tunnel. Guide only — Cat does not upload their Worker.",
+            descriptionFa = "پنل Workers/Pages با آزمایشگاه DNS/HTTPS در مرورگر. سبز آنجا یعنی DoH/TLS، نه تونل WireGuard. فقط راهنما — کت ورکرشان را آپلود نمی‌کند.",
+            deployKind = DeployKind.GUIDE,
+            url = "https://github.com/youdidking/NightLine",
+            defaultWorkerName = "nightline",
+        ),
+        Panel(
+            id = "zarp",
+            displayName = "Zarp",
+            displayNameFa = "زارپ",
+            scope = PanelScope.TUNNEL,
+            description = "Separate app: Cloudflare WARP through zapret2 DPI strategies (MASQUE HTTP/3 then HTTP/2). Not bundled in Cat; opens the official repo.",
+            descriptionFa = "اپ جدا: WARP کلادفلر با راهبردهای DPI زاپرت۲ (اول MASQUE HTTP/3 بعد HTTP/2). داخل کت بسته‌بندی نشده؛ ریپوی رسمی باز می‌شود.",
+            deployKind = DeployKind.GUIDE,
+            url = "https://github.com/ZarpVPN/Zarp",
+        ),
+        Panel(
+            id = "foxhole",
+            displayName = "Foxhole VPN",
+            displayNameFa = "Foxhole VPN",
+            scope = PanelScope.TUNNEL,
+            description = "Unofficial Firefox IP Protection as a system VPN/SOCKS. Not Cat Fox; opens their GitHub releases.",
+            descriptionFa = "IP Protection غیررسمی فایرفاکس به‌صورت VPN/SOCKS سیستم. Cat Fox نیست؛ انتشار گیت‌هاب خودشان باز می‌شود.",
+            deployKind = DeployKind.GUIDE,
+            url = "https://github.com/DierCohen/foxhole-vpn",
+        ),
     )
 
     fun byId(id: String): Panel? = PANELS.firstOrNull { it.id == id }

@@ -71,7 +71,7 @@ class Beta238FoxWebChannelTest {
 
     @Test
     fun newGitHostsHaveTheirOwnProfile() {
-        for (kind in listOf(NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM)) {
+        for (kind in listOf(NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM, NodeHostPanel.CLOADY)) {
             assertTrue(kind, NodeHostPanel.isGitHost(kind))
             assertTrue(kind, kind in NodeHostPanel.HOST_KINDS)
             val p = GitHostProfiles.of(kind)!!
@@ -87,15 +87,17 @@ class Beta238FoxWebChannelTest {
         assertTrue(z.contains("- setup: app") && z.contains("- port: 8080") && z.contains("httpSupport: true") && z.contains("start: node index.js"))
         val d = GitHostProfiles.of(NodeHostPanel.HOSTIM)!!.extraFiles["Dockerfile"]!!
         assertTrue(d.contains("FROM node:22-alpine") && d.contains("EXPOSE 8080") && d.contains("CMD [\"node\", \"index.js\"]"))
+        assertEquals(d, GitHostProfiles.of(NodeHostPanel.CLOADY)!!.extraFiles["Dockerfile"])
         assertTrue(GitHostProfiles.of(NodeHostPanel.SEENODE)!!.extraFiles.isEmpty())
         assertTrue(GitHostProfiles.of(NodeHostPanel.SEENODE)!!.appEn.contains("from 80 to 8080"))
         assertEquals(null, GitHostProfiles.of("slipway"))
         val cloud = src("MainActivityCloud.kt")
         assertTrue(cloud.contains("NodeHostPanel.ZEROPS, R.string.cloud_zerops_title"))
         assertTrue(cloud.contains("NodeHostPanel.HOSTIM, R.string.cloud_hostim_title"))
+        assertTrue(cloud.contains("NodeHostPanel.CLOADY, R.string.cloud_cloady_title"))
         val ctl = src("NodeHostController.kt")
         assertTrue(ctl.contains("GitHostProfiles.of(kind)?.let { p -> for ((f, text) in p.extraFiles) out[f] = text.toByteArray() }"))
-        assertTrue(ctl.contains("NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM -> gitProfileGuide(kind)"))
+        assertTrue(ctl.contains("NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM, NodeHostPanel.CLOADY -> gitProfileGuide(kind)"))
     }
 
     @Test

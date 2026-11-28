@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * beta255: audit of Cat Warp / Psiphon / Xray / panel pins.
- * Xray-core v26.10.31 is a security update (MPTCP off — IPv4 MPTCP kernel bug).
+ * Xray-core v26.11.9 (MPTCP stays off — IPv4 MPTCP kernel bug).
  * Aether stays 2.4.0 (WhiteAestherMobile v1.15.0): v1.15.1 is their Worker/proxy UI, which Cat already has.
  * Psiphon Android library is already the latest 2.0.42. Mihomo stays v1.19.30 (custom FlClash patches).
  */
@@ -20,18 +20,18 @@ class Beta255EnginesAuditTest {
     @Test
     fun xrayIsTheMptcpOffSecurityReleaseAndListensOnlyOnLoopback() {
         val script = File(root(), "scripts/build-xray-core.sh").readText()
-        assertTrue(script.contains("XRAY_TAG=\"\${XRAY_TAG:-v26.10.31}\""))
-        assertTrue(script.contains("a4a3dff5b20c2faae567b742c172c7b95e75c083"))
+        assertTrue(script.contains("XRAY_TAG=\"\${XRAY_TAG:-v26.11.9}\""))
+        assertTrue(script.contains("676eaf66f8f05d4d558ee7a74b4736623d3feeb9"))
         val routing = File(src(), "XrayRouting.kt").readText()
         assertTrue(routing.contains("\"listen\" to \"127.0.0.1\""))
         assertTrue(routing.contains("\"tcpMptcp\" to false"))
         val adapter = File(root(), "app/src/main/assets/vercel/panel-adapter.mjs").takeIf { it.isFile }
             ?: File(root(), "src/main/assets/vercel/panel-adapter.mjs")
         val ad = adapter.readText()
-        assertTrue(ad.contains("export const XRAY_VERSION = 'v26.10.31'"))
+        assertTrue(ad.contains("export const XRAY_VERSION = 'v26.11.9'"))
         assertTrue(ad.contains("tcpMptcp: false"))
         val notice = File(root(), "app/src/main/assets/licenses/XRAY-NOTICE.md").readText()
-        assertTrue(notice.contains("v26.10.31"))
+        assertTrue(notice.contains("v26.11.9"))
     }
 
     @Test

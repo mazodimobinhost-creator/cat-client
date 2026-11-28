@@ -200,7 +200,7 @@ class Beta223XrayEngineTest {
     @Test fun engineIsBuiltFromPinnedSourceAndProtectsItsSockets() {
         val root = listOf(File("."), File("..")).first { File(it, "scripts/build-xray-core.sh").isFile }
         val script = File(root, "scripts/build-xray-core.sh").readText()
-        assertTrue(script.contains("XRAY_COMMIT=\"\${XRAY_COMMIT:-a4a3dff5b20c2faae567b742c172c7b95e75c083}\""))
+        assertTrue(script.contains("XRAY_COMMIT=\"\${XRAY_COMMIT:-676eaf66f8f05d4d558ee7a74b4736623d3feeb9}\""))
         assertTrue(script.contains("libxray.so"))
         val runner = File(root, "scripts/xray-runner/main.go").readText()
         assertTrue(runner.contains("internet.RegisterDialerController"))

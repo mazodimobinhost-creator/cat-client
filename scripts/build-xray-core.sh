@@ -7,8 +7,8 @@
 set -euo pipefail
 
 XRAY_REPO="${XRAY_REPO:-https://github.com/XTLS/Xray-core.git}"
-XRAY_TAG="${XRAY_TAG:-v26.10.31}"
-XRAY_COMMIT="${XRAY_COMMIT:-a4a3dff5b20c2faae567b742c172c7b95e75c083}"
+XRAY_TAG="${XRAY_TAG:-v26.11.9}"
+XRAY_COMMIT="${XRAY_COMMIT:-676eaf66f8f05d4d558ee7a74b4736623d3feeb9}"
 ABIS="${XRAY_ABIS:-arm64-v8a armeabi-v7a x86 x86_64}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

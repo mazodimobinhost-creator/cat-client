@@ -566,7 +566,7 @@ server.on('upgrade', (req, socket, head) => reqScope.run({ tunnel: true }, async
 // from its own GitHub release and must match that release's SHA2-256 (.dgst); the X25519 key pair is made here and
 // only the public half leaves the host. After start the panel proves the path: a TLS handshake through the public
 // port with a profile's SNI must reach the real site's certificate (that is what Reality shows a stranger).
-export const XRAY_VERSION = 'v26.10.31';
+export const XRAY_VERSION = 'v26.11.9';
 export const REALITY_PROFILES = [
   { id: 'all', sni: 'www.speedtest.net' }, { id: 'mtn', sni: 'www.microsoft.com' },
   { id: 'rtl', sni: 'www.cloudflare.com' }, { id: 'tci', sni: 'cdn.jsdelivr.net' },

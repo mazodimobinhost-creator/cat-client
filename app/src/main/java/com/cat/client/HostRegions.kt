@@ -19,7 +19,7 @@ internal object HostRegions {
 
     fun mode(kind: String): Mode = when (kind) {
         "railway" -> Mode.APP_SETS
-        "shiprr", "smarterasp" -> Mode.YOU_PICK
+        "shiprr", "smarterasp", "cloady" -> Mode.YOU_PICK
         "bothosting", "hostim" -> Mode.HOST_DECIDES
         else -> Mode.FIXED
     }
@@ -44,6 +44,11 @@ internal object HostRegions {
         "seenode" -> listOf(Region("eu", "🇪🇺 اتحادیهٔ اروپا", "🇪🇺 European Union"))
         "zerops" -> listOf(Region("cz", "🇨🇿 چک (پراگ، prg1)", "🇨🇿 Czechia (Prague, prg1)"))
         "hostim" -> listOf(Region("auto", "🎲 خود Hostim تعیین می‌کند (در مستنداتش کشور ننوشته)", "🎲 Hostim decides (its docs name no country)"))
+        "cloady" -> listOf(
+            Region("eu1", "🇩🇪 آلمان (EU1) — لایهٔ رایگان، پیشنهادی", "🇩🇪 Germany (EU1) — free tier, recommended", "Germany"),
+            Region("use1", "🇺🇸 شرق آمریکا (USE1) — لایهٔ رایگان", "🇺🇸 US East (USE1) — free tier", "US East"),
+            Region("usw1", "🇺🇸 غرب آمریکا (USW1) — لایهٔ رایگان", "🇺🇸 US West (USW1) — free tier", "US West"),
+        )
         "bothosting" -> listOf(Region("auto", "🎲 خودکار: معمولاً 🇫🇮 فنلاند یا 🇩🇪 آلمان، گاهی 🇺🇸 آمریکا", "🎲 Automatic: usually 🇫🇮 Finland or 🇩🇪 Germany, sometimes 🇺🇸 USA"))
         else -> emptyList()
     }

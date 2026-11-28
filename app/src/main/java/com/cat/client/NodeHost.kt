@@ -58,6 +58,7 @@ object NodeHostPanel {
     const val ZEROPS = "zerops"
     const val SEENODE = "seenode"
     const val HOSTIM = "hostim"
+    const val CLOADY = "cloady"
 
     /** Hosts that build the panel from the private GitHub repository the app creates. */
     fun isGitHost(kind: String): Boolean = kind == LUCITY || kind == SHIPRR || GitHostProfiles.of(kind) != null
@@ -141,6 +142,7 @@ object NodeHostPanel {
         Host(ZEROPS, "Zerops", "https://zerops.io", free = false),
         Host(SEENODE, "Seenode", "https://seenode.com", free = false),
         Host(HOSTIM, "Hostim", "https://hostim.dev", free = false),
+        Host(CLOADY, "Cloady", "https://cloady.com", free = true),
     )
 
     fun hostName(kind: String): String = HOSTS.firstOrNull { it.id == kind }?.name ?: kind
@@ -189,7 +191,7 @@ object NodeHostPanel {
         return "{\n  " + parts.joinToString(",\n  ") + "\n}\n"
     }
 
-    val HOST_KINDS = listOf(KATABUMP, LUCITY, SHIPRR, BOTHOSTING, RAILWAY, SMARTERASP, ZEROPS, SEENODE, HOSTIM)
+    val HOST_KINDS = listOf(KATABUMP, LUCITY, SHIPRR, BOTHOSTING, RAILWAY, SMARTERASP, ZEROPS, SEENODE, HOSTIM, CLOADY)
 
     /**
      * beta225 🟧 Cloudflare front for a Node host: only hosts with their own HTTPS name on 443 can sit behind the

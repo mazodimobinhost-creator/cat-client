@@ -12,6 +12,9 @@ package com.cat.client
  *    `*.seenode.app` with SSL; hosted in the EU.
  *  • Hostim (hostim.dev/docs): free 5-day trial project (one at a time); a Git app is built from a Dockerfile;
  *    «HTTP Service → Public website» + «HTTP Port»; address `*.hostim.dev` with HTTPS.
+ *  • Cloady (cloady.com/docs, checked 2026-10): no card to start; a workspace whose apps stay at 0.5 vCPU / 1 GB RAM /
+ *    5 GB SSD pays nothing (10 GB egress/month) in Germany, US East and US West. GitHub repo or a Dockerfile; live
+ *    URL `name-hash-workspace.cloady.io` with HTTPS. Other regions are a one-month trial for the first small app.
  * None of them keeps the container's disk between deploys (Seenode/Hostim need a paid volume), so the panel runs
  * with CAT_NO_DISK: the main config (UUID in cat-config.json) survives every deploy, extra panel users do not.
  *
@@ -138,7 +141,30 @@ internal object GitHostProfiles {
         extraFiles = mapOf("Dockerfile" to dockerfile()),
     )
 
-    val ALL: List<Profile> = listOf(ZEROPS, SEENODE, HOSTIM)
+    private val CLOADY = Profile(
+        kind = NodeHostPanel.CLOADY,
+        name = "Cloady",
+        site = "https://cloady.com",
+        signup = "https://cloady.com/login",
+        addressExample = "https://name-xxxx-workspace.cloady.io",
+        creditFa = "لایهٔ رایگان بدون کارت (۰٫۵ CPU، ۱ گیگ رم، ۵ گیگ دیسک) در آلمان / شرق و غرب آمریکا",
+        creditEn = "free tier, no card (0.5 vCPU, 1 GB RAM, 5 GB SSD) in Germany / US East / US West",
+        accountFa = "1) «🌐 ثبت‌نام Cloady» ← Start free / Sign in (ایمیل). برای لایهٔ رایگان کارت لازم نیست.\n" +
+            "2) یک Workspace بسازید.\n" +
+            "3) وقتی GitHub را خواست وصل کنید، اجازهٔ دسترسی به همان cat-node-panel-xxxxx را بدهید.",
+        accountEn = "1) «🌐 Cloady sign-up» → Start free / Sign in (e-mail). No card for the free tier.\n" +
+            "2) Create a workspace.\n" +
+            "3) When it asks to connect GitHub, allow access to that cat-node-panel-xxxxx.",
+        appFa = "1) Deploy ← GitHub repo ← مخزن cat-node-panel-xxxxx ← شاخه main. اگر Dockerfile در مخزن باشد Cloady همان را می‌سازد (برنامه این فایل را می‌گذارد؛ پورت 8080).\n" +
+            "2) ⚠️ حجم را روی ۰٫۵ vCPU / ۱ GB RAM / ۵ GB SSD نگه دارید و منطقه را Germany (EU1) بگذارید (رایگان؛ US East و US West هم لایهٔ رایگان دارند). بزرگ‌تر شود کارت می‌خواهد.\n" +
+            "3) وقتی بالا آمد آدرس https://نام-کد-ورک‌اسپیس.cloady.io را کپی کنید ← «✍️ پنلم را اضافه کن». برنامه واقعاً تست می‌کند WebSocket رد می‌شود یا نه.",
+        appEn = "1) Deploy → GitHub repo → cat-node-panel-xxxxx → branch main. If the repo has a Dockerfile, Cloady builds it (the app writes that file; port 8080).\n" +
+            "2) ⚠️ Keep size at 0.5 vCPU / 1 GB RAM / 5 GB SSD and pick Germany (EU1) (free; US East and US West are free too). Larger asks for a card.\n" +
+            "3) When it is up copy https://name-code-workspace.cloady.io → «✍️ Add my panel». The app really tests whether WebSocket passes.",
+        extraFiles = mapOf("Dockerfile" to dockerfile()),
+    )
+
+    val ALL: List<Profile> = listOf(ZEROPS, SEENODE, HOSTIM, CLOADY)
 
     fun of(kind: String): Profile? = ALL.firstOrNull { it.kind == kind }
 }

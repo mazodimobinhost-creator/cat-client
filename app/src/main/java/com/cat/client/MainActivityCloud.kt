@@ -325,6 +325,7 @@ internal fun MainActivity.buildCloudScreen(): View {
         Triple(NodeHostPanel.ZEROPS, R.string.cloud_zerops_title, R.string.cloud_zerops_desc),
         Triple(NodeHostPanel.SEENODE, R.string.cloud_seenode_title, R.string.cloud_seenode_desc),
         Triple(NodeHostPanel.HOSTIM, R.string.cloud_hostim_title, R.string.cloud_hostim_desc),
+        Triple(NodeHostPanel.CLOADY, R.string.cloud_cloady_title, R.string.cloud_cloady_desc),
     )) {
         body.addView(nodeHostCard(kind, titleRes, descRes), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
     }

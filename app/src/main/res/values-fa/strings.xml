@@ -1374,6 +1374,8 @@
     <string name="cloud_seenode_desc">از GitHub می‌سازد، آدرس name.seenode.app و WebSocket را رسماً پشتیبانی می‌کند. فقط یک چیز را باید بنویسید: کادر «Port» را 8080 بگذارید.</string>
     <string name="cloud_hostim_title">🟦 Hostim — ۵ روز آزمایشی رایگان</string>
     <string name="cloud_hostim_desc">با Dockerfile که برنامه می‌نویسد از GitHub می‌سازد؛ آدرس ….hostim.dev. «Public website» و پورت HTTP 8080 را بگذارید. برنامه واقعاً تست می‌کند WebSocket رد می‌شود یا نه.</string>
+    <string name="cloud_cloady_title">☁️ Cloady — لایهٔ رایگان، بدون کارت</string>
+    <string name="cloud_cloady_desc">با Dockerfile که برنامه می‌نویسد از GitHub می‌سازد؛ آدرس …cloady.io. حجم را ۰٫۵ CPU / ۱ گیگ / ۵ گیگ نگه دارید و آلمان (یا شرق/غرب آمریکا) را بزنید وگرنه کارت می‌خواهد. برنامه WebSocket را واقعاً تست می‌کند.</string>
     <string name="cloud_bothosting_title">🤖 Bot-Hosting.net — رایگان، کاملاً خودکار</string>
     <string name="cloud_bothosting_desc">هاست رایگان ۲۵۶ مگ با API رسمی. یک کلید (bhk_…) بچسبانید؛ برنامه دیپلوی را می‌سازد، فایل‌ها را می‌گذارد، دامنهٔ HTTPS رایگان را روشن می‌کند، اجرا و واقعاً تست می‌کند. هر ۴ روز یک کلیک تمدید (برنامه یادآوری می‌کند).</string>
     <string name="cloud_railway_title">🚂 Railway — خودکار (بعد از دورهٔ آزمایشی پولی)</string>
