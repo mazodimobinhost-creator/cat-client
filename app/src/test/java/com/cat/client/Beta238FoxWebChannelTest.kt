@@ -98,6 +98,8 @@ class Beta238FoxWebChannelTest {
         val ctl = src("NodeHostController.kt")
         assertTrue(ctl.contains("GitHostProfiles.of(kind)?.let { p -> for ((f, text) in p.extraFiles) out[f] = text.toByteArray() }"))
         assertTrue(ctl.contains("NodeHostPanel.ZEROPS, NodeHostPanel.SEENODE, NodeHostPanel.HOSTIM, NodeHostPanel.CLOADY -> gitProfileGuide(kind)"))
+        assertTrue("Cloady 5 GB SSD is treated as a real disk so panel users can be saved", ctl.contains("kind == NodeHostPanel.CLOADY"))
+        assertTrue(d.contains("mkdir -p cat-data"))
     }
 
     @Test

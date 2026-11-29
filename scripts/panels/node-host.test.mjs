@@ -91,6 +91,11 @@ for (const f of ['index.js', 'package.json', 'README.md']) {
   fs.rmSync(here, { recursive: true, force: true });
 }
 check('portOf: SERVER_PORT (KataBump) > PORT > 8080', L.portOf({ SERVER_PORT: '25565', PORT: '3000' }) === 25565 && L.portOf({ PORT: '3000' }) === 3000 && L.portOf({ PORT: 'x' }) === 8080);
+{
+  const src = fs.readFileSync(path.join(root, 'node-panel/index.js'), 'utf8');
+  check('Cloady (and CAT_DATA_DIR) still get a disk even if CAT_NO_DISK=1 was in cat-config',
+    src.includes("env.CAT_HOST === 'cloady'") && src.includes('wantDisk'));
+}
 
 // ---- lay out what a host gets: the 2 files (+ node_modules from npm install) and a release source ----
 const src = fs.mkdtempSync(path.join(os.tmpdir(), 'cat-node-src-'));

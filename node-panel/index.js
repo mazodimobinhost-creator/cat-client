@@ -367,7 +367,9 @@ export async function main(env = process.env) {
   if (!iis) env.CAT_PUBLIC_PORT = env.CAT_PUBLIC_PORT || String(port);
   if (!env.DATA_PLANE_ENABLED) env.DATA_PLANE_ENABLED = 'true';
   const hasRedis = !!((env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL) && (env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN));
-  if (!hasRedis && env.CAT_NO_DISK !== '1') {
+  // Cloady's free tier includes 5 GB SSD; CAT_DATA_DIR always wins over CAT_NO_DISK.
+  const wantDisk = env.CAT_NO_DISK !== '1' || env.CAT_HOST === 'cloady' || !!String(env.CAT_DATA_DIR || '').trim();
+  if (!hasRedis && wantDisk) {
     const dataDir = path.resolve(HERE, env.CAT_DATA_DIR || 'cat-data');
     if (writable(dataDir)) { env.CAT_KV_DIR = dataDir; log('storage: ' + dataDir); }
     else {

@@ -163,8 +163,10 @@ class NodeHostController(
     private fun files(kind: String, update: Boolean = false): Map<String, ByteArray> {
         val out = LinkedHashMap<String, ByteArray>()
         for (f in NodeHostPanel.LAUNCHER_FILES) out[f] = asset("node-panel/$f")
-        // KataBump / SmarterASP keep a disk; Lucity / Shiprr containers start empty after every deploy.
-        val keepsDisk = kind == NodeHostPanel.KATABUMP || kind == NodeHostPanel.BOTHOSTING || kind == NodeHostPanel.SMARTERASP
+        // KataBump / SmarterASP keep a disk; Cloady free tier includes 5 GB SSD (survives restart).
+        // Lucity / Shiprr containers start empty after every deploy.
+        val keepsDisk = kind == NodeHostPanel.KATABUMP || kind == NodeHostPanel.BOTHOSTING ||
+            kind == NodeHostPanel.SMARTERASP || kind == NodeHostPanel.CLOADY
         if (!update) {
             val (uuid, pass) = identity(kind)
             out[NodeHostPanel.CONFIG_FILE] = NodeHostPanel.configJson(
@@ -450,13 +452,19 @@ class NodeHostController(
                 "🟢 مخزن: «⚡ ساخت خودکار» ← «ساخت توکن» ← Generate token ← کپی ← «چسباندن» ← ادامه. برنامه مخزن را با فایل‌های پنل" +
                 (if (p.extraFiles.isEmpty()) "" else " و " + p.extraFiles.keys.joinToString("، ")) + " می‌سازد.\n\n" +
                 "👤 حساب:\n" + p.accountFa + "\n\n🚀 ساخت برنامه:\n" + p.appFa + "\n\n" +
-                "💾 دیسک دائمی ندارد: کاربرهای اضافهٔ پنل با هر دیپلوی پاک می‌شوند؛ کانفیگ اصلی می‌ماند (UUID در cat-config.json است).\n" +
+                (if (kind == NodeHostPanel.CLOADY)
+                    "💾 کلودی ۵ گیگ SSD دارد: کاربرهای پنل بعد از ری‌استارت می‌مانند. با ساخت دوبارهٔ ایمیج ممکن است پوشهٔ داده خالی شود.\n"
+                else
+                    "💾 دیسک دائمی ندارد: کاربرهای اضافهٔ پنل با هر دیپلوی پاک می‌شوند؛ کانفیگ اصلی می‌ماند (UUID در cat-config.json است).\n") +
                 "🔁 «به‌روزرسانی» فایل‌های همین نسخه را دوباره در مخزن می‌گذارد تا " + p.name + " از نو بسازد.",
             p.name + " builds the app from a private GitHub repository (" + p.creditEn + "). Configs are TLS on 443 with the host's own name.\n\n" +
                 "🟢 Repository: «⚡ Build automatically» → «Create a token» → Generate token → copy → «Paste» → Continue. The app creates the repository with the panel files" +
                 (if (p.extraFiles.isEmpty()) "" else " and " + p.extraFiles.keys.joinToString(", ")) + ".\n\n" +
                 "👤 Account:\n" + p.accountEn + "\n\n🚀 Create the app:\n" + p.appEn + "\n\n" +
-                "💾 No permanent disk: extra panel users vanish on each deploy; the main config stays (its UUID is in cat-config.json).\n" +
+                (if (kind == NodeHostPanel.CLOADY)
+                    "💾 Cloady includes 5 GB SSD: panel users survive a restart. A full image rebuild may empty the data folder.\n"
+                else
+                    "💾 No permanent disk: extra panel users vanish on each deploy; the main config stays (its UUID is in cat-config.json).\n") +
                 "🔁 «Update» puts this version's files into the repository again so " + p.name + " rebuilds.",
         )
     }

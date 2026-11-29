@@ -68,6 +68,7 @@ internal object GitHostProfiles {
             "COPY package.json ./\n" +
             "RUN npm install --omit=dev --no-audit --no-fund\n" +
             "COPY . .\n" +
+            "RUN mkdir -p cat-data\n" +
             "ENV PORT=$PORT\n" +
             "EXPOSE $PORT\n" +
             "CMD [\"node\", \"index.js\"]\n"
