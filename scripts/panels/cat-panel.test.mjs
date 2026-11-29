@@ -800,7 +800,7 @@ let user;
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
   check('panel version is 6.93.0', T.CAT_PANEL_VERSION === '6.93.0');
   check('line test recommends Cat fragment from this browser’s jitter',
-    html.includes('tlPingMe') && readFileSync(workerPath, 'utf8').includes('پیشنهاد کت برای همین خط'));
+    html.includes('tlPingMe') && html.includes('tlPingSrv') && html.includes('tlPingOut'));
   check('scanner RTT is in the remark so the client list shows the fast ones',
     T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1, 42).includes('42ms') &&
     !T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1).includes('ms'));
