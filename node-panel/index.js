@@ -201,14 +201,60 @@ export function applyConfigFile(dir, env) {
 
 export function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
 
-async function fetchBuf(url, ms = 30000) {
+async function fetchBuf(url, ms = 30000, extra = {}) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'cat-node-panel', accept: 'application/octet-stream, application/json, */*' } });
+    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'cat-node-panel', accept: extra.accept || 'application/octet-stream, application/json, */*' } });
     if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url);
     return Buffer.from(await r.arrayBuffer());
   } finally { clearTimeout(t); }
+}
+
+/** Panel files the owner dropped next to index.js, or CAT_PANEL_SOURCE_DIR. */
+export function localPanelDir(here, env = process.env) {
+  if (env.CAT_PANEL_SOURCE_DIR) return env.CAT_PANEL_SOURCE_DIR;
+  if ([PANEL_ASSET, ADAPTER_ASSET].every((n) => fs.existsSync(path.join(here, n)))) return here;
+  return '';
+}
+
+/** Direct GitHub release asset URLs — no api.github.com (often 404 on filtered hosts). */
+export function releaseAssetUrls(tag, repo = REPO) {
+  const t = String(tag || '').trim();
+  const latest = !t || t === 'latest';
+  const base = latest
+    ? 'https://github.com/' + repo + '/releases/latest/download/'
+    : 'https://github.com/' + repo + '/releases/download/' + encodeURIComponent(t) + '/';
+  return { tag: latest ? 'latest' : t, urls: Object.fromEntries([PANEL_ASSET, ADAPTER_ASSET, SUMS_ASSET].map((n) => [n, base + n])) };
+}
+
+function githubMirror(url) {
+  return String(url).startsWith('https://github.com/')
+    ? 'https://kkgithub.com/' + String(url).slice('https://github.com/'.length)
+    : url;
+}
+
+async function fetchBufTried(url, ms) {
+  try { return await fetchBuf(url, ms); }
+  catch (e) {
+    const m = githubMirror(url);
+    if (m === url) throw e;
+    log('retry via kkgithub (' + e.message + ')');
+    return await fetchBuf(m, ms);
+  }
+}
+
+async function resolveRelease(env, have) {
+  if (env.CAT_PANEL_TAG) return releaseAssetUrls(env.CAT_PANEL_TAG);
+  try {
+    const list = JSON.parse((await fetchBuf('https://api.github.com/repos/' + REPO + '/releases?per_page=15', have ? 8000 : 20000, { accept: 'application/vnd.github+json' })).toString('utf8'));
+    const rel = pickRelease(list);
+    if (!rel) throw new Error('no release with ' + ADAPTER_ASSET + ' yet');
+    return rel;
+  } catch (e) {
+    log('GitHub API skipped (' + e.message + ') — downloading latest release files');
+    return releaseAssetUrls('latest');
+  }
 }
 
 /** Puts api/index.mjs (adapter) + lib/catpanel.mjs (patched panel) under `codeDir`; returns the version tag. */
@@ -219,10 +265,10 @@ export async function prepareCode(codeDir, env = process.env) {
   let files;
   let tag;
   try {
-    if (env.CAT_PANEL_SOURCE_DIR) {
-      const dir = env.CAT_PANEL_SOURCE_DIR;
-      files = { [PANEL_ASSET]: fs.readFileSync(path.join(dir, PANEL_ASSET)), [ADAPTER_ASSET]: fs.readFileSync(path.join(dir, ADAPTER_ASSET)) };
-      const sumsFile = path.join(dir, SUMS_ASSET);
+    const localDir = localPanelDir(HERE, env);
+    if (localDir) {
+      files = { [PANEL_ASSET]: fs.readFileSync(path.join(localDir, PANEL_ASSET)), [ADAPTER_ASSET]: fs.readFileSync(path.join(localDir, ADAPTER_ASSET)) };
+      const sumsFile = path.join(localDir, SUMS_ASSET);
       if (fs.existsSync(sumsFile)) files[SUMS_ASSET] = fs.readFileSync(sumsFile);
       tag = 'local';
     } else if (!have && bundledReady(env)) {
@@ -233,21 +279,12 @@ export async function prepareCode(codeDir, env = process.env) {
       tag = 'bundled-' + (fs.existsSync(v) ? fs.readFileSync(v, 'utf8').trim() : 'app');
       log('first start: using the panel that came in the zip (' + tag + '); later starts update from GitHub');
     } else {
-      let rel;
-      if (env.CAT_PANEL_TAG) {
-        const base = 'https://github.com/' + REPO + '/releases/download/' + encodeURIComponent(env.CAT_PANEL_TAG) + '/';
-        rel = { tag: env.CAT_PANEL_TAG, urls: { [PANEL_ASSET]: base + PANEL_ASSET, [ADAPTER_ASSET]: base + ADAPTER_ASSET, [SUMS_ASSET]: base + SUMS_ASSET } };
-      } else {
-        // with a panel already here (cached / prebuilt) a dead GitHub route must not hold the start for long
-        const list = JSON.parse((await fetchBuf('https://api.github.com/repos/' + REPO + '/releases?per_page=15', have ? 8000 : 20000)).toString('utf8'));
-        rel = pickRelease(list);
-        if (!rel) throw new Error('no release with ' + ADAPTER_ASSET + ' yet');
-      }
+      const rel = await resolveRelease(env, have);
       tag = rel.tag;
       if (have && cached === tag) { log('panel ' + tag + ' (cached)'); return tag; }
       log('downloading panel ' + tag + ' …');
       files = {};
-      for (const n of [SUMS_ASSET, PANEL_ASSET, ADAPTER_ASSET]) files[n] = await fetchBuf(rel.urls[n]);
+      for (const n of [SUMS_ASSET, PANEL_ASSET, ADAPTER_ASSET]) files[n] = await fetchBufTried(rel.urls[n]);
     }
     if (files[SUMS_ASSET]) {
       const sums = parseSums(files[SUMS_ASSET].toString('utf8'));
@@ -256,7 +293,7 @@ export async function prepareCode(codeDir, env = process.env) {
         if (!want) throw new Error(SUMS_ASSET + ' has no line for ' + n);
         if (sha256(files[n]) !== want) throw new Error('SHA-256 mismatch for ' + n + ' — download refused');
       }
-    } else if (!env.CAT_PANEL_SOURCE_DIR) throw new Error(SUMS_ASSET + ' missing');
+    } else if (!localPanelDir(HERE, env)) throw new Error(SUMS_ASSET + ' missing');
     const panel = patchPanel(files[PANEL_ASSET].toString('utf8'));
     const adapter = files[ADAPTER_ASSET].toString('utf8');
     if (!adapter.includes("import('../lib/catpanel.mjs')") || !adapter.includes('export default server')) throw new Error('adapter shape changed');
@@ -360,7 +397,7 @@ if (autostarted) {
   main().catch((e) => {
     console.error('[cat] could not start: ' + ((e && e.message) || e));
     if (e && e.stack) console.error(String(e.stack).split('\n').slice(1, 6).join('\n'));
-    console.error('[cat] the host must reach github.com once to fetch the panel (later starts reuse the cached copy).');
+    console.error('[cat] GitHub API 404 is common when api.github.com is blocked. Fix: add "CAT_PANEL_TAG": "v1.10.0-beta328" to cat-config.json, or put catclient.worker.js + cat-panel-adapter.mjs next to index.js, then restart.');
     process.exit(1);
   });
 }

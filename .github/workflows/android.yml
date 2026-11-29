@@ -924,7 +924,10 @@ jobs:
           sha256sum catclient.worker.js cat-panel-adapter.mjs > cat-node-panel.sha256
           cat cat-node-panel.sha256
           node --check node-panel/index.js
-          (cd node-panel && zip -q -X ../cat-node-panel.zip index.js package.json README.md)
+          mkdir -p node-panel/cat-bundled
+          cp catclient.worker.js cat-panel-adapter.mjs cat-node-panel.sha256 node-panel/cat-bundled/
+          printf '%s\n' "$APP_VERSION" > node-panel/cat-bundled/version.txt
+          (cd node-panel && zip -q -X ../cat-node-panel.zip index.js package.json README.md cat-bundled/catclient.worker.js cat-bundled/cat-panel-adapter.mjs cat-bundled/cat-node-panel.sha256 cat-bundled/version.txt)
           unzip -l cat-node-panel.zip
           # SmarterASP.NET (IIS, no npm install): launcher + web.config + App_Data + node_modules/ws. No
           # cat-config.json, so the panel makes its own UUID (the app's zip carries one).

@@ -182,12 +182,14 @@ object NodeHostPanel {
      * cat-config.json for the launcher. noDisk = the host has no permanent disk (Lucity / Shiprr): the main
      * subscription still works forever (fixed UUID), only users created inside the panel would not survive.
      */
-    fun configJson(uuid: String, trojanPass: String, noDisk: Boolean, host: String = ""): String {
+    fun configJson(uuid: String, trojanPass: String, noDisk: Boolean, host: String = "", panelTag: String = ""): String {
         val parts = mutableListOf("\"UUID\": " + jsonString(uuid), "\"TROJAN_PASS\": " + jsonString(trojanPass))
         if (noDisk) parts += "\"CAT_NO_DISK\": \"1\""
         // beta225: the launcher tells the panel which host it is on (host-named notes; KataBump = direct port, so
         // forwarded headers from clients are not believed — see node-panel/index.js directHost()).
         if (host in HOST_KINDS) parts += "\"CAT_HOST\": " + jsonString(host)
+        // Skip api.github.com (404 on filtered hosts) — download this release's panel files directly.
+        if (panelTag.isNotBlank()) parts += "\"CAT_PANEL_TAG\": " + jsonString(panelTag)
         return "{\n  " + parts.joinToString(",\n  ") + "\n}\n"
     }
 

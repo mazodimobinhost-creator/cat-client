@@ -31,6 +31,8 @@ class Beta231SmarterAspRunnerTest {
         for (f in listOf("cat-code/api/index.mjs", "cat-code/lib/catpanel.mjs", "cat-code/version.txt")) {
             assertTrue(f, c.contains("out[\"$f\"]"))
         }
+        val smarter = c.substringAfter("if (kind == NodeHostPanel.SMARTERASP)")
+        assertFalse("prebuilt panel is for every Node host, not only SmarterASP", smarter.contains("cat-code/api/index.mjs"))
         assertTrue(File(root, "app/src/main/assets/" + NodeHostPanel.BUNDLED_WORKER_ASSET).exists())
         assertTrue(File(root, "app/src/main/assets/" + NodeHostPanel.BUNDLED_ADAPTER_ASSET).exists())
         val l = read("node-panel/index.js")

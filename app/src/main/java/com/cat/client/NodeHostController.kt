@@ -167,22 +167,25 @@ class NodeHostController(
         val keepsDisk = kind == NodeHostPanel.KATABUMP || kind == NodeHostPanel.BOTHOSTING || kind == NodeHostPanel.SMARTERASP
         if (!update) {
             val (uuid, pass) = identity(kind)
-            out[NodeHostPanel.CONFIG_FILE] = NodeHostPanel.configJson(uuid, pass, noDisk = !keepsDisk, host = kind).toByteArray()
+            out[NodeHostPanel.CONFIG_FILE] = NodeHostPanel.configJson(
+                uuid, pass, noDisk = !keepsDisk, host = kind,
+                panelTag = NodeHostPanel.releaseTag(BuildConfig.VERSION_NAME),
+            ).toByteArray()
         }
         // beta238: Zerops reads zerops.yml, Hostim builds from a Dockerfile.
         GitHostProfiles.of(kind)?.let { p -> for ((f, text) in p.extraFiles) out[f] = text.toByteArray() }
+        // Every Node host: ship the panel prebuilt so the container can start when api.github.com
+        // returns 404 (filtered networks / Cloady runtime with no GitHub API).
+        val worker = asset(NodeHostPanel.BUNDLED_WORKER_ASSET).toString(Charsets.UTF_8)
+        out["cat-code/api/index.mjs"] = asset(NodeHostPanel.BUNDLED_ADAPTER_ASSET)
+        out["cat-code/lib/catpanel.mjs"] = NodeHostPanel.patchPanel(worker).toByteArray()
+        out["cat-code/version.txt"] = ("bundled-" + BuildConfig.VERSION_NAME + "\n").toByteArray()
         if (kind == NodeHostPanel.SMARTERASP) {
             // beta224: IIS needs web.config, a writable App_Data and node_modules/ws (no npm install there).
             out["web.config"] = asset(NodeHostPanel.SMARTERASP_ASSETS + "/web.config")
             // beta230: the Linux trial's «Node.js App» starts server.js by default — it just starts index.js.
             out["server.js"] = asset(NodeHostPanel.SMARTERASP_ASSETS + "/server.js")
             out["App_Data/README.txt"] = asset(NodeHostPanel.SMARTERASP_ASSETS + "/App_Data-README.txt")
-            // beta232: the panel of this app version, prebuilt the way the launcher caches it (cat-code/) — the Linux
-            // runtime runs from read-only website files, so the first start must need no write and no download.
-            val worker = asset(NodeHostPanel.BUNDLED_WORKER_ASSET).toString(Charsets.UTF_8)
-            out["cat-code/api/index.mjs"] = asset(NodeHostPanel.BUNDLED_ADAPTER_ASSET)
-            out["cat-code/lib/catpanel.mjs"] = NodeHostPanel.patchPanel(worker).toByteArray()
-            out["cat-code/version.txt"] = ("bundled-" + BuildConfig.VERSION_NAME + "\n").toByteArray()
             for (rel in assetTree(NodeHostPanel.SMARTERASP_WS_ASSETS)) {
                 out[NodeHostPanel.smarterAspWsEntry(rel)] = asset(NodeHostPanel.SMARTERASP_WS_ASSETS + "/" + rel)
             }

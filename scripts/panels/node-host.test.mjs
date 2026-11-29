@@ -47,6 +47,18 @@ check('pickRelease skips drafts and releases without the adapter', L.pickRelease
 check('pickRelease takes the newest by date even if the list is out of order', L.pickRelease([rels[3], rels[2]]).tag === 'v2');
 check('pickRelease honours a pinned tag', L.pickRelease(rels, 'v1').tag === 'v1' && L.pickRelease(rels, 'nope') === null);
 {
+  const pinned = L.releaseAssetUrls('v1.10.0-beta328');
+  check('releaseAssetUrls pins a tag without api.github.com', pinned.tag === 'v1.10.0-beta328' && pinned.urls['catclient.worker.js'] === 'https://github.com/mazodimobinhost-creator/cat-client/releases/download/v1.10.0-beta328/catclient.worker.js');
+  const latest = L.releaseAssetUrls('latest');
+  check('releaseAssetUrls latest uses /releases/latest/download', latest.urls['cat-panel-adapter.mjs'].endsWith('/releases/latest/download/cat-panel-adapter.mjs'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'cat-node-local-'));
+  check('localPanelDir empty folder is empty', L.localPanelDir(empty, {}) === '');
+  fs.writeFileSync(path.join(empty, 'catclient.worker.js'), 'x');
+  fs.writeFileSync(path.join(empty, 'cat-panel-adapter.mjs'), 'y');
+  check('localPanelDir sees worker+adapter next to the launcher', L.localPanelDir(empty, {}) === empty);
+  fs.rmSync(empty, { recursive: true, force: true });
+}
+{
   const cdir = fs.mkdtempSync(path.join(os.tmpdir(), 'cat-node-cfg-'));
   fs.writeFileSync(path.join(cdir, 'cat-config.json'), JSON.stringify({ UUID: 'u-1', TROJAN_PASS: 'p-1', PATH: '/evil', NODE_OPTIONS: '--require x', CAT_NO_DISK: 1, PANEL_PASSWORD: { x: 1 } }));
   const env = { TROJAN_PASS: 'from-env' };

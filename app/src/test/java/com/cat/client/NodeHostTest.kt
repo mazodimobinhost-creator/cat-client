@@ -60,6 +60,8 @@ class NodeHostTest {
         assertTrue(json.contains("\"TROJAN_PASS\": \"cat-abc\""))
         assertFalse(json.contains("CAT_NO_DISK"))
         assertTrue(NodeHostPanel.configJson("u", "p", noDisk = true).contains("\"CAT_NO_DISK\": \"1\""))
+        assertFalse(NodeHostPanel.configJson("u", "p", noDisk = false).contains("CAT_PANEL_TAG"))
+        assertTrue(NodeHostPanel.configJson("u", "p", noDisk = false, panelTag = "v1.10.0-beta328").contains("\"CAT_PANEL_TAG\": \"v1.10.0-beta328\""))
         // quotes / backslashes cannot break out of the JSON string
         assertTrue(NodeHostPanel.configJson("a\"b\\c", "p", false).contains("\"UUID\": \"a\\\"b\\\\c\""))
         val pass = NodeHostPanel.newTrojanPass()
