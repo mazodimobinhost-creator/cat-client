@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta331] — 2026-11-30 (Panel 6.93.0)
+
+Owner: one-tap actually brings a TUN up.
+
+### Changed
+- **Connect:** one-tap waits until Started or a real failure (60 s WARP, 95 s Psiphon, 60 s Tor) instead of killing a still-starting engine at 20/35 s.
+- **Psiphon:** Cat's own library is tried **direct** first (no WARP upstream, QUIC allowed). WARP → Psiphon remains the fallback. Iran no longer needs WARP before Psiphon can connect.
+
 ## [1.10.0-beta330] — 2026-11-30 (Panel 6.93.0)
 
 Owner: Cloady panel users persist on a real volume; one-tap connect on Cat engines.

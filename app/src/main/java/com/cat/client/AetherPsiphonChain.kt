@@ -12,8 +12,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Result of [AetherPsiphonChain.start].
- * [via] is `psiphon` (requested country), `psiphon-auto` (Psiphon picked the country) or
- * `warp-2hop` (Psiphon could not connect; two-hop WARP that was verified to exit outside Iran).
+ * [via] is `psiphon-direct` (Psiphon with no WARP), `psiphon` (requested country through WARP),
+ * `psiphon-auto` (Psiphon picked the country) or `warp-2hop` (Psiphon could not connect; two-hop
+ * WARP that was verified to exit outside Iran).
  * [exit] is the real exit seen by Cloudflare through the final SOCKS port (null = could not be measured).
  */
 internal data class AetherChainOutcome(
@@ -24,13 +25,11 @@ internal data class AetherChainOutcome(
 )
 
 /**
- * Starts and owns the two carrier legs; the caller attaches [PsiphonTunPlan] last.
+ * Starts and owns the carrier legs; the caller attaches [PsiphonTunPlan] last.
  *
- * Earlier builds gave Psiphon only 18 s (+12 s) and then silently used the single-hop WARP
- * carrier as the "Psiphon" SOCKS port. Single-hop WARP from Iran exits with an Iran-geolocated
- * IP, so users who picked a foreign country (e.g. Germany) mostly got an IR IP without any hint.
- * Now Psiphon gets a realistic budget, the fallback is a two-hop (foreign) WARP carrier, and the
- * real exit country is measured; an IR exit while a foreign exit was requested is a hard error.
+ * Direct Psiphon (no WARP upstream) is tried first so the chain still connects when WARP is
+ * blocked. If that fails: WARP carrier, then Psiphon through it, then two-hop WARP. An IR exit
+ * while a foreign exit was requested is a hard error.
  */
 internal class AetherPsiphonChain(
     context: Context,
@@ -68,12 +67,21 @@ internal class AetherPsiphonChain(
     suspend fun start(region: String = "", onStep: (String) -> Unit = {}): AetherChainOutcome {
         check(active.compareAndSet(false, true)) { "Cat-Psiphon chain is already active" }
         return try {
-            onStep("WARP")
-            aether.start()
             val regionLabel = region.ifEmpty { "Auto" }
+            val psiphonBudget = if (region.isNotEmpty()) REGION_TIMEOUT_MS else AUTO_TIMEOUT_MS
+            onStep("Psiphon direct")
+            val direct = runCatching {
+                psiphon.start(DIRECT_UPSTREAM_PORT, region, timeoutMs = psiphonBudget)
+            }
+            direct.getOrNull()?.let { state ->
+                return AetherChainOutcome(state.socksPort, "psiphon-direct", region, measure(state.socksPort))
+            }
+            runCatching { psiphon.close() }
+            onStep("WARP")
+            aether.start(timeoutMs = CARRIER_TRY_MS)
             onStep("Psiphon $regionLabel")
             val first = runCatching {
-                psiphon.start(aetherPort, region, timeoutMs = if (region.isNotEmpty()) REGION_TIMEOUT_MS else AUTO_TIMEOUT_MS)
+                psiphon.start(aetherPort, region, timeoutMs = psiphonBudget)
             }
             first.getOrNull()?.let { state ->
                 return AetherChainOutcome(state.socksPort, "psiphon", region, measure(state.socksPort))
@@ -125,5 +133,7 @@ internal class AetherPsiphonChain(
         const val REGION_TIMEOUT_MS = 75_000L
         const val AUTO_TIMEOUT_MS = 90_000L
         const val AUTO_RETRY_TIMEOUT_MS = 45_000L
+        const val CARRIER_TRY_MS = 75_000L
+        const val DIRECT_UPSTREAM_PORT = 0
     }
 }

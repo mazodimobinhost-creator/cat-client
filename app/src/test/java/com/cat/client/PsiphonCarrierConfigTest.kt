@@ -41,6 +41,15 @@ class PsiphonCarrierConfigTest {
     }
 
     // beta216: the library rejects the whole config for one unknown name («invalid tunnel protocol: FRONTED-MEEK-CDN-OSSH»).
+    @Test fun directHasNoUpstreamAndAllowsQuic() {
+        val json = JSONObject(PsiphonCarrierConfig.render(File("/tmp/psiphon"), 185, 0, ""))
+        assertFalse(json.has("UpstreamProxyUrl"))
+        val limit = json.getJSONArray("LimitTunnelProtocols")
+        val names = (0 until limit.length()).map { limit.getString(it) }
+        org.junit.Assert.assertTrue(names.any { "QUIC" in it })
+        names.forEach { org.junit.Assert.assertTrue(it, it in PsiphonCarrierConfig.LIBRARY_TUNNEL_PROTOCOLS) }
+    }
+
     @Test fun everyTunnelProtocolIsKnownToTheBundledLibraryAndTcpOnly() {
         val json = JSONObject(PsiphonCarrierConfig.render(File("/tmp/psiphon"), 185, 1819, ""))
         val limit = json.getJSONArray("LimitTunnelProtocols")

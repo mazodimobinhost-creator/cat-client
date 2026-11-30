@@ -64,28 +64,30 @@ internal object PsiphonCarrierConfig {
         }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { cached ->
             return cached
         }
-        if (upstreamPort in 1024..65535) {
-            runCatching {
+        runCatching {
+            val conn = if (upstreamPort in 1024..65535) {
                 val proxy = java.net.Proxy(
                     java.net.Proxy.Type.SOCKS,
                     java.net.InetSocketAddress("127.0.0.1", upstreamPort),
                 )
-                val conn = (java.net.URL(REMOTE_SERVER_LIST_URL).openConnection(proxy) as java.net.HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 20_000
-                    instanceFollowRedirects = true
+                java.net.URL(REMOTE_SERVER_LIST_URL).openConnection(proxy) as java.net.HttpURLConnection
+            } else {
+                java.net.URL(REMOTE_SERVER_LIST_URL).openConnection() as java.net.HttpURLConnection
+            }.apply {
+                connectTimeout = 15_000
+                readTimeout = 20_000
+                instanceFollowRedirects = true
+            }
+            try {
+                if (conn.responseCode in 200..299) {
+                    val packed = conn.inputStream.use { it.readBytes() }
+                    val unpacked = unpackSignedServerList(packed)
+                    cacheFile.parentFile?.mkdirs()
+                    cacheFile.writeText(unpacked)
+                    return unpacked
                 }
-                try {
-                    if (conn.responseCode in 200..299) {
-                        val packed = conn.inputStream.use { it.readBytes() }
-                        val unpacked = unpackSignedServerList(packed)
-                        cacheFile.parentFile?.mkdirs()
-                        cacheFile.writeText(unpacked)
-                        return unpacked
-                    }
-                } finally {
-                    conn.disconnect()
-                }
+            } finally {
+                conn.disconnect()
             }
         }
         return ""
@@ -260,8 +262,10 @@ internal object PsiphonCarrierConfig {
 
     internal fun render(dataRoot: File, clientVersion: Int, upstreamPort: Int, region: String): String {
         require(dataRoot.isAbsolute)
-        require(upstreamPort in 1024..65535)
+        require(upstreamPort == 0 || upstreamPort in 1024..65535)
         require(region.isEmpty() || region.matches(Regex("[A-Z]{2}")))
+        val chained = upstreamPort in 1024..65535
+        val protocols = if (chained) CHAINED_TCP_TUNNEL_PROTOCOLS else LIBRARY_TUNNEL_PROTOCOLS.sorted()
         return JSONObject()
             .put("PropagationChannelId", PROPAGATION_CHANNEL_ID)
             .put("SponsorId", SPONSOR_ID)
@@ -271,9 +275,11 @@ internal object PsiphonCarrierConfig {
             .put("RemoteServerListSignaturePublicKey", REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY)
             .put("RemoteServerListUrl", REMOTE_SERVER_LIST_URL)
             .put("EgressRegion", region)
-            .put("UpstreamProxyUrl", "socks5://127.0.0.1:$upstreamPort")
+            .apply {
+                if (chained) put("UpstreamProxyUrl", "socks5://127.0.0.1:$upstreamPort")
+            }
             .put("DisableTactics", true)
-            .put("LimitTunnelProtocols", org.json.JSONArray(CHAINED_TCP_TUNNEL_PROTOCOLS))
+            .put("LimitTunnelProtocols", org.json.JSONArray(protocols))
             .put("InproxyTunnelProtocolPreferProbability", 0.0)
             .put("InproxyTunnelProtocolSelectionProbability", 0.0)
             .put("EstablishTunnelTimeoutSeconds", 300)

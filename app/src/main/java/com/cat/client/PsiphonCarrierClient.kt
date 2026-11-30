@@ -55,7 +55,7 @@ internal class PsiphonCarrierClient(private val context: Context) : Closeable {
             runCatching {
                 messenger.send(Message.obtain(null, PsiphonCarrierService.MSG_REGISTER).apply { replyTo = incoming })
                 val port = pendingUpstreamPort
-                if (port in 1024..65535) {
+                if (port == 0 || port in 1024..65535) {
                     messenger.send(
                         Message.obtain(null, PsiphonCarrierService.MSG_START, port, 0).apply {
                             replyTo = incoming
@@ -74,7 +74,7 @@ internal class PsiphonCarrierClient(private val context: Context) : Closeable {
     }
 
     suspend fun start(upstreamPort: Int, region: String, timeoutMs: Long = 330_000): PsiphonCarrierState {
-        require(upstreamPort in 1024..65535)
+        require(upstreamPort == 0 || upstreamPort in 1024..65535)
         require(region.isEmpty() || region.matches(Regex("[A-Z]{2}")))
         if (bound) close()
         pendingUpstreamPort = upstreamPort

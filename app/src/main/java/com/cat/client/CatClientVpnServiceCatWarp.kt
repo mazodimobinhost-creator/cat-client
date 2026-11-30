@@ -252,6 +252,7 @@ internal suspend fun CatClientVpnService.runAetherPsiphonStartup(
         val regionFa = PsiphonCarrierConfig.regionShortLabel(selection.psiphonRegion, true).ifBlank { "خودکار" }
         val carrier = chain.start(selection.psiphonRegion) { step ->
             val text = when {
+                step == "Psiphon direct" -> "۳/۴: اتصال مستقیم سایفون (بدون وارپ) — تا ۹۰ ثانیه"
                 step == "WARP" -> "۳/۴: اتصال لایه WARP برای سایفون"
                 step == "Psiphon Auto" && selection.psiphonRegion.isNotEmpty() ->
                     "۳/۴: سایفون به $regionFa وصل نشد؛ تلاش با سریع‌ترین کشور خارجی"

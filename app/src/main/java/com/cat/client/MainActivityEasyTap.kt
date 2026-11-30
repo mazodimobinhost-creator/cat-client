@@ -124,7 +124,14 @@ internal fun MainActivity.runEasyTapConnect(onStatus: ((String) -> Unit)? = null
                     }
                 }
                 val until = SystemClock.elapsedRealtime() + EasyTapConnectPlan.waitMs(engine)
-                while (buttonModel.state != VpnState.Started && SystemClock.elapsedRealtime() < until) delay(300)
+                var sawStarting = buttonModel.state == VpnState.Starting
+                while (
+                    EasyTapConnectPlan.keepWaiting(buttonModel.state.wireName, sawStarting) &&
+                    SystemClock.elapsedRealtime() < until
+                ) {
+                    if (buttonModel.state == VpnState.Starting) sawStarting = true
+                    delay(300)
+                }
                 if (buttonModel.state == VpnState.Started) {
                     status(t("✅ وصل شد با $name", "✅ Connected with $name"))
                     Toast.makeText(this@runEasyTapConnect, t("✅ وصل شد ($name)", "✅ Connected ($name)"), Toast.LENGTH_LONG).show()
