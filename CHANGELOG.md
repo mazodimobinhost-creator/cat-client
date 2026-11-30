@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta330] — 2026-11-30 (Panel 6.93.0)
+
+Owner: Cloady panel users persist on a real volume; one-tap connect on Cat engines.
+
+### Changed
+- **Cloady:** GitHub deploys ship `docker-compose.yml` so Cloady creates a 1Gi volume at `/app/cat-data`. Extra panel users survive container recycle. Zip-only apps still need Settings → Resources at that path.
+- **Connect:** anti-censorship tab has a separate one-button Auto: WARP, then Psiphon, then Tor if Orbot is up. First TUN that comes up stays.
+
 ## [1.10.0-beta329] — 2026-11-28 (Panel 6.93.0)
 
 Owner: lower real RTT, ship Mihomo v1.19.34.

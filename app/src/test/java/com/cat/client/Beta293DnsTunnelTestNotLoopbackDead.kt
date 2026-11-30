@@ -15,8 +15,8 @@ class Beta293DnsTunnelTestNotLoopbackDead {
     fun versionIsBeta293() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 396"))
-        assertTrue(gradle.contains("1.10.0-beta329"))
+        assertTrue(gradle.contains("versionCode = 397"))
+        assertTrue(gradle.contains("1.10.0-beta330"))
     }
 
     @Test
