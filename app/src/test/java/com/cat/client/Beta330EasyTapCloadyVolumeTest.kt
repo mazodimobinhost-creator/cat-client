@@ -79,5 +79,7 @@ class Beta330EasyTapCloadyVolumeTest {
         assertFalse(plan.contains("SurfEasy"))
         assertTrue(src("MainActivityCatWarp.kt").contains("buildEasyTapConnectCard()"))
         assertTrue(src("MainActivityGuides.kt").contains("runEasyTapConnect()"))
+        assertFalse(Regex("(?m)^(private |internal )?va[lr] ").containsMatchIn(ui))
+        assertTrue(src("MainActivity.kt").contains("internal var easyTapJob"))
     }
 }

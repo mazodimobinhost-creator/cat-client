@@ -188,6 +188,7 @@ class MainActivity : Activity() {
         )
     }
     internal var aetherOperationJob: Job? = null
+    internal var easyTapJob: Job? = null
     internal var updateSettingsBadge: TextView? = null
     internal val appUpdateUi by lazy {
         AppUpdateUi(this, activityScope, palette) { available ->
