@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta332] — 2026-11-30 (Panel 6.93.0)
+
+Owner: one-tap also tries Opera and VeePN.
+
+### Changed
+- **Connect:** one-tap order is WARP → Opera (SurfEasy HTTPS) → VeePN (Cat Free Proxy) → Psiphon → Tor. First TUN that comes up stays.
+- **Opera:** anonymous SurfEasy device, server discovery, ordinary Cat `https://` CONNECT-over-TLS links (same path as Free Proxy).
+
 ## [1.10.0-beta331] — 2026-11-30 (Panel 6.93.0)
 
 Owner: one-tap actually brings a TUN up.

@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Cloady extra users persist only on a compose volume (not container SSD).
- * One-tap Auto uses Cat engines (WARP → Psiphon → Tor), not Opera / VeePN.
+ * Cloady extra users persist only on a compose volume (not container SSD).
  */
 class Beta330EasyTapCloadyVolumeTest {
     private fun src(name: String): String =
@@ -50,11 +50,22 @@ class Beta330EasyTapCloadyVolumeTest {
     @Test
     fun easyTapOrderIsWarpThenPsiphonThenTor() {
         assertEquals(
-            listOf(EasyTapConnectPlan.Engine.WARP, EasyTapConnectPlan.Engine.PSIPHON, EasyTapConnectPlan.Engine.TOR),
+            listOf(
+                EasyTapConnectPlan.Engine.WARP,
+                EasyTapConnectPlan.Engine.OPERA,
+                EasyTapConnectPlan.Engine.VEEPN,
+                EasyTapConnectPlan.Engine.PSIPHON,
+                EasyTapConnectPlan.Engine.TOR,
+            ),
             EasyTapConnectPlan.order(orbotReady = true),
         )
         assertEquals(
-            listOf(EasyTapConnectPlan.Engine.WARP, EasyTapConnectPlan.Engine.PSIPHON),
+            listOf(
+                EasyTapConnectPlan.Engine.WARP,
+                EasyTapConnectPlan.Engine.OPERA,
+                EasyTapConnectPlan.Engine.VEEPN,
+                EasyTapConnectPlan.Engine.PSIPHON,
+            ),
             EasyTapConnectPlan.order(orbotReady = false),
         )
         assertEquals("none", EasyTapConnectPlan.chainTarget(EasyTapConnectPlan.Engine.WARP))
@@ -80,13 +91,14 @@ class Beta330EasyTapCloadyVolumeTest {
         assertTrue(ui.contains("runEasyTapConnect"))
         assertTrue(ui.contains("EasyTapConnectPlan.order"))
         assertTrue(ui.contains("EasyTapConnectPlan.keepWaiting"))
-        assertFalse(ui.contains("SurfEasy"))
-        assertFalse(ui.contains("VeePN"))
+        assertTrue(ui.contains("VeePN"))
+        assertTrue(ui.contains("Opera"))
         val plan = src("EasyTapConnectPlan.kt")
         assertTrue(plan.contains("Engine.WARP"))
+        assertTrue(plan.contains("Engine.OPERA"))
+        assertTrue(plan.contains("Engine.VEEPN"))
         assertTrue(plan.contains("Engine.PSIPHON"))
         assertTrue(plan.contains("Engine.TOR"))
-        assertFalse(plan.contains("SurfEasy"))
         assertTrue(src("MainActivityCatWarp.kt").contains("buildEasyTapConnectCard()"))
         assertTrue(src("MainActivityGuides.kt").contains("runEasyTapConnect()"))
         assertFalse(Regex("(?m)^(private |internal )?va[lr] ").containsMatchIn(ui))

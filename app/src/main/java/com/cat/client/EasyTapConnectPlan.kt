@@ -1,30 +1,34 @@
 package com.cat.client
 
 /**
- * One-tap Auto on Cat's own engines (WARP → Psiphon → Tor).
+ * One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Psiphon, then Tor.
  * Sequential: only one TUN at a time; first engine that reaches Started wins.
- *
- * Wait budgets match the engines (not a short UI poll). Psiphon is Cat's own
- * library: the chain tries a direct SOCKS first so it does not need WARP.
  */
 internal object EasyTapConnectPlan {
-    enum class Engine { WARP, PSIPHON, TOR }
+    enum class Engine { WARP, OPERA, VEEPN, PSIPHON, TOR }
 
     fun order(orbotReady: Boolean): List<Engine> =
         buildList {
             add(Engine.WARP)
+            add(Engine.OPERA)
+            add(Engine.VEEPN)
             add(Engine.PSIPHON)
             if (orbotReady) add(Engine.TOR)
         }
+
+    fun isAether(engine: Engine): Boolean = engine == Engine.WARP || engine == Engine.PSIPHON || engine == Engine.TOR
 
     fun chainTarget(engine: Engine): String = when (engine) {
         Engine.WARP -> "none"
         Engine.PSIPHON -> "psiphon"
         Engine.TOR -> "tor"
+        Engine.OPERA, Engine.VEEPN -> "none"
     }
 
     fun waitMs(engine: Engine): Long = when (engine) {
         Engine.WARP -> 60_000L
+        Engine.OPERA -> 50_000L
+        Engine.VEEPN -> 50_000L
         Engine.PSIPHON -> 95_000L
         Engine.TOR -> 60_000L
     }
@@ -41,6 +45,7 @@ internal object EasyTapConnectPlan {
     }
 
     fun apply(current: AetherSelection, engine: Engine): AetherSelection {
+        if (!isAether(engine)) return current.copy(enabled = false)
         val chain = chainTarget(engine)
         return current.copy(
             enabled = true,
@@ -52,18 +57,23 @@ internal object EasyTapConnectPlan {
                 Engine.WARP -> "Cat one-tap WARP"
                 Engine.PSIPHON -> "Cat one-tap Psiphon"
                 Engine.TOR -> "Cat one-tap Tor"
+                else -> current.profileName
             },
         )
     }
 
     fun labelFa(engine: Engine): String = when (engine) {
         Engine.WARP -> "وارپ"
+        Engine.OPERA -> "اوپرا"
+        Engine.VEEPN -> "وی‌پی‌ان"
         Engine.PSIPHON -> "سایفون"
         Engine.TOR -> "تور"
     }
 
     fun labelEn(engine: Engine): String = when (engine) {
         Engine.WARP -> "WARP"
+        Engine.OPERA -> "Opera"
+        Engine.VEEPN -> "VeePN"
         Engine.PSIPHON -> "Psiphon"
         Engine.TOR -> "Tor"
     }

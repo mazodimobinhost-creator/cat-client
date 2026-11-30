@@ -22,31 +22,31 @@
 
 | File | Lines | Purpose | Guards (JVM · panel) |
 |---|---:|---|---|
-| `MainActivity.kt` | 3975 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityAdvanced.kt` | 4071 | Settings tab: advanced screen, appearance block, chain settings, split tunnel, theme/language/DNS/routing selectors, LAN sharing, Amnezia noise, fronting IPs. | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 17 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 16 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 18 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCatWarp.kt` | 3402 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 19 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCloud.kt` | 2841 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDiagnostics.kt` | 231 | Diagnostics: copy/share logs and crash, update check, external links. | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityEasyTap.kt` | 147 | Separate one-button Auto on the anti-censorship tab: WARP, then Psiphon, then Tor. | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityEngines.kt` | 3988 | Emergency & anti-censorship tab: engine cards and their dialogs (DNS, paqet, Outline, WG, CF). | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityFox.kt` | 1631 | Cat Fox VPN: card, account manager, sign-in dialogs, hub, direct connect. | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityFreeNetworks.kt` | 2404 | beta247 🎁 free networks (UI): 🌀 Psiphon · 🆓 Free Proxy · 🌏 SSTP · 🔑 Outline · 🎫 50 GB · 🏮 Fanoos · 🟢 Proton · 🛡️ Voidly · 🌐 Cat GP · 🔐 Amnezia · 🌬️… | 35 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityGuides.kt` | 1112 | Plain-language guides, recommended one-click wizard, feature finder, firewall guide, privacy policy. | 27 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityMethodFinder.kt` | 595 | beta246 🧭 «Which method works on my internet?» + 🆓 free WireGuard/Hysteria2 servers (UI). | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityNetworkTools.kt` | 727 | Static IP / NAT64, speed & ping pages, ProxyIP and SOCKS5 pages, SNI override push, add-server sheet. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityPair.kt` | 83 | Claim a panel pairing code generated in Cat Panel → Tools. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityProtocolConnect.kt` | 136 | Dedicated TUIC / WireGuard / Cat Warp editors with a Connect button. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityScanner.kt` | 4019 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 13 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 14 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivitySubscriptions.kt` | 2490 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 18 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 14 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivity.kt` | 3975 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityAdvanced.kt` | 4071 | Settings tab: advanced screen, appearance block, chain settings, split tunnel, theme/language/DNS/routing selectors, LAN sharing, Amnezia noise, fronting IPs. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 19 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCatWarp.kt` | 3402 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCloud.kt` | 2841 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 17 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDiagnostics.kt` | 231 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityEasyTap.kt` | 217 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Psiphon, Tor. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityEngines.kt` | 3988 | Emergency & anti-censorship tab: engine cards and their dialogs (DNS, paqet, Outline, WG, CF). | 17 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityFox.kt` | 1631 | Cat Fox VPN: card, account manager, sign-in dialogs, hub, direct connect. | 22 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityFreeNetworks.kt` | 2404 | beta247 🎁 free networks (UI): 🌀 Psiphon · 🆓 Free Proxy · 🌏 SSTP · 🔑 Outline · 🎫 50 GB · 🏮 Fanoos · 🟢 Proton · 🛡️ Voidly · 🌐 Cat GP · 🔐 Amnezia · 🌬️… | 37 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityGuides.kt` | 1112 | Plain-language guides, recommended one-click wizard, feature finder, firewall guide, privacy policy. | 28 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityMethodFinder.kt` | 595 | beta246 🧭 «Which method works on my internet?» + 🆓 free WireGuard/Hysteria2 servers (UI). | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityNetworkTools.kt` | 727 | Static IP / NAT64, speed & ping pages, ProxyIP and SOCKS5 pages, SNI override push, add-server sheet. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityPair.kt` | 83 | Claim a panel pairing code generated in Cat Panel → Tools. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityProtocolConnect.kt` | 136 | Dedicated TUIC / WireGuard / Cat Warp editors with a Connect button. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityScanner.kt` | 4019 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivitySubscriptions.kt` | 2490 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
 
 ### VPN service, lifecycle & state
 
@@ -55,7 +55,7 @@
 | `CatClientTileService.kt` | 138 | — | — · — |
 | `CatClientVpnService.kt` | 4326 | The VPN service: starts/stops every engine, owns the TUN, health checks, notification, real-internet check after connect. | 18 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceCatGp.kt` | 85 | beta269 🌐 Cat GP connect + dummy TUN (system HTTP proxy). | 12 JVM · 4 panel (see `affected-tests.py`) |
-| `CatClientVpnServiceCatWarp.kt` | 407 | Cat Warp engine (Aether): start, Psiphon/Tor chains, exit record, session. | 13 JVM · 4 panel (see `affected-tests.py`) |
+| `CatClientVpnServiceCatWarp.kt` | 408 | Cat Warp engine (Aether): start, Psiphon/Tor chains, exit record, session. | 14 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceConnectionTests.kt` | 877 | Connection ping/speed tests run by the service (list ping, speed, pause/cancel, publish). | 14 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceDpiBypass.kt` | 163 | Fragmenting proxy (ByeByeDPI) start/stop for the Cat core. | 11 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceNetworkChange.kt` | 242 | Default-network changes: quick-speed pin restore, DNS replay. | 12 JVM · 4 panel (see `affected-tests.py`) |
@@ -96,12 +96,12 @@
 | `AetherEngineSlot.kt` | 98 | beta215: the Cat Warp native core runs ONE engine per app process (the bridge keeps a global run slot and answers «engine is already running» to pr… | Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest · — |
 | `AetherFallbackStages.kt` | 30 | beta243 (review round 2). | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherIdentityStore.kt` | 221 | Read-only view of the WARP identities the Cat Warp core keeps next to `aether.toml`. | Beta209WarpEditorTest · — |
-| `AetherMode.kt` | 58 | User-facing Aether stacks. | 14 JVM · 0 panel (see `affected-tests.py`) |
+| `AetherMode.kt` | 58 | User-facing Aether stacks. | 15 JVM · 0 panel (see `affected-tests.py`) |
 | `AetherNetworkPlanner.kt` | 157 | beta241 — «the Cat Warp configs my app builds only work on my own internet». | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherOperations.kt` | 747 | Explicit foreground operations only; callers own coroutine/lifecycle cancellation. | AetherOperationsTest, Beta206EngineTest, Beta209WarpEditorTest, Beta299WarpEndpointScanTest, WhiteDnsSmartScannerTest · — |
-| `AetherPreferenceStore.kt` | 1148 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta209WarpEditorTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test, Beta330EasyTapCloadyVolumeTest, WhiteDnsSmartScannerTest · — |
+| `AetherPreferenceStore.kt` | 1148 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta209WarpEditorTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test, Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, WhiteDnsSmartScannerTest · — |
 | `AetherProxyCarrier.kt` | 174 | Aether WARP (MASQUE-in-MASQUE, MASQUE-HTTP/2, WireGuard-over-MASQUE, WARP-in-WARP, or WireGuard) as a loopback-only SOCKS carrier for Psiphon or Tor. | Beta206EngineTest, Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
-| `AetherPsiphonChain.kt` | 129 | Starts and owns the two carrier legs; the caller attaches [PsiphonTunPlan] last. | — · — |
+| `AetherPsiphonChain.kt` | 139 | Starts and owns the carrier legs; the caller attaches [PsiphonTunPlan] last. | Beta331EasyTapConnectTest · — |
 | `AetherSession.kt` | 105 | Owns one native Aether session. | Beta215AetherEngineSlotTest, Beta219TunnelTrafficTest, Beta241AetherNetworkPlanTest · — |
 | `AetherTlsFingerprint.kt` | 146 | The TLS ClientHello the native Aether core (2.4) presents to Cloudflare's MASQUE edge. | AetherRuntimeConfigTest · — |
 | `AetherTunPolicy.kt` | 51 | — | AetherTunPolicyTest, Beta219TunnelTrafficTest · — |
@@ -120,8 +120,8 @@
 | `MlmAndNextGenVpnHub.kt` | 1459 | Unified 2026 Multi-VPN Hub & MLM v1.2.40–v1.2.42 Capabilities Engine: 1. | Beta246MethodFinderTest, Beta289AmneziaLandsTest, Beta290TelegramAmneziaConfTest, Beta307DumpMethodsTest, Beta308ConnectThisLineTest, Beta309Ipv6ScoutTest, Beta311MlmHubRemainderTest, Beta312CatEdgeTest, WhiteDnsSmartScannerTest · — |
 | `OrbotEngine.kt` | 210 | The Orbot / Tor engine: a third path that does not depend on any of our own infrastructure. | OrbotEngineTest · orbot-engine |
 | `PaqetEngine.kt` | 932 | PaqetEngine — Full engine for `paqet` and `paqetNG` (`patth` & `patth ng`, up to paqetNG v1.3.7 + paqet-ngv2). | Beta206EngineTest, WhiteDnsSmartScannerTest · — |
-| `PsiphonCarrierClient.kt` | 117 | Same-UID IPC client; no Psiphon object or Go runtime enters the VPN process. | Beta255EnginesAuditTest · — |
-| `PsiphonCarrierConfig.kt` | 287 | Minimal Psiphon proxy-only configuration for the isolated carrier process. | Beta209WarpEditorTest, Beta255EnginesAuditTest, PsiphonCarrierConfigTest · — |
+| `PsiphonCarrierClient.kt` | 117 | Same-UID IPC client; no Psiphon object or Go runtime enters the VPN process. | Beta255EnginesAuditTest, Beta331EasyTapConnectTest · — |
+| `PsiphonCarrierConfig.kt` | 293 | Minimal Psiphon proxy-only configuration for the isolated carrier process. | Beta209WarpEditorTest, Beta255EnginesAuditTest, Beta331EasyTapConnectTest, PsiphonCarrierConfigTest · — |
 | `PsiphonCarrierService.kt` | 149 | Psiphon's Go runtime is isolated from Cat's other native runtimes in :psiphon. | Beta255EnginesAuditTest · — |
 | `PsiphonTunPlan.kt` | 77 | Final local leg: Android TUN → Mihomo → isolated Psiphon or Tor SOCKS. | PsiphonTunPlanTest · — |
 | `SlipNetCliEngine.kt` | 355 | Real DNS-tunnel engine. | Beta218ConnectFreezeTest, Beta293DnsTunnelTestNotLoopbackDead, Beta294PublicIpAndCfDnsTest · — |
@@ -329,7 +329,7 @@
 | `CoreOptionsSettings.kt` | 76 | beta240 — engine options that other clients show in their settings screen and Cat did not have. | Beta240CoreOptionsTest, Beta309Ipv6ScoutTest · — |
 | `DiagnosticLogger.kt` | 229 | — | — · — |
 | `DpiPresetTester.kt` | 132 | beta247 🧪 «Which fragmenting method works on my internet?» — the per-network automatic method choice idea (Shroudly-style: try each way of splittin… | Beta247DpiPresetTest · — |
-| `EasyTapConnectPlan.kt` | 55 | One-tap Auto on Cat's own engines (WARP → Psiphon → Tor). | Beta330EasyTapCloadyVolumeTest · — |
+| `EasyTapConnectPlan.kt` | 80 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest · — |
 | `FoxCountryNames.kt` | 175 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest · — |
 | `FoxCountryRouting.kt` | 93 | beta250: ONE «🦊 Cat Fox VPN» subscription with every country as its own row. | Beta250FoxOneSubscriptionTest · — |
 | `FoxFastlyChallenge.kt` | 205 | beta239: Mozilla's sign-in (accounts.firefox.com) and VPN (vpn.mozilla.org) servers sit behind Fastly's bot check. | Beta239FoxFastlyTest · — |
@@ -337,13 +337,14 @@
 | `FoxPortPolicy.kt` | 113 | Mozilla's proxy (the Fastly MASQUE nodes behind Cat Fox VPN) only opens TCP to the web ports 80, 443, 8080 and 8443; a CONNECT to any other port an… | Beta211FenixHttp2Test, Beta224HostFoxCrashTest, Beta237FoxPassTest · — |
 | `FoxTransport.kt` | 161 | Cat Fox VPN tunnel protocol (independent of other clients). | Beta211FenixHttp2Test, Beta259FoxTransportTest · — |
 | `FoxWebChannel.kt` | 224 | The official sign-in page (`accounts.firefox.com`, context `fx_desktop_v3`) talks to Firefox through the «WebChannel»: it asks `fxaccounts:fxa_stat… | Beta238FoxWebChannelTest, Beta239FoxFastlyTest · — |
-| `FreeNetworkEngines.kt` | 1054 | beta247 — three free networks the user asked for, all ending as ordinary Cat configs (no new core): • 🆓 Cat Free Proxy — the free network of a brow… | 10 JVM · 0 panel (see `affected-tests.py`) |
+| `FreeNetworkEngines.kt` | 1054 | beta247 — three free networks the user asked for, all ending as ordinary Cat configs (no new core): • 🆓 Cat Free Proxy — the free network of a brow… | 11 JVM · 0 panel (see `affected-tests.py`) |
 | `GitHostProfiles.kt` | 217 | Hosts that build from a GitHub repository like Lucity / Shiprr, but each needs something different (Nov 2026 sources, re-checked when added): • Zer… | Beta238FoxWebChannelTest, Beta330EasyTapCloadyVolumeTest · — |
 | `Globe3d.kt` | 39 | Orthographic 3D globe math for the home connection sphere. | Beta268Globe3dTest · — |
 | `HostRegions.kt` | 80 | beta227 — «ask the user the country». | Beta227HostCountryTest, Beta228SmarterAspLinuxTest, Beta238FoxWebChannelTest · — |
 | `LiveNetPing.kt` | 204 | Connect time on THIS network (protected socket, so a running VPN does not fake the RTT). | Beta260LivePingTest, Beta263CatWindTest, Beta265IranMethodsTest · — |
 | `MethodFinderPlan.kt` | 312 | beta246 🧭 «Which method works on my internet?» — the pure part (no Android, unit-tested). | Beta246MethodFinderTest, Beta292DnsCfHostMethodsTest, Beta309Ipv6ScoutTest, Beta319ClientFixesTest · — |
 | `MethodFinderSources.kt` | 217 | beta246 🧭: collects what the method finder tests. | Beta246MethodFinderTest · — |
+| `OperaEngine.kt` | 332 | Opera's free VPN (SurfEasy) as ordinary Cat `https://` CONNECT-over-TLS links (mihomo `http` + `tls`). | Beta332EasyTapOperaVeepnTest · — |
 | `PrivacyPolicyAcceptance.kt` | 32 | — | — · — |
 | `ProtocolConnect.kt` | 191 | Dedicated Cat editors for TUIC, WireGuard and Cat Warp (Aether). | Beta267CatConnectKitTest · — |
 | `ProtonFreeEngine.kt` | 386 | beta254 — 🟢 Cat Proton: the service's own **free** plan (unlimited data, a handful of countries), used the same way Cat Fox uses a free Firefox acc… | Beta254FreeVpnsTest, Beta272ProtonAutoAddTest, Beta276ProtonLoginAddTest, Beta277ProtonCredentialsPageTest · — |
@@ -351,7 +352,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_293 Kotlin files, 123860 lines._
+_294 Kotlin files, 124304 lines._
 
 ## MainActivity screens — function index
 
@@ -402,9 +403,9 @@ for the dialog/button you want to change.
 
 `dpiFa`:17, `dpiTestTargets`:20, `showDpiPresetTesterDialog`:28, `runDpiPresetTest`:57, `showDpiResult`:120
 
-### `MainActivityEasyTap.kt` (2 functions)
+### `MainActivityEasyTap.kt` (4 functions)
 
-`buildEasyTapConnectCard`:19, `runEasyTapConnect`:72
+`buildEasyTapConnectCard`:19, `runEasyTapConnect`:72, `startEasyTapHttpsEngine`:166, `connectEasyTapSubscription`:201
 
 ### `MainActivityEngines.kt` (21 functions)
 
@@ -867,6 +868,7 @@ for the dialog/button you want to change.
 | `NodeHostRenewReminder` | `NodeHost.kt` |
 | `NodeHostStore` | `NodeHost.kt` |
 | `Observation` | `NetworkGenome.kt` |
+| `OperaEngine` | `OperaEngine.kt` |
 | `OperationFailure` | `ConnectionLifecycle.kt` |
 | `OperatorPortRecommendation` | `OperatorPortRecommendation.kt` |
 | `OperatorScanHints` | `OperatorScanHints.kt` |

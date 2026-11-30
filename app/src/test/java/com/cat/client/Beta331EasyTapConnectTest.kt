@@ -16,8 +16,8 @@ class Beta331EasyTapConnectTest {
     fun versionIsBeta331() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 398"))
-        assertTrue(gradle.contains("1.10.0-beta331"))
+        assertTrue(gradle.contains("versionCode = 399"))
+        assertTrue(gradle.contains("1.10.0-beta332"))
     }
 
     @Test
@@ -38,8 +38,8 @@ class Beta331EasyTapConnectTest {
         val ui = src("MainActivityEasyTap.kt")
         assertTrue(ui.contains("EasyTapConnectPlan.keepWaiting"))
         assertTrue(ui.contains("buttonModel.state.wireName"))
-        assertFalse(ui.contains("SurfEasy"))
-        assertFalse(ui.contains("VeePN"))
+        assertTrue(ui.contains("VeePN"))
+        assertTrue(ui.contains("Opera"))
         assertFalse(Regex("(?m)^(private |internal )?va[lr] ").containsMatchIn(ui))
         assertTrue(src("MainActivity.kt").contains("internal var easyTapJob"))
         val chain = src("AetherPsiphonChain.kt")
