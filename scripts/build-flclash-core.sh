@@ -7,15 +7,15 @@ FLCLASH_REPOSITORY="https://github.com/chen08209/FlClash.git"
 MIHOMO_REPOSITORY="https://github.com/MetaCubeX/mihomo.git"
 FLCLASH_COMMIT="ac2f6b919ec1ad395b61b4bb1e714a39c750babe"
 FLCLASH_PATCH="${ROOT_DIR}/scripts/patches/flclash-v1.19.30.patch"
-MIHOMO_PATCH="${ROOT_DIR}/scripts/patches/mihomo-v1.19.30-flclash.patch"
-MIHOMO_COMMIT="ac017cdd246ce8bd547653d927e7bf77d7ee73d5"
-MIHOMO_VERSION="v1.19.30"
+MIHOMO_PATCH="${ROOT_DIR}/scripts/patches/mihomo-v1.19.34-flclash.patch"
+MIHOMO_COMMIT="0455d0d28c4526937380505153e65a843d8612e8"
+MIHOMO_VERSION="v1.19.34"
 OUT_JNI_DIR="${ROOT_DIR}/app/src/main/jniLibs"
 OUT_INCLUDE_DIR="${ROOT_DIR}/app/src/main/cpp/includes"
 VERSION_FILE="${OUT_JNI_DIR}/.mihomo-version"
 # Pin the compiler as well as source: dependency-only and security-patch changes
 # must never reuse an old libclash.so.
-export GOTOOLCHAIN=go1.26.8
+export GOTOOLCHAIN=go1.26.10
 PATCH_DIGEST="$(cat "${FLCLASH_PATCH}" "${MIHOMO_PATCH}" | shasum -a 256 | cut -d ' ' -f 1)"
 API_LEVEL="${ANDROID_API_LEVEL:-26}"
 CORE_BUILD_ID="${FLCLASH_COMMIT}-${MIHOMO_COMMIT}-${GOTOOLCHAIN}-${PATCH_DIGEST}"
@@ -70,7 +70,7 @@ git clone --no-hardlinks --no-checkout "${SOURCE_FLCLASH_DIR}" "${FLCLASH_DIR}"
 git -C "${FLCLASH_DIR}" checkout --detach "${FLCLASH_COMMIT}"
 
 if ! git -C "${FLCLASH_DIR}" apply --check "${FLCLASH_PATCH}"; then
-  echo "Unable to apply the pinned FlClash v1.19.30 compatibility patch." >&2
+  echo "Unable to apply the pinned FlClash compatibility patch." >&2
   exit 1
 fi
 git -C "${FLCLASH_DIR}" apply "${FLCLASH_PATCH}"
@@ -139,6 +139,14 @@ if ! command -v go >/dev/null 2>&1; then
   echo "Go is required to build the FlClash Mihomo core." >&2
   exit 1
 fi
+
+# v1.19.34 pulls newer sing-tun / utls / easytier modules than FlClash's go.mod.
+# Tidy against the replaced Clash.Meta tree so the JNI build resolves them.
+echo "Syncing FlClash core modules against Mihomo ${MIHOMO_VERSION}..."
+(
+  cd "${CORE_DIR}"
+  go mod tidy
+)
 
 read_local_property() {
   local key="$1"
@@ -237,7 +245,7 @@ build_abi() {
       CFLAGS="-O3 -Werror" \
       go build \
         -ldflags="-X github.com/metacubex/mihomo/constant.Version=${MIHOMO_VERSION} -w -s" \
-        -tags=with_gvisor \
+        -tags=with_gvisor,no_easytier \
         -buildmode=c-shared \
         -o "${tmp_out}/libclash.so" \
         .
@@ -251,7 +259,7 @@ build_abi() {
 # Exercise the policy and socket-cleanup regressions on the build host.
 (
   cd "${CORE_DIR}"
-  go test github.com/metacubex/mihomo/config github.com/metacubex/mihomo/listener -run WhiteVPN
+  go test -tags=no_easytier github.com/metacubex/mihomo/config github.com/metacubex/mihomo/listener -run WhiteVPN
 )
 
 for abi in "${ABIS[@]}"; do
