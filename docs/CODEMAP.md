@@ -33,7 +33,7 @@
 | `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDiagnostics.kt` | 231 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityEasyTap.kt` | 217 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Psiphon, Tor. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityEasyTap.kt` | 260 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEngines.kt` | 3988 | Emergency & anti-censorship tab: engine cards and their dialogs (DNS, paqet, Outline, WG, CF). | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityFox.kt` | 1631 | Cat Fox VPN: card, account manager, sign-in dialogs, hub, direct connect. | 22 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityFreeNetworks.kt` | 2404 | beta247 🎁 free networks (UI): 🌀 Psiphon · 🆓 Free Proxy · 🌏 SSTP · 🔑 Outline · 🎫 50 GB · 🏮 Fanoos · 🟢 Proton · 🛡️ Voidly · 🌐 Cat GP · 🔐 Amnezia · 🌬️… | 37 JVM · 9 panel (see `affected-tests.py`) |
@@ -99,7 +99,7 @@
 | `AetherMode.kt` | 58 | User-facing Aether stacks. | 15 JVM · 0 panel (see `affected-tests.py`) |
 | `AetherNetworkPlanner.kt` | 157 | beta241 — «the Cat Warp configs my app builds only work on my own internet». | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherOperations.kt` | 747 | Explicit foreground operations only; callers own coroutine/lifecycle cancellation. | AetherOperationsTest, Beta206EngineTest, Beta209WarpEditorTest, Beta299WarpEndpointScanTest, WhiteDnsSmartScannerTest · — |
-| `AetherPreferenceStore.kt` | 1148 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta209WarpEditorTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test, Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, WhiteDnsSmartScannerTest · — |
+| `AetherPreferenceStore.kt` | 1148 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta209WarpEditorTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test, Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta333EasyTapLearnProtonTest, WhiteDnsSmartScannerTest · — |
 | `AetherProxyCarrier.kt` | 174 | Aether WARP (MASQUE-in-MASQUE, MASQUE-HTTP/2, WireGuard-over-MASQUE, WARP-in-WARP, or WireGuard) as a loopback-only SOCKS carrier for Psiphon or Tor. | Beta206EngineTest, Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherPsiphonChain.kt` | 139 | Starts and owns the carrier legs; the caller attaches [PsiphonTunPlan] last. | Beta331EasyTapConnectTest · — |
 | `AetherSession.kt` | 105 | Owns one native Aether session. | Beta215AetherEngineSlotTest, Beta219TunnelTrafficTest, Beta241AetherNetworkPlanTest · — |
@@ -329,7 +329,7 @@
 | `CoreOptionsSettings.kt` | 76 | beta240 — engine options that other clients show in their settings screen and Cat did not have. | Beta240CoreOptionsTest, Beta309Ipv6ScoutTest · — |
 | `DiagnosticLogger.kt` | 229 | — | — · — |
 | `DpiPresetTester.kt` | 132 | beta247 🧪 «Which fragmenting method works on my internet?» — the per-network automatic method choice idea (Shroudly-style: try each way of splittin… | Beta247DpiPresetTest · — |
-| `EasyTapConnectPlan.kt` | 80 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest · — |
+| `EasyTapConnectPlan.kt` | 137 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Proton if this phone already has Cat Proton configs, Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest, Beta333EasyTapLearnProtonTest · — |
 | `FoxCountryNames.kt` | 175 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest · — |
 | `FoxCountryRouting.kt` | 93 | beta250: ONE «🦊 Cat Fox VPN» subscription with every country as its own row. | Beta250FoxOneSubscriptionTest · — |
 | `FoxFastlyChallenge.kt` | 205 | beta239: Mozilla's sign-in (accounts.firefox.com) and VPN (vpn.mozilla.org) servers sit behind Fastly's bot check. | Beta239FoxFastlyTest · — |
@@ -352,7 +352,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_294 Kotlin files, 124304 lines._
+_294 Kotlin files, 124404 lines._
 
 ## MainActivity screens — function index
 
@@ -403,9 +403,9 @@ for the dialog/button you want to change.
 
 `dpiFa`:17, `dpiTestTargets`:20, `showDpiPresetTesterDialog`:28, `runDpiPresetTest`:57, `showDpiResult`:120
 
-### `MainActivityEasyTap.kt` (4 functions)
+### `MainActivityEasyTap.kt` (7 functions)
 
-`buildEasyTapConnectCard`:19, `runEasyTapConnect`:72, `startEasyTapHttpsEngine`:166, `connectEasyTapSubscription`:201
+`buildEasyTapConnectCard`:20, `easyTapLineKey`:73, `easyTapMemoryLoad`:76, `easyTapMemorySave`:81, `runEasyTapConnect`:88, `startEasyTapHttpsEngine`:198, `connectEasyTapSubscription`:244
 
 ### `MainActivityEngines.kt` (21 functions)
 

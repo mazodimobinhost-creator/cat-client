@@ -1,5 +1,6 @@
 package com.cat.client
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.os.SystemClock
 import android.view.View
@@ -15,14 +16,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
-/** Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Psiphon, Tor. */
+/** Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. */
 internal fun MainActivity.buildEasyTapConnectCard(): View {
     val fa = appLanguagePreferenceStore.read() == AppLanguage.Persian
     fun t(f: String, e: String) = if (fa) f else e
     val panel = advancedSettingsPanel()
     panel.addView(
         TextView(this).apply {
-            text = t("🟢 یک دکمه وصل (وارپ · اوپرا · وی‌پی‌ان · سایفون · تور)", "🟢 One-tap connect (WARP · Opera · VeePN · Psiphon · Tor)")
+            text = t("🟢 یک دکمه وصل (وارپ · اوپرا · وی‌پی‌ان · پروتون · سایفون · تور)", "🟢 One-tap connect (WARP · Opera · VeePN · Proton · Psiphon · Tor)")
             textSize = 15f
             typeface = CatClientBodyBoldTypeface
             setTextColor(TEAL)
@@ -33,8 +34,8 @@ internal fun MainActivity.buildEasyTapConnectCard(): View {
     panel.addView(
         advancedSectionDetail(
             t(
-                "یک دکمه. اول وارپ، بعد اوپرا، بعد وی‌پی‌ان (پروکسی رایگان کت)، بعد سایفون، بعد تور اگر Orbot روشن باشد. اولی که تونل بالا بیاید می‌ماند.",
-                "One button. WARP, then Opera, then VeePN, then Psiphon, then Tor if Orbot is up. The first tunnel that comes up stays.",
+                "یک دکمه. اول وارپ، بعد اوپرا، بعد وی‌پی‌ان، بعد پروتون اگر قبلاً وارد شده باشی، بعد سایفون، بعد تور اگر Orbot روشن باشد. اولی که تونل بالا بیاید می‌ماند. روی همین خط یاد می‌گیرد کدام وصل شد و دفعهٔ بعد همان را اول می‌زند.",
+                "One button. WARP, then Opera, then VeePN, then Proton if this phone already has Cat Proton configs, then Psiphon, then Tor if Orbot is up. The first tunnel that comes up stays. Remembers what worked on this line and tries that first next time.",
             ),
         ),
         LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) },
@@ -69,6 +70,21 @@ internal fun MainActivity.buildEasyTapConnectCard(): View {
     return panel
 }
 
+internal fun MainActivity.easyTapLineKey(): String =
+    EasyTapConnectPlan.lineKey(OperatorScanMemory(this).currentBucket())
+
+internal fun MainActivity.easyTapMemoryLoad(line: String): EasyTapConnectPlan.Memory {
+    val raw = getSharedPreferences("cat_easytap", Context.MODE_PRIVATE).getString("ln_$line", null)
+    return EasyTapConnectPlan.decodeMemory(raw)
+}
+
+internal fun MainActivity.easyTapMemorySave(line: String, memory: EasyTapConnectPlan.Memory) {
+    getSharedPreferences("cat_easytap", Context.MODE_PRIVATE)
+        .edit()
+        .putString("ln_$line", EasyTapConnectPlan.encodeMemory(memory))
+        .apply()
+}
+
 internal fun MainActivity.runEasyTapConnect(onStatus: ((String) -> Unit)? = null) {
     val fa = appLanguagePreferenceStore.read() == AppLanguage.Persian
     fun t(f: String, e: String) = if (fa) f else e
@@ -88,7 +104,7 @@ internal fun MainActivity.runEasyTapConnect(onStatus: ((String) -> Unit)? = null
             status(t("⏳ در حال وصل…", "⏳ Connecting…"))
             Toast.makeText(
                 this@runEasyTapConnect,
-                t("⏳ یک دکمه: وارپ، اوپرا، وی‌پی‌ان، سایفون، تور.", "⏳ One tap: WARP, Opera, VeePN, Psiphon, Tor."),
+                t("⏳ یک دکمه: وارپ، اوپرا، وی‌پی‌ان، پروتون، سایفون، تور.", "⏳ One tap: WARP, Opera, VeePN, Proton, Psiphon, Tor."),
                 Toast.LENGTH_SHORT,
             ).show()
             val toml = java.io.File(filesDir, "aether.toml")
@@ -109,10 +125,22 @@ internal fun MainActivity.runEasyTapConnect(onStatus: ((String) -> Unit)? = null
                 val port = orbotEnginePreferenceStore.readPort()
                 OrbotProbe.probe(host, port).reachable
             }
-            val engines = EasyTapConnectPlan.order(orbotReady)
+            val protonReady = FreeNetworkStore(this@runEasyTapConnect).protonSubId.isNotBlank()
+            val line = easyTapLineKey()
+            val memory = easyTapMemoryLoad(line)
+            val engines = EasyTapConnectPlan.order(orbotReady, protonReady, memory.preferred, memory.failStreak)
+            var triedPreferred = false
             for ((i, engine) in engines.withIndex()) {
+                if (engine == memory.preferred) triedPreferred = true
                 val name = if (fa) EasyTapConnectPlan.labelFa(engine) else EasyTapConnectPlan.labelEn(engine)
-                status(t("⏳ امتحان $name (${i + 1}/${engines.size})…", "⏳ Trying $name (${i + 1}/${engines.size})…"))
+                val learned = engine == memory.preferred && memory.failStreak < EasyTapConnectPlan.FAIL_LIMIT
+                status(
+                    if (learned) {
+                        t("⏳ امتحان $name (دفعهٔ قبل روی این خط وصل شد)…", "⏳ Trying $name (worked on this line last time)…")
+                    } else {
+                        t("⏳ امتحان $name (${i + 1}/${engines.size})…", "⏳ Trying $name (${i + 1}/${engines.size})…")
+                    },
+                )
                 if (buttonModel.state != VpnState.Stopped) {
                     startVpnService(Actions.DISCONNECT)
                     val until = SystemClock.elapsedRealtime() + 15_000L
@@ -143,10 +171,14 @@ internal fun MainActivity.runEasyTapConnect(onStatus: ((String) -> Unit)? = null
                     delay(300)
                 }
                 if (buttonModel.state == VpnState.Started) {
+                    easyTapMemorySave(line, EasyTapConnectPlan.rememberSuccess(memory, engine))
                     status(t("✅ وصل شد با $name", "✅ Connected with $name"))
                     Toast.makeText(this@runEasyTapConnect, t("✅ وصل شد ($name)", "✅ Connected ($name)"), Toast.LENGTH_LONG).show()
                     return@launch
                 }
+            }
+            if (triedPreferred && memory.preferred != null) {
+                easyTapMemorySave(line, EasyTapConnectPlan.rememberFailure(memory, memory.preferred))
             }
             status(t("هیچ موتوری تونل را بالا نیاورد.", "No engine brought the tunnel up."))
             Toast.makeText(
@@ -170,6 +202,17 @@ internal suspend fun MainActivity.startEasyTapHttpsEngine(
 ): Boolean {
     fun t(f: String, e: String) = if (fa) f else e
     val store = FreeNetworkStore(this)
+    if (engine == EasyTapConnectPlan.Engine.PROTON) {
+        val id = store.protonSubId
+        if (id.isBlank()) return false
+        val profiles = withContext(Dispatchers.IO) {
+            userSubscriptionManager.cachedSnapshot(id)?.catalog?.profiles.orEmpty()
+        }
+        if (profiles.isEmpty()) return false
+        status(t("⏳ وصل با کانفیگ پروتون همین گوشی…", "⏳ Connecting with this phone's Proton configs…"))
+        connectEasyTapSubscription(id)
+        return true
+    }
     val (subName, links, storedId) = when (engine) {
         EasyTapConnectPlan.Engine.OPERA -> {
             status(t("⏳ ثبت دستگاه اوپرا و گرفتن سرور…", "⏳ Registering with Opera and listing servers…"))

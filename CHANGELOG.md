@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta333] — 2026-11-30 (Panel 6.93.0)
+
+Owner: one-tap remembers the engine that worked on this line; Proton only with saved configs.
+
+### Changed
+- **Connect:** one-tap stores which engine reached Started on this Wi-Fi or operator and tries that first next time. Two misses in a row go back to the default order.
+- **Proton:** included in one-tap only when this phone already has Cat Proton configs. No sign-in, no OpenVPN.
+
 ## [1.10.0-beta332] — 2026-11-30 (Panel 6.93.0)
 
 Owner: one-tap also tries Opera and VeePN.

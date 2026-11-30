@@ -109,8 +109,8 @@ class Beta263CatWindTest {
     fun versionIsBeta263() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 399"))
-        assertTrue(gradle.contains("1.10.0-beta332"))
+        assertTrue(gradle.contains("versionCode = 400"))
+        assertTrue(gradle.contains("1.10.0-beta333"))
     }
 
     private fun src(name: String): String = listOf(
