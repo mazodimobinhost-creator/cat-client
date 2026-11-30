@@ -163,7 +163,7 @@ class NodeHostController(
     private fun files(kind: String, update: Boolean = false): Map<String, ByteArray> {
         val out = LinkedHashMap<String, ByteArray>()
         for (f in NodeHostPanel.LAUNCHER_FILES) out[f] = asset("node-panel/$f")
-        // KataBump / SmarterASP keep a disk; Cloady free tier includes 5 GB SSD (survives restart).
+        // KataBump / SmarterASP keep a disk; Cloady gets a compose volume at /app/cat-data (container SSD does not survive recycle).
         // Lucity / Shiprr containers start empty after every deploy.
         val keepsDisk = kind == NodeHostPanel.KATABUMP || kind == NodeHostPanel.BOTHOSTING ||
             kind == NodeHostPanel.SMARTERASP || kind == NodeHostPanel.CLOADY
@@ -172,6 +172,7 @@ class NodeHostController(
             out[NodeHostPanel.CONFIG_FILE] = NodeHostPanel.configJson(
                 uuid, pass, noDisk = !keepsDisk, host = kind,
                 panelTag = NodeHostPanel.releaseTag(BuildConfig.VERSION_NAME),
+                dataDir = if (kind == NodeHostPanel.CLOADY) "/app/cat-data" else "",
             ).toByteArray()
         }
         // beta238: Zerops reads zerops.yml, Hostim builds from a Dockerfile.
@@ -453,7 +454,7 @@ class NodeHostController(
                 (if (p.extraFiles.isEmpty()) "" else " و " + p.extraFiles.keys.joinToString("، ")) + " می‌سازد.\n\n" +
                 "👤 حساب:\n" + p.accountFa + "\n\n🚀 ساخت برنامه:\n" + p.appFa + "\n\n" +
                 (if (kind == NodeHostPanel.CLOADY)
-                    "💾 کلودی ۵ گیگ SSD دارد: کاربرهای پنل بعد از ری‌استارت می‌مانند. با ساخت دوبارهٔ ایمیج ممکن است پوشهٔ داده خالی شود.\n"
+                    "💾 دیسک داخل کانتینر کلودی ماندگار نیست. برنامه docker-compose.yml می‌گذارد تا کلودی یک Volume یک‌گیگابایتی روی /app/cat-data بسازد؛ بعد از «به‌روزرسانی» و Redeploy کاربرها می‌مانند. اپ zip قدیمی: Settings → Resources همان مسیر را Volume کنید.\n"
                 else
                     "💾 دیسک دائمی ندارد: کاربرهای اضافهٔ پنل با هر دیپلوی پاک می‌شوند؛ کانفیگ اصلی می‌ماند (UUID در cat-config.json است).\n") +
                 "🔁 «به‌روزرسانی» فایل‌های همین نسخه را دوباره در مخزن می‌گذارد تا " + p.name + " از نو بسازد.",
@@ -462,7 +463,7 @@ class NodeHostController(
                 (if (p.extraFiles.isEmpty()) "" else " and " + p.extraFiles.keys.joinToString(", ")) + ".\n\n" +
                 "👤 Account:\n" + p.accountEn + "\n\n🚀 Create the app:\n" + p.appEn + "\n\n" +
                 (if (kind == NodeHostPanel.CLOADY)
-                    "💾 Cloady includes 5 GB SSD: panel users survive a restart. A full image rebuild may empty the data folder.\n"
+                    "💾 Cloady container disk is ephemeral. The app ships docker-compose.yml so Cloady creates a 1Gi volume at /app/cat-data; after Update + Redeploy, users stay. Zip-only apps: Settings → Resources, mount that path.\n"
                 else
                     "💾 No permanent disk: extra panel users vanish on each deploy; the main config stays (its UUID is in cat-config.json).\n") +
                 "🔁 «Update» puts this version's files into the repository again so " + p.name + " rebuilds.",

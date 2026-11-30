@@ -95,6 +95,9 @@ check('portOf: SERVER_PORT (KataBump) > PORT > 8080', L.portOf({ SERVER_PORT: '2
   const src = fs.readFileSync(path.join(root, 'node-panel/index.js'), 'utf8');
   check('Cloady (and CAT_DATA_DIR) still get a disk even if CAT_NO_DISK=1 was in cat-config',
     src.includes("env.CAT_HOST === 'cloady'") && src.includes('wantDisk'));
+  check('dataDirOf: CAT_DATA_DIR wins (absolute)', L.dataDirOf('/tmp/x', { CAT_DATA_DIR: '/tmp/vol' }) === '/tmp/vol');
+  check('dataDirOf: default is ./cat-data', L.dataDirOf('/tmp/x', {}) === path.join('/tmp/x', 'cat-data'));
+  check('launcher sits on /app/cat-data when CAT_HOST is cloady and that path is named', src.includes("writable('/app/cat-data')") && src.includes('dataDirOf'));
 }
 
 // ---- lay out what a host gets: the 2 files (+ node_modules from npm install) and a release source ----

@@ -15,8 +15,10 @@ package com.cat.client
  *  • Cloady (cloady.com/docs, checked 2026-10): no card to start; a workspace whose apps stay at 0.5 vCPU / 1 GB RAM /
  *    5 GB SSD pays nothing (10 GB egress/month) in Germany, US East and US West. GitHub repo or a Dockerfile; live
  *    URL `name-hash-workspace.cloady.io` with HTTPS. Other regions are a one-month trial for the first small app.
- * None of them keeps the container's disk between deploys (Seenode/Hostim need a paid volume), so the panel runs
- * with CAT_NO_DISK: the main config (UUID in cat-config.json) survives every deploy, extra panel users do not.
+ *    Extra panel users survive only on a Cloady volume. The app ships `docker-compose.yml` so GitHub deploys create
+ *    a 1Gi volume at `/app/cat-data` (Cloady reads `volumes.<name>.driver_opts.size`). Container SSD is ephemeral.
+ * Seenode/Hostim/Zerops still lose extra users on each deploy unless a paid volume or Upstash is added. The main
+ * config (UUID in cat-config.json) survives every deploy on all of them.
  *
  * Not added: Slipway — a self-hosted panel for your own server (or a $29/month managed box), not a free host; on a
  * VPS the normal «node index.js» install already works.
@@ -72,6 +74,44 @@ internal object GitHostProfiles {
             "ENV PORT=$PORT\n" +
             "EXPOSE $PORT\n" +
             "CMD [\"node\", \"index.js\"]\n"
+
+    /**
+     * Cloady GitHub apps pick up compose on each deploy and create volumes from
+     * `volumes.<name>.driver_opts.size`. 1Gi stays inside the free 5 GB SSD.
+     */
+    fun cloadyCompose(): String =
+        "# Cat panel on Cloady — the app writes this file. Cloady creates the volume from it.\n" +
+            "services:\n" +
+            "  cat:\n" +
+            "    build: .\n" +
+            "    ports:\n" +
+            "      - $PORT\n" +
+            "    environment:\n" +
+            "      PORT: \"$PORT\"\n" +
+            "      CAT_HOST: cloady\n" +
+            "      CAT_DATA_DIR: /app/cat-data\n" +
+            "      CAT_NO_DISK: \"0\"\n" +
+            "    volumes:\n" +
+            "      - cat-data:/app/cat-data\n" +
+            "    deploy:\n" +
+            "      resources:\n" +
+            "        reservations:\n" +
+            "          cpus: 0.5\n" +
+            "          memory: 1G\n" +
+            "volumes:\n" +
+            "  cat-data:\n" +
+            "    driver_opts:\n" +
+            "      size: 1Gi\n"
+
+    fun cloadyJson(): String =
+        "{\n" +
+            "  \"envSchema\": {\n" +
+            "    \"CAT_DATA_DIR\": { \"default\": \"/app/cat-data\" },\n" +
+            "    \"CAT_NO_DISK\": { \"default\": \"0\" },\n" +
+            "    \"CAT_HOST\": { \"default\": \"cloady\" },\n" +
+            "    \"PORT\": { \"default\": \"$PORT\" }\n" +
+            "  }\n" +
+            "}\n"
 
     private val ZEROPS = Profile(
         kind = NodeHostPanel.ZEROPS,
@@ -156,13 +196,19 @@ internal object GitHostProfiles {
         accountEn = "1) «🌐 Cloady sign-up» → Start free / Sign in (e-mail). No card for the free tier.\n" +
             "2) Create a workspace.\n" +
             "3) When it asks to connect GitHub, allow access to that cat-node-panel-xxxxx.",
-        appFa = "1) Deploy ← GitHub repo ← مخزن cat-node-panel-xxxxx ← شاخه main. اگر Dockerfile در مخزن باشد Cloady همان را می‌سازد (برنامه این فایل را می‌گذارد؛ پورت 8080).\n" +
+        appFa = "1) Deploy ← GitHub repo ← مخزن cat-node-panel-xxxxx ← شاخه main. برنامه docker-compose.yml می‌گذارد؛ کلودی از روی همان یک Volume یک‌گیگابایتی روی /app/cat-data می‌سازد (کاربرهای پنل بعد از ری‌استارت می‌مانند). پورت 8080.\n" +
             "2) ⚠️ حجم را روی ۰٫۵ vCPU / ۱ GB RAM / ۵ GB SSD نگه دارید. منطقه را از فهرست ۹تایی برنامه بزنید (آلمان / شرق و غرب آمریکا رایگان دائمی؛ بریتانیا، ژاپن، هند، استرالیا، مرکز آمریکا یک ماه آزمایشی). بزرگ‌تر شود کارت می‌خواهد.\n" +
-            "3) وقتی بالا آمد آدرس https://نام-کد-ورک‌اسپیس.cloady.io را کپی کنید ← «✍️ پنلم را اضافه کن». برنامه واقعاً تست می‌کند WebSocket رد می‌شود یا نه.",
-        appEn = "1) Deploy → GitHub repo → cat-node-panel-xxxxx → branch main. If the repo has a Dockerfile, Cloady builds it (the app writes that file; port 8080).\n" +
+            "3) وقتی بالا آمد آدرس https://نام-کد-ورک‌اسپیس.cloady.io را کپی کنید ← «✍️ پنلم را اضافه کن». برنامه واقعاً تست می‌کند WebSocket رد می‌شود یا نه.\n" +
+            "4) اگر اپ را قبلاً با zip ساخته‌اید (نه GitHub): Settings → Resources یک Volume با مسیر /app/cat-data بگذارید، یا از نو از GitHub Deploy کنید تا compose حجم را بسازد.",
+        appEn = "1) Deploy → GitHub repo → cat-node-panel-xxxxx → branch main. The app writes docker-compose.yml; Cloady creates a 1Gi volume at /app/cat-data from it (panel users survive a restart). Port 8080.\n" +
             "2) ⚠️ Keep size at 0.5 vCPU / 1 GB RAM / 5 GB SSD. Pick a region from the app's list of 9 (Germany / US East / US West stay free; UK, Japan, India, Australia, US Central are a one-month trial). Larger asks for a card.\n" +
-            "3) When it is up copy https://name-code-workspace.cloady.io → «✍️ Add my panel». The app really tests whether WebSocket passes.",
-        extraFiles = mapOf("Dockerfile" to dockerfile()),
+            "3) When it is up copy https://name-code-workspace.cloady.io → «✍️ Add my panel». The app really tests whether WebSocket passes.\n" +
+            "4) If this app was uploaded as a zip (not GitHub): Settings → Resources, add a Volume at /app/cat-data, or deploy again from GitHub so compose creates it.",
+        extraFiles = mapOf(
+            "Dockerfile" to dockerfile(),
+            "docker-compose.yml" to cloadyCompose(),
+            "cloady.json" to cloadyJson(),
+        ),
     )
 
     val ALL: List<Profile> = listOf(ZEROPS, SEENODE, HOSTIM, CLOADY)

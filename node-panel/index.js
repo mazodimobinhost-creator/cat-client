@@ -335,6 +335,18 @@ function writable(dir) {
   try { fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, '.w'); fs.writeFileSync(f, '1'); fs.unlinkSync(f); return true; } catch (_) { return false; }
 }
 
+/**
+ * Where extra panel users live. CAT_DATA_DIR always wins. On Cloady the compose file mounts
+ * `/app/cat-data`; if that path is already a volume, sit on it even without the env var.
+ * Upstash (KV_REST_API_*) is chosen later and skips disk entirely.
+ */
+export function dataDirOf(here, env) {
+  const explicit = String(env.CAT_DATA_DIR || '').trim();
+  if (explicit) return path.resolve(here, explicit);
+  if (String(env.CAT_HOST || '').toLowerCase() === 'cloady' && writable('/app/cat-data')) return '/app/cat-data';
+  return path.resolve(here, 'cat-data');
+}
+
 export async function main(env = process.env) {
   const major = Number(process.versions.node.split('.')[0]);
   if (major < 20) log('⚠ Node ' + process.versions.node + ' — please pick Node 20 or newer in the host settings (22 recommended).');
@@ -367,10 +379,10 @@ export async function main(env = process.env) {
   if (!iis) env.CAT_PUBLIC_PORT = env.CAT_PUBLIC_PORT || String(port);
   if (!env.DATA_PLANE_ENABLED) env.DATA_PLANE_ENABLED = 'true';
   const hasRedis = !!((env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL) && (env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN));
-  // Cloady's free tier includes 5 GB SSD; CAT_DATA_DIR always wins over CAT_NO_DISK.
+  // Cloady container SSD is ephemeral; compose volume / CAT_DATA_DIR / Upstash keep users. CAT_DATA_DIR wins over CAT_NO_DISK.
   const wantDisk = env.CAT_NO_DISK !== '1' || env.CAT_HOST === 'cloady' || !!String(env.CAT_DATA_DIR || '').trim();
   if (!hasRedis && wantDisk) {
-    const dataDir = path.resolve(HERE, env.CAT_DATA_DIR || 'cat-data');
+    const dataDir = dataDirOf(HERE, env);
     if (writable(dataDir)) { env.CAT_KV_DIR = dataDir; log('storage: ' + dataDir); }
     else {
       // read-only site files: a temp folder still keeps users/settings across restarts of the app process
