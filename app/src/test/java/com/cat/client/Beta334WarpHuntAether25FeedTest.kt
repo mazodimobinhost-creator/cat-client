@@ -9,6 +9,9 @@ import org.junit.Test
 
 class Beta334WarpHuntAether25FeedTest {
 
+    private fun repoFile(vararg rel: String): File =
+        rel.map(::File).first { it.isFile }
+
     @Test fun handshakeViaAcceptsAnyIsoCountry() {
         assertEquals("TR", Aether25.handshakeVia("tr"))
         assertEquals("JP", Aether25.handshakeVia("JP"))
@@ -88,11 +91,14 @@ class Beta334WarpHuntAether25FeedTest {
         assertTrue(PsiphonCarrierConfig.DEFAULT_REGIONS.contains("HK"))
         assertTrue(PsiphonCarrierConfig.DEFAULT_REGIONS.contains("KR"))
         assertTrue(PsiphonCarrierConfig.DEFAULT_REGIONS.contains("AE"))
-        assertTrue(File("vps/any-linux.sh").isFile)
+        assertTrue(repoFile("vps/any-linux.sh", "../vps/any-linux.sh").isFile)
     }
 
     @Test fun panelLocFetchPullsCountryFeedOnDemand() {
-        val worker = File("app/src/main/assets/panels/catclient.worker.js").readText()
+        val worker = repoFile(
+            "app/src/main/assets/panels/catclient.worker.js",
+            "src/main/assets/panels/catclient.worker.js",
+        ).readText()
         assertTrue(worker.contains("async function locFetchCountryFeed"))
         assertTrue(worker.contains("wanwushequ/ProxyIP@main/' + code + '.txt"))
         assertTrue(worker.contains("tr.diam4.ggff.net:443"))
@@ -102,7 +108,7 @@ class Beta334WarpHuntAether25FeedTest {
         assertTrue(worker.contains("turkeycentral|TR|Istanbul"))
         assertTrue(worker.contains("var CAT_ISO="))
         assertTrue(worker.contains("function aeFillCountries"))
-        val panel = File("cat-panel.html").readText()
+        val panel = repoFile("cat-panel.html", "../cat-panel.html").readText()
         assertTrue(panel.contains("id=\"aeNat64\""))
         assertTrue(panel.contains("id=\"aeHs\""))
         assertTrue(panel.contains("id=\"aeRegion\""))
