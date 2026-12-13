@@ -27,7 +27,7 @@
 | `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCatWarp.kt` | 3402 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCatWarp.kt` | 3440 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCloud.kt` | 2841 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 16 JVM · 9 panel (see `affected-tests.py`) |
@@ -36,7 +36,7 @@
 | `MainActivityEasyTap.kt` | 260 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEngines.kt` | 3988 | Emergency & anti-censorship tab: engine cards and their dialogs (DNS, paqet, Outline, WG, CF). | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityFox.kt` | 1631 | Cat Fox VPN: card, account manager, sign-in dialogs, hub, direct connect. | 22 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityFreeNetworks.kt` | 2404 | beta247 🎁 free networks (UI): 🌀 Psiphon · 🆓 Free Proxy · 🌏 SSTP · 🔑 Outline · 🎫 50 GB · 🏮 Fanoos · 🟢 Proton · 🛡️ Voidly · 🌐 Cat GP · 🔐 Amnezia · 🌬️… | 37 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityFreeNetworks.kt` | 2405 | beta247 🎁 free networks (UI): 🌀 Psiphon · 🆓 Free Proxy · 🌏 SSTP · 🔑 Outline · 🎫 50 GB · 🏮 Fanoos · 🟢 Proton · 🛡️ Voidly · 🌐 Cat GP · 🔐 Amnezia · 🌬️… | 37 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityGuides.kt` | 1112 | Plain-language guides, recommended one-click wizard, feature finder, firewall guide, privacy policy. | 28 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityMethodFinder.kt` | 595 | beta246 🧭 «Which method works on my internet?» + 🆓 free WireGuard/Hysteria2 servers (UI). | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityNetworkTools.kt` | 727 | Static IP / NAT64, speed & ping pages, ProxyIP and SOCKS5 pages, SNI override push, add-server sheet. | 15 JVM · 9 panel (see `affected-tests.py`) |
@@ -45,7 +45,7 @@
 | `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityScanner.kt` | 4019 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 16 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivitySubscriptions.kt` | 2490 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivitySubscriptions.kt` | 2519 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
 
 ### VPN service, lifecycle & state
@@ -55,7 +55,7 @@
 | `CatClientTileService.kt` | 138 | — | — · — |
 | `CatClientVpnService.kt` | 4326 | The VPN service: starts/stops every engine, owns the TUN, health checks, notification, real-internet check after connect. | 18 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceCatGp.kt` | 85 | beta269 🌐 Cat GP connect + dummy TUN (system HTTP proxy). | 12 JVM · 4 panel (see `affected-tests.py`) |
-| `CatClientVpnServiceCatWarp.kt` | 408 | Cat Warp engine (Aether): start, Psiphon/Tor chains, exit record, session. | 14 JVM · 4 panel (see `affected-tests.py`) |
+| `CatClientVpnServiceCatWarp.kt` | 412 | Cat Warp engine (Aether): start, Psiphon/Tor chains, exit record, session. | 14 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceConnectionTests.kt` | 877 | Connection ping/speed tests run by the service (list ping, speed, pause/cancel, publish). | 14 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceDpiBypass.kt` | 163 | Fragmenting proxy (ByeByeDPI) start/stop for the Cat core. | 11 JVM · 4 panel (see `affected-tests.py`) |
 | `CatClientVpnServiceNetworkChange.kt` | 242 | Default-network changes: quick-speed pin restore, DNS replay. | 12 JVM · 4 panel (see `affected-tests.py`) |
@@ -91,16 +91,17 @@
 
 | File | Lines | Purpose | Guards (JVM · panel) |
 |---|---:|---|---|
+| `Aether25.kt` | 64 | Aether 2.5.0 knobs (CluvexStudio, 2026-12-12). | Beta334WarpHuntAether25FeedTest · — |
 | `AetherCommandPreview.kt` | 62 | The `aether …` command line equivalent to a Cat Warp profile, shown read-only in the editor (PattNG shows the same box). | Beta209WarpEditorTest · — |
-| `AetherConfig.kt` | 180 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta206EngineTest, Beta209WarpEditorTest, Beta219TunnelTrafficTest, Beta243AetherReviewRound2Test · — |
+| `AetherConfig.kt` | 195 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta206EngineTest, Beta209WarpEditorTest, Beta219TunnelTrafficTest, Beta243AetherReviewRound2Test, Beta334WarpHuntAether25FeedTest · — |
 | `AetherEngineSlot.kt` | 98 | beta215: the Cat Warp native core runs ONE engine per app process (the bridge keeps a global run slot and answers «engine is already running» to pr… | Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest · — |
 | `AetherFallbackStages.kt` | 30 | beta243 (review round 2). | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherIdentityStore.kt` | 221 | Read-only view of the WARP identities the Cat Warp core keeps next to `aether.toml`. | Beta209WarpEditorTest · — |
-| `AetherMode.kt` | 58 | User-facing Aether stacks. | 15 JVM · 0 panel (see `affected-tests.py`) |
+| `AetherMode.kt` | 58 | User-facing Aether stacks. | 16 JVM · 0 panel (see `affected-tests.py`) |
 | `AetherNetworkPlanner.kt` | 157 | beta241 — «the Cat Warp configs my app builds only work on my own internet». | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
-| `AetherOperations.kt` | 747 | Explicit foreground operations only; callers own coroutine/lifecycle cancellation. | AetherOperationsTest, Beta206EngineTest, Beta209WarpEditorTest, Beta299WarpEndpointScanTest, WhiteDnsSmartScannerTest · — |
-| `AetherPreferenceStore.kt` | 1148 | — | AetherRuntimeConfigTest, AetherSelectionTest, Beta209WarpEditorTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test, Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta333EasyTapLearnProtonTest, WhiteDnsSmartScannerTest · — |
-| `AetherProxyCarrier.kt` | 174 | Aether WARP (MASQUE-in-MASQUE, MASQUE-HTTP/2, WireGuard-over-MASQUE, WARP-in-WARP, or WireGuard) as a loopback-only SOCKS carrier for Psiphon or Tor. | Beta206EngineTest, Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
+| `AetherOperations.kt` | 749 | Explicit foreground operations only; callers own coroutine/lifecycle cancellation. | AetherOperationsTest, Beta206EngineTest, Beta209WarpEditorTest, Beta299WarpEndpointScanTest, Beta334WarpHuntAether25FeedTest, WhiteDnsSmartScannerTest · — |
+| `AetherPreferenceStore.kt` | 1171 | — | 10 JVM · 0 panel (see `affected-tests.py`) |
+| `AetherProxyCarrier.kt` | 176 | Aether WARP (MASQUE-in-MASQUE, MASQUE-HTTP/2, WireGuard-over-MASQUE, WARP-in-WARP, or WireGuard) as a loopback-only SOCKS carrier for Psiphon or Tor. | Beta206EngineTest, Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherPsiphonChain.kt` | 139 | Starts and owns the carrier legs; the caller attaches [PsiphonTunPlan] last. | Beta331EasyTapConnectTest · — |
 | `AetherSession.kt` | 105 | Owns one native Aether session. | Beta215AetherEngineSlotTest, Beta219TunnelTrafficTest, Beta241AetherNetworkPlanTest · — |
 | `AetherTlsFingerprint.kt` | 146 | The TLS ClientHello the native Aether core (2.4) presents to Cloudflare's MASQUE edge. | AetherRuntimeConfigTest · — |
@@ -121,7 +122,7 @@
 | `OrbotEngine.kt` | 210 | The Orbot / Tor engine: a third path that does not depend on any of our own infrastructure. | OrbotEngineTest · orbot-engine |
 | `PaqetEngine.kt` | 932 | PaqetEngine — Full engine for `paqet` and `paqetNG` (`patth` & `patth ng`, up to paqetNG v1.3.7 + paqet-ngv2). | Beta206EngineTest, WhiteDnsSmartScannerTest · — |
 | `PsiphonCarrierClient.kt` | 117 | Same-UID IPC client; no Psiphon object or Go runtime enters the VPN process. | Beta255EnginesAuditTest, Beta331EasyTapConnectTest · — |
-| `PsiphonCarrierConfig.kt` | 293 | Minimal Psiphon proxy-only configuration for the isolated carrier process. | Beta209WarpEditorTest, Beta255EnginesAuditTest, Beta331EasyTapConnectTest, PsiphonCarrierConfigTest · — |
+| `PsiphonCarrierConfig.kt` | 319 | Minimal Psiphon proxy-only configuration for the isolated carrier process. | Beta209WarpEditorTest, Beta255EnginesAuditTest, Beta331EasyTapConnectTest, Beta334WarpHuntAether25FeedTest, PsiphonCarrierConfigTest · — |
 | `PsiphonCarrierService.kt` | 149 | Psiphon's Go runtime is isolated from Cat's other native runtimes in :psiphon. | Beta255EnginesAuditTest · — |
 | `PsiphonTunPlan.kt` | 77 | Final local leg: Android TUN → Mihomo → isolated Psiphon or Tor SOCKS. | PsiphonTunPlanTest · — |
 | `SlipNetCliEngine.kt` | 355 | Real DNS-tunnel engine. | Beta218ConnectFreezeTest, Beta293DnsTunnelTestNotLoopbackDead, Beta294PublicIpAndCfDnsTest · — |
@@ -131,6 +132,7 @@
 | `VercelRelayController.kt` | 1801 | "🔺 Config on Vercel": deploys an XHTTP relay into the user's own Vercel account with their token, then builds ready configs (vercel.com address, pr… | — · — |
 | `VerifiedTunnelChain.kt` | 41 | — | — · — |
 | `VoidlyFree.kt` | 88 | 🛡️ Cat Voidly — pick a live region, generate on their page, Cat brings the `.conf` in. | Beta287VoidlyWireGuardTest, Beta288VoidlyLocationTest · — |
+| `WarpEndpointHunt.kt` | 58 | Varvara-style WARP hunt: try known Cloudflare anycast + Amnezia junk presets and keep the exact `IP:port` that is a public peer. | Beta334WarpHuntAether25FeedTest · — |
 | `WarpRegistration.kt` | 486 | Real Cloudflare WARP registration for `awg://auto@…` / `wireguard://auto@…` configs. | Beta209WarpEditorTest, Beta210WarpAutoKeyTest, Beta265IranMethodsTest · — |
 | `WhiteDnsSmartScanner.kt` | 3274 | Conceptual smart scanner & resolver toolkit combining: 1) 6-port Cloudflare TLS + SNI Pool scanner (inspired by WhiteDNS-cleanip-finder) 2) Multi-t… | AetherSelectionTest, Beta291SpoofAndSlipNetTest, Beta293DnsTunnelTestNotLoopbackDead, WhiteDnsSmartScannerTest · — |
 | `WhiteDnsToolkit.kt` | 853 | Scanner toolkit inspired by the sections of WhiteDNS IP Scanner (independent implementation, no code copied): ASN → CIDR export, CIDR → IP list, op… | Beta238FoxWebChannelTest, WhiteDnsToolkitTest · — |
@@ -149,7 +151,7 @@
 | `ConnectionDisplay.kt` | 203 | — | — · — |
 | `ConnectionLabelPolicy.kt` | 89 | UI-only labels for connection rows. | Beta206EngineTest, Beta212SstpTest, Beta293DnsTunnelTestNotLoopbackDead · — |
 | `DeltaKroneckerHub.kt` | 109 | 🔺 Delta-Kronecker feeds (github.com/Delta-Kronecker) — public, regularly re-tested lists, consumed BY URL on the user's own phone. | DeltaKroneckerFeedsTest · — |
-| `FreeConfigs.kt` | 526 | FreeConfigs — public, community-maintained config sources. | Beta239ProtocolsTelegramTest, FreeConfigsRegistryBridgeTest, FreeConfigsSafetyTest · — |
+| `FreeConfigs.kt` | 651 | FreeConfigs — public, community-maintained config sources. | Beta239ProtocolsTelegramTest, Beta334WarpHuntAether25FeedTest, FreeConfigsRegistryBridgeTest, FreeConfigsSafetyTest · — |
 | `QrCodes.kt` | 45 | QrCodes — offline QR rendering for config share-links. | — · — |
 | `SubConvConverter.kt` | 1908 | — | 12 JVM · 0 panel (see `affected-tests.py`) |
 | `SubscriptionAutoRefresh.kt` | 180 | Background refresh of URL subscriptions (every 6 hours, only with network) plus one-shot warnings when a subscription is about to expire (≤ 3 days)… | Beta239ProtocolsTelegramTest · — |
@@ -319,7 +321,7 @@
 | `CatVpsRelay.kt` | 187 | Cat VPS workshop — Iran middlebox → foreign exits. | Beta295VpsRelayAndUsageTest, Beta296VpsXrayRoutingTest, Beta297VpsWgOpenVpnTest, Beta298VpsScriptsRunTest · — |
 | `CatVpsSh.kt` | 63 | Shared bash the VPS scripts actually run (install, persist, start). | — · — |
 | `CatVpsTunnels.kt` | 183 | Cat VPS tunnels: WireGuard and OpenVPN on the owner's VPS. | Beta297VpsWgOpenVpnTest, Beta298VpsScriptsRunTest, Beta308ConnectThisLineTest, Beta309Ipv6ScoutTest · — |
-| `CatWarpFree.kt` | 163 | beta265 — 🚀 Cat Warp in the free-networks hub, Fox-style: pick a Cloudflare transport, time the listed `IP:port` on THIS network (never rewritten),… | Beta265IranMethodsTest, Beta299WarpEndpointScanTest, Beta307DumpMethodsTest · — |
+| `CatWarpFree.kt` | 163 | beta265 — 🚀 Cat Warp in the free-networks hub, Fox-style: pick a Cloudflare transport, time the listed `IP:port` on THIS network (never rewritten),… | Beta265IranMethodsTest, Beta299WarpEndpointScanTest, Beta307DumpMethodsTest, Beta334WarpHuntAether25FeedTest · — |
 | `ConfigTrafficStore.kt` | 79 | Download (rx) / upload (tx) measured on this phone while a config was the live tunnel. | Beta312CatEdgeTest · — |
 | `ConnectionLocationPreferenceStore.kt` | 30 | — | — · — |
 | `ConnectionMode.kt` | 33 | — | — · — |
@@ -329,8 +331,8 @@
 | `CoreOptionsSettings.kt` | 76 | beta240 — engine options that other clients show in their settings screen and Cat did not have. | Beta240CoreOptionsTest, Beta309Ipv6ScoutTest · — |
 | `DiagnosticLogger.kt` | 229 | — | — · — |
 | `DpiPresetTester.kt` | 132 | beta247 🧪 «Which fragmenting method works on my internet?» — the per-network automatic method choice idea (Shroudly-style: try each way of splittin… | Beta247DpiPresetTest · — |
-| `EasyTapConnectPlan.kt` | 137 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Proton if this phone already has Cat Proton configs, Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest, Beta333EasyTapLearnProtonTest · — |
-| `FoxCountryNames.kt` | 175 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest · — |
+| `EasyTapConnectPlan.kt` | 134 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Proton if this phone already has Cat Proton configs, Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest, Beta333EasyTapLearnProtonTest · — |
+| `FoxCountryNames.kt` | 178 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest, Beta334WarpHuntAether25FeedTest · — |
 | `FoxCountryRouting.kt` | 93 | beta250: ONE «🦊 Cat Fox VPN» subscription with every country as its own row. | Beta250FoxOneSubscriptionTest · — |
 | `FoxFastlyChallenge.kt` | 205 | beta239: Mozilla's sign-in (accounts.firefox.com) and VPN (vpn.mozilla.org) servers sit behind Fastly's bot check. | Beta239FoxFastlyTest · — |
 | `FoxMozillaRelay.kt` | 266 | Cat Fox control-plane relay: when Mozilla sign-in / Guardian cannot be reached, those HTTPS calls (never the VPN traffic) go through the user's own… | Beta307DumpMethodsTest, Beta313FoxCfRelayTest, Beta315FoxRelaySecretTest, Beta316FoxRelayDefaultAdminTest · — |
@@ -347,12 +349,12 @@
 | `OperaEngine.kt` | 332 | Opera's free VPN (SurfEasy) as ordinary Cat `https://` CONNECT-over-TLS links (mihomo `http` + `tls`). | Beta332EasyTapOperaVeepnTest · — |
 | `PrivacyPolicyAcceptance.kt` | 32 | — | — · — |
 | `ProtocolConnect.kt` | 191 | Dedicated Cat editors for TUIC, WireGuard and Cat Warp (Aether). | Beta267CatConnectKitTest · — |
-| `ProtonFreeEngine.kt` | 386 | beta254 — 🟢 Cat Proton: the service's own **free** plan (unlimited data, a handful of countries), used the same way Cat Fox uses a free Firefox acc… | Beta254FreeVpnsTest, Beta272ProtonAutoAddTest, Beta276ProtonLoginAddTest, Beta277ProtonCredentialsPageTest · — |
+| `ProtonFreeEngine.kt` | 424 | beta254 — 🟢 Cat Proton: the service's own **free** plan (unlimited data, a handful of countries), used the same way Cat Fox uses a free Firefox acc… | Beta254FreeVpnsTest, Beta272ProtonAutoAddTest, Beta276ProtonLoginAddTest, Beta277ProtonCredentialsPageTest, Beta334WarpHuntAether25FeedTest · — |
 | `ShareLinkEditor.kt` | 453 | v2rayNG / V2Box-style fields for one share link. | Beta319ClientFixesTest · — |
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_294 Kotlin files, 124404 lines._
+_296 Kotlin files, 124829 lines._
 
 ## MainActivity screens — function index
 
@@ -381,7 +383,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityCatWarp.kt` (19 functions)
 
-`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1247, `showAddAetherDialog`:1357, `showAetherAutoScanAndBuildWizard`:2628, `probeAndShowAetherExitIpDialog`:3017, `subscriptionAetherLines`:3078, `aetherLineTitle`:3088, `editSubscriptionOrAetherConfig`:3094, `openCatWarpEditorForCurrentConfig`:3160, `openCatWarpEditorForLink`:3175, `showDeadLocalRowExplanation`:3220, `saveEditedAetherLine`:3244, `prewarmWarpKeyInBackground`:3302, `exportAetherIdentityToClipboard`:3326, `importAetherIdentityFromClipboard`:3360
+`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1285, `showAddAetherDialog`:1395, `showAetherAutoScanAndBuildWizard`:2666, `probeAndShowAetherExitIpDialog`:3055, `subscriptionAetherLines`:3116, `aetherLineTitle`:3126, `editSubscriptionOrAetherConfig`:3132, `openCatWarpEditorForCurrentConfig`:3198, `openCatWarpEditorForLink`:3213, `showDeadLocalRowExplanation`:3258, `saveEditedAetherLine`:3282, `prewarmWarpKeyInBackground`:3340, `exportAetherIdentityToClipboard`:3364, `importAetherIdentityFromClipboard`:3398
 
 ### `MainActivityCloud.kt` (46 functions)
 
@@ -417,7 +419,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityFreeNetworks.kt` (43 functions)
 
-`freeFa`:34, `freeButton`:36, `freeText`:57, `freeBox`:66, `freeLp`:71, `withPhysicalNet`:74, `showFreeNetworksHub`:86, `rankLinksByLivePing`:225, `connectableWgUris`:250, `freeProgress`:260, `saveFreeSubscription`:298, `connectFreeSubscription`:309, `freeResult`:347, `showFreeProxyDialog`:374, `buildFreeProxy`:395, `showFanoosDialog`:437, `fetchFanoos`:484, `fetchFanoosAll`:544, `showFreeAccountDialog`:682, `showProtonDialog`:827, `showProtonPaste`:831, `showProtonWebView`:855, `addProtonConfs`:1081, `showVoidlyDialog`:1151, `showVoidlyGenerate`:1205, `showVoidlyPaste`:1277, `addVoidlyConfs`:1301, `addFreeSlipNet`:1363, `addWarpAmneziaAuto`:1466, `showFreePsiphonDialog`:1530, `pickFreePsiphonCountry`:1568, `connectFreePsiphon`:1587, `showCatWarpFreeDialog`:1626, `scanCatWarpOnThisLine`:1694, `connectCatWarpFree`:1848, `showCatWindDialog`:1883, `showCatWindLogin`:1893, `connectCatWind`:2038, `jsString`:2130, `showCatEdgeDialog`:2134, `showCatEdgePaste`:2179, `runCatEdgeConnect`:2219, `showCatEdgeCountryPicker`:2303
+`freeFa`:34, `freeButton`:36, `freeText`:57, `freeBox`:66, `freeLp`:71, `withPhysicalNet`:74, `showFreeNetworksHub`:86, `rankLinksByLivePing`:225, `connectableWgUris`:250, `freeProgress`:260, `saveFreeSubscription`:298, `connectFreeSubscription`:309, `freeResult`:347, `showFreeProxyDialog`:374, `buildFreeProxy`:395, `showFanoosDialog`:437, `fetchFanoos`:484, `fetchFanoosAll`:544, `showFreeAccountDialog`:682, `showProtonDialog`:827, `showProtonPaste`:831, `showProtonWebView`:855, `addProtonConfs`:1081, `showVoidlyDialog`:1151, `showVoidlyGenerate`:1205, `showVoidlyPaste`:1277, `addVoidlyConfs`:1301, `addFreeSlipNet`:1363, `addWarpAmneziaAuto`:1466, `showFreePsiphonDialog`:1530, `pickFreePsiphonCountry`:1568, `connectFreePsiphon`:1587, `showCatWarpFreeDialog`:1626, `scanCatWarpOnThisLine`:1694, `connectCatWarpFree`:1849, `showCatWindDialog`:1884, `showCatWindLogin`:1894, `connectCatWind`:2039, `jsString`:2131, `showCatEdgeDialog`:2135, `showCatEdgePaste`:2180, `runCatEdgeConnect`:2220, `showCatEdgeCountryPicker`:2304
 
 ### `MainActivityGuides.kt` (11 functions)
 
@@ -453,7 +455,7 @@ for the dialog/button you want to change.
 
 ### `MainActivitySubscriptions.kt` (49 functions)
 
-`buildSubscriptionsScreen`:112, `buildFreeConfigsSection`:304, `renderSubscriptions`:461, `subscriptionCard`:582, `showSubscriptionDialog`:851, `optimizeUserSubscription`:1119, `fetchFreeConfigs`:1400, `freeConfigRow`:1447, `copyFreeConfig`:1516, `addSingleConfig`:1523, `showQuickConfigMenu`:1552, `showQuickConfigDialog`:1573, `testFreeConfigs`:1620, `importFreeConfigs`:1633, `ensureFreeSubscription`:1652, `showConfigQrCodes`:1671, `subscriptionUsageLine`:1723, `openSubscriptionConnectionTesting`:1751, `startSubscriptionQrScan`:1770, `showAddSubscriptionMenu`:1780, `saveAetherConfigIntoMainSubscriptionList`:1840, `connectCatWarpAfterSave`:1884, `addSubscriptionFromClipboard`:1893, `importAndConnectAetherSelection`:1927, `showAddSubscriptionDialog`:1979, `unescapeHtmlEntities`:1983, `pushChainToPanelSuspend`:1996, `pushChainToPanelApi`:2029, `showEditSubscriptionDialog`:2049, `testSubscription`:2051, `refreshSubscription`:2058, `refreshBuiltInSubscription`:2068, `runSubscriptionAction`:2078, `collectVerifiedEndpointsForFailover`:2099, `rotateProfileRouteInSubscription`:2153, `showConnectionShareMenu`:2184, `subscriptionLink`:2264, `copySubscriptionLink`:2266, `shareSubscriptionLink`:2272, `openSubscriptionInApp`:2286, `openSubscriptionInfoPage`:2305, `confirmDeleteSubscription`:2318, `onSubscriptionSelected`:2332, `connectionCountLabel`:2371, `localizedSubscriptionError`:2374, `selectedSubscriptionName`:2379, `builtInSubscriptionName`:2385, `showProfileValuesEditorDialog`:2393, `showSubscriptionSelectorMenu`:2468
+`buildSubscriptionsScreen`:112, `buildFreeConfigsSection`:304, `renderSubscriptions`:461, `subscriptionCard`:582, `showSubscriptionDialog`:851, `optimizeUserSubscription`:1119, `fetchFreeConfigs`:1400, `freeConfigRow`:1460, `copyFreeConfig`:1529, `addSingleConfig`:1536, `showQuickConfigMenu`:1565, `showQuickConfigDialog`:1586, `testFreeConfigs`:1633, `importFreeConfigs`:1646, `ensureFreeSubscription`:1681, `showConfigQrCodes`:1700, `subscriptionUsageLine`:1752, `openSubscriptionConnectionTesting`:1780, `startSubscriptionQrScan`:1799, `showAddSubscriptionMenu`:1809, `saveAetherConfigIntoMainSubscriptionList`:1869, `connectCatWarpAfterSave`:1913, `addSubscriptionFromClipboard`:1922, `importAndConnectAetherSelection`:1956, `showAddSubscriptionDialog`:2008, `unescapeHtmlEntities`:2012, `pushChainToPanelSuspend`:2025, `pushChainToPanelApi`:2058, `showEditSubscriptionDialog`:2078, `testSubscription`:2080, `refreshSubscription`:2087, `refreshBuiltInSubscription`:2097, `runSubscriptionAction`:2107, `collectVerifiedEndpointsForFailover`:2128, `rotateProfileRouteInSubscription`:2182, `showConnectionShareMenu`:2213, `subscriptionLink`:2293, `copySubscriptionLink`:2295, `shareSubscriptionLink`:2301, `openSubscriptionInApp`:2315, `openSubscriptionInfoPage`:2334, `confirmDeleteSubscription`:2347, `onSubscriptionSelected`:2361, `connectionCountLabel`:2400, `localizedSubscriptionError`:2403, `selectedSubscriptionName`:2408, `builtInSubscriptionName`:2414, `showProfileValuesEditorDialog`:2422, `showSubscriptionSelectorMenu`:2497
 
 ### `MainActivityUiKit.kt` (14 functions)
 
@@ -466,6 +468,7 @@ for the dialog/button you want to change.
 | `AccentRoles` | `AppDesign.kt` |
 | `Actions` | `Actions.kt` |
 | `AddressFilter` | `RelayCatalog.kt` |
+| `Aether25` | `Aether25.kt` |
 | `AetherCapabilities` | `AetherMode.kt` |
 | `AetherChainOutcome` | `AetherPsiphonChain.kt` |
 | `AetherCommandPreview` | `AetherCommandPreview.kt` |
@@ -1125,6 +1128,7 @@ for the dialog/button you want to change.
 | `VpnTunnelNetwork` | `CatClientVpnService.kt` |
 | `VpnWidgetAction` | `VpnWidgetProvider.kt` |
 | `VpnWidgetProvider` | `VpnWidgetProvider.kt` |
+| `WarpEndpointHunt` | `WarpEndpointHunt.kt` |
 | `WarpRegistration` | `WarpRegistration.kt` |
 | `WhiteDnsAutoTunePreset` | `WhiteDnsSmartScanner.kt` |
 | `WhiteDnsRecordMode` | `WhiteDnsSmartScanner.kt` |
