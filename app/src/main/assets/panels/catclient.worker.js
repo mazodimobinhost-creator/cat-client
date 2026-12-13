@@ -62,7 +62,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.95.0';
+const CAT_PANEL_VERSION = '6.96.0';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -3645,6 +3645,27 @@ async function pxTraceProve(sockets, addr, deadline) {
   return hello.ok ? hello : r;
 }
 function locShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function locJsdelivr(repo, file) {
+  return [
+    'https://cdn.jsdelivr.net/gh/' + repo + '@main/' + file,
+    'https://fastly.jsdelivr.net/gh/' + repo + '@main/' + file,
+    'https://gcore.jsdelivr.net/gh/' + repo + '@main/' + file,
+    'https://raw.gitmirror.com/' + repo + '/main/' + file,
+  ];
+}
+async function locFetchTextMirrors(urls, maxBytes) {
+  for (const url of urls) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const res = await fetch(url, { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res || !res.ok) continue;
+      return await readResponseTextBounded(res, maxBytes || 256 * 1024);
+    } catch { try { clearTimeout(timer); } catch (e) { /* ignore */ } }
+  }
+  return '';
+}
 async function locFetchCountryFeed(cc) {
   const code = String(cc || '').toUpperCase();
   if (!/^[A-Z]{2}$/.test(code)) return [];
@@ -3656,29 +3677,31 @@ async function locFetchCountryFeed(cc) {
     seen.add(a);
     out.push({ ip: a, cc: code });
   };
-  const urls = [
-    'https://cdn.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
-    'https://fastly.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
-    'https://gcore.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
-    'https://raw.gitmirror.com/wanwushequ/ProxyIP/main/' + code + '.txt',
-  ];
-  for (const url of urls) {
-    if (out.length >= 24) break;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 7000);
-    try {
-      const res = await fetch(url, { signal: ctl.signal });
-      clearTimeout(timer);
-      if (!res || !res.ok) continue;
-      const list = parseProxyFeed('txt', await readResponseTextBounded(res, 256 * 1024));
-      for (const x of list) {
-        push((x.ip || '') + ':' + (x.port || 443));
-        if (out.length >= 80) break;
-      }
-    } catch { try { clearTimeout(timer); } catch (e) { /* ignore */ } }
-  }
-  const seeds = { TR: ['tr.diam4.ggff.net:443'] };
-  for (const a of (seeds[code] || [])) push(a);
+  // miladjahani convention: country ProxyIP hostname is always a candidate, so
+  // «0 tested of 0» cannot happen even when wanwu has no {CC}.txt (RO/CZ/AE/ES).
+  push('ProxyIP.' + code + '.CMLiussss.net:443');
+  if (code === 'TR') push('tr.diam4.ggff.net:443');
+  const take = (list, pred) => {
+    for (const x of list) {
+      if (pred && !pred(x)) continue;
+      push((x.ip || '') + ':' + (x.port || 443));
+      if (out.length >= 80) break;
+    }
+  };
+  await Promise.all([
+    locFetchTextMirrors([
+      'https://cdn.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+      'https://fastly.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+      'https://gcore.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+      'https://raw.gitmirror.com/wanwushequ/ProxyIP/main/' + code + '.txt',
+    ], 256 * 1024).then((t) => { if (t) take(parseProxyFeed('txt', t)); }).catch(() => null),
+    // miladjahani/Milizeroooo scanned pool: «CC|host:port» (ES/AE/TR/… — wanwu has none of these).
+    locFetchTextMirrors(locJsdelivr('miladjahani/Milizeroooo', 'src/config/proxyPool.js'), 256 * 1024)
+      .then((t) => { if (t) take(parseProxyFeed('cc-pipe', t, code)); }).catch(() => null),
+    // NiREvil daily (~76 countries) filtered to this CC — covers RO/CZ when other files 404.
+    locFetchTextMirrors(locJsdelivr('NiREvil/vless', 'sub/ProxyIP-Daily.md'), 512 * 1024)
+      .then((t) => { if (t) take(parseProxyFeed('md-daily', t, code)); }).catch(() => null),
+  ]);
   return out;
 }
 async function locFetch(env, settings, cc, want, kinds) {
@@ -3698,7 +3721,15 @@ async function locFetch(env, settings, cc, want, kinds) {
     let tagged = locShuffle(cand.filter((c) => c.cc === cc && fresh(c)));
     if (tagged.length < 12) {
       const extra = await locFetchCountryFeed(cc);
-      for (const c of extra) if (fresh(c)) tagged.push(c);
+      const hostFirst = [];
+      const ipRest = [];
+      for (const c of extra) {
+        if (!fresh(c)) continue;
+        const h = splitHostPort(String(c.ip || ''), 0).hostname.replace(/^\[|\]$/g, '');
+        if (isIpv4(h) || isIpv6(h)) ipRest.push(c);
+        else hostFirst.push(c);
+      }
+      tagged = hostFirst.concat(tagged, ipRest);
     }
     const untagged = locShuffle(own.filter(fresh).concat(cand.filter((c) => !c.cc && fresh(c))));
     rep.listedPx = tagged.length;
@@ -5181,10 +5212,10 @@ const DEFAULT_PROXY_REPOS = [
   // Daily-scanned validated pool (76 countries, port 443 verified, risk-scored) —
   // only the low-risk rows survive the parser (the long tail carries real risk scores).
   { id: 'nirevil-daily', name: 'NiREvil Daily ProxyIP (76 countries, 24h)', url: 'https://raw.githubusercontent.com/NiREvil/vless/main/sub/ProxyIP-Daily.md', kind: 'md-daily', enabled: true },
+  { id: 'mili-pool', name: 'Miladjahani scanned ProxyIP (20 countries)', url: 'https://raw.githubusercontent.com/miladjahani/Milizeroooo/main/src/config/proxyPool.js', kind: 'cc-pipe', enabled: true },
   { id: 'wanwu-de', name: 'Wanwu ProxyIP · Germany', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/DE.txt', kind: 'txt', cc: 'DE', enabled: true },
   { id: 'wanwu-gb', name: 'Wanwu ProxyIP · UK', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/GB.txt', kind: 'txt', cc: 'GB', enabled: true },
   { id: 'wanwu-us', name: 'Wanwu ProxyIP · USA', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/US.txt', kind: 'txt', cc: 'US', enabled: true },
-  { id: 'wanwu-tr', name: 'Wanwu ProxyIP · Türkiye', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/TR.txt', kind: 'txt', cc: 'TR', enabled: true },
   { id: 'wanwu-fr', name: 'Wanwu ProxyIP · France', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/FR.txt', kind: 'txt', cc: 'FR', enabled: true },
   { id: 'wanwu-nl', name: 'Wanwu ProxyIP · Netherlands', url: 'https://raw.githubusercontent.com/wanwushequ/ProxyIP/main/NL.txt', kind: 'txt', cc: 'NL', enabled: true },
 ];
@@ -5195,7 +5226,7 @@ function sanitizeProxyRepos(list) {
     if (!r || typeof r !== 'object') continue;
     const url = String(r.url || '').trim();
     if (!/^https:\/\/[^\s"'<>]+$/.test(url)) continue;
-    const kind = r.kind === 'csv-proxy' || r.kind === 'json-speed' || r.kind === 'md-daily' ? r.kind : 'txt';
+    const kind = r.kind === 'csv-proxy' || r.kind === 'json-speed' || r.kind === 'md-daily' || r.kind === 'cc-pipe' ? r.kind : 'txt';
     const ccRaw = String(r.cc || '').trim().toUpperCase();
     const id = (String(r.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20)) || 'prepo' + (out.length + 1);
     out.push({ id, name: String(r.name || 'repo').slice(0, 48), url, kind, cc: /^[A-Z]{2}$/.test(ccRaw) ? ccRaw : '', enabled: r.enabled !== false });
@@ -5204,8 +5235,35 @@ function sanitizeProxyRepos(list) {
   return out;
 }
 /** ProxyIP entries may be IPv4/IPv6/domains (resolved at dial time), optional #CC. */
-function parseProxyFeed(kind, body) {
+function parseProxyFeed(kind, body, wantCc) {
   const out = [];
+  const want = String(wantCc || '').trim().toUpperCase();
+  const cap = want ? 80 : 400;
+  if (kind === 'cc-pipe') {
+    // miladjahani/Milizeroooo src/config/proxyPool.js — each live line is «CC|host:port».
+    const re = /^([A-Z]{2})\|(\S+)/gm;
+    const per = {};
+    let m;
+    while ((m = re.exec(String(body || ''))) !== null) {
+      if (want && m[1] !== want) continue;
+      if (!want) {
+        per[m[1]] = (per[m[1]] || 0) + 1;
+        if (per[m[1]] > 12) continue;
+      }
+      let line = m[2].trim();
+      const sp = /^(\S+)\s+(\d{1,5})$/.exec(line);
+      if (sp) line = sp[1] + ':' + sp[2];
+      const t = splitAddrTag(line);
+      let ip = t.addr;
+      const pin = pinnedPortOf(ip);
+      if (pin) ip = ip.slice(0, ip.lastIndexOf(':'));
+      ip = ip.replace(/^\[/, '').replace(/\]$/, '');
+      if (!(isIpv4(ip) || isIpv6(ip) || isHostname(ip))) continue;
+      out.push({ ip, port: pin || null, cc: m[1], ms: 9999 });
+      if (out.length >= cap) break;
+    }
+    return out;
+  }
   if (kind === 'md-daily') {
     // NiREvil daily-scanned markdown table (validated pool, ~76 countries, port 443
     // verified): «| <pre><code>IP</code></pre> | ISP | Location | risk badge/-N-…»
@@ -5217,9 +5275,12 @@ function parseProxyFeed(kind, body) {
       const ip = m[1].trim();
       if (!(isIpv4(ip) || isIpv6(ip))) continue;
       if (Number(m[3]) > 5) continue;
-      out.push({ ip, cc: pxLocToCc(m[2]), ms: 9999 });
+      const cc = pxLocToCc(m[2]);
+      if (want && cc !== want) continue;
+      out.push({ ip, cc, ms: 9999 });
+      if (out.length >= cap) break;
     }
-    return out.slice(0, 400);
+    return out;
   }
   if (kind === 'json-speed') {
     let j = null; try { j = JSON.parse(body); } catch { return out; }
@@ -13954,7 +14015,7 @@ export const _testing = {
   pxTraceProbe, pxTraceProve, pxMetaProbe, tlsClientHello, parseCfMeta, upgradeTls, pxHelloGeoProbe, geoIpCountry,
   __resetPxMeta() { PX_OWN_META_IP = undefined; },
   DEFAULT_REPOS, REPO_TTL_MS, sanitizeRepos, parseRepoFeed, refreshRepos, repoHealthyPool, withRepoPool, maybeRepoRefresh,
-  DEFAULT_PROXY_REPOS, PROXY_REPO_TTL_MS, sanitizeProxyRepos, parseProxyFeed, refreshProxyRepos, proxyRepoHealthyPool, withProxyRepoPool, maybeProxyRepoRefresh, echConfigList,
+  DEFAULT_PROXY_REPOS, PROXY_REPO_TTL_MS, sanitizeProxyRepos, parseProxyFeed, locFetchCountryFeed, refreshProxyRepos, proxyRepoHealthyPool, withProxyRepoPool, maybeProxyRepoRefresh, echConfigList,
   buildWarpOutbounds, parseExtUris, extSubContent,
   effectiveSni, scanSniOf, normalizeProxyList, panelPublicHost, addressList, buildConfigEntries, vlessLink, trojanLink, linkContext, buildClashYaml, buildSingboxConfig, subscriptionHeaders,
   TLS_PORTS, PLAIN_PORTS, SCAN_RANGES,

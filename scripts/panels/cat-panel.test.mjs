@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.95.0', T.CAT_PANEL_VERSION === '6.95.0');
+  check('panel version is 6.96.0', T.CAT_PANEL_VERSION === '6.96.0');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',

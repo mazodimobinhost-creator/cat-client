@@ -4,6 +4,13 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta336] — 2026-12-13 (Panel 6.96.0)
+
+Owner: «پیدا کن» for countries wanwu does not list (ES/RO/CZ/AE/…).
+
+### Changed
+- **Panel 6.96.0:** country Find always has candidates — `ProxyIP.{CC}.CMLiussss.net` plus miladjahani/Milizeroooo scanned pool (`CC|host:port`) and NiREvil’s daily table, not only wanwu `{CC}.txt` (that repo has 18 countries and no ES/RO/CZ/AE/TR). Hostnames are tested first. Cloudflare anycast IPs are still skipped.
+
 ## [1.10.0-beta335] — 2026-12-13 (Panel 6.95.0)
 
 Owner: stay on the country you picked, grouped clean IPs, manual Cloudflare domain, 120 Hz.

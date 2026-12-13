@@ -119,11 +119,56 @@ const MD_SAMPLE = [
   check('country import persists addresses and country metadata', settings.settings.proxyIps.length === 2 && settings.settings.proxyCountries['103.109.234.61:443'] === 'DE', JSON.stringify(settings.settings));
 }
 
+/* ── cc-pipe: miladjahani/Milizeroooo «CC|host:port» pool ───────────────────── */
+{
+  const SAMPLE = [
+    '// header',
+    'const SCANNED_RAW = `',
+    'AE|156.154.245.83:443',
+    'AE|95.174.68.155:2083',
+    'ES|91.149.242.134:443',
+    'RO|not-an-address',
+    'const x = 1;',
+  ].join('\n');
+  const all = T.parseProxyFeed('cc-pipe', SAMPLE);
+  check('cc-pipe parses miladjahani CC|host:port lines', all.some((x) => x.ip === '156.154.245.83' && x.cc === 'AE' && x.port === 443) && all.some((x) => x.ip === '91.149.242.134' && x.cc === 'ES'), JSON.stringify(all));
+  check('cc-pipe keeps non-443 ports', all.some((x) => x.ip === '95.174.68.155' && x.port === 2083));
+  check('cc-pipe drops junk hosts', !all.some((x) => x.cc === 'RO'));
+  const onlyEs = T.parseProxyFeed('cc-pipe', SAMPLE, 'ES');
+  check('cc-pipe wantCc filters to that country', onlyEs.length === 1 && onlyEs[0].cc === 'ES', JSON.stringify(onlyEs));
+}
+
+/* ── locFetchCountryFeed: hostname seed + mili + wanwu + nirevil ───────────── */
+{
+  const prev = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    const s = String(u);
+    if (s.includes('Milizeroooo') && s.includes('proxyPool')) {
+      return new Response('ES|91.149.242.134:443\nAE|156.154.245.83:443\n');
+    }
+    if (s.includes('ProxyIP-Daily')) return new Response(MD_SAMPLE);
+    if (s.includes('wanwushequ') && /\/ES\.txt/.test(s)) return new Response('198.51.100.10:2053\n');
+    return new Response('', { status: 404 });
+  };
+  const es = await T.locFetchCountryFeed('ES');
+  const esIps = es.map((x) => x.ip).join(' ');
+  check('country feed always seeds ProxyIP.CC.CMLiussss.net', es.some((x) => /proxyip\.es\.cmliussss\.net:443/i.test(x.ip)), esIps);
+  check('country feed reads miladjahani pool for ES', es.some((x) => x.ip.includes('91.149.242.134')), esIps);
+  check('country feed still reads wanwu txt', es.some((x) => x.ip.includes('198.51.100.10')), esIps);
+  const ae = await T.locFetchCountryFeed('AE');
+  check('country feed takes NiREvil daily rows for AE', ae.some((x) => x.ip.includes('3.29.240.49')), ae.map((x) => x.ip).join(' '));
+  const ro = await T.locFetchCountryFeed('ro');
+  check('RO is listed even when wanwu/mili have no file', ro.length >= 1 && ro.some((x) => /cmliussss/i.test(x.ip)), ro.map((x) => x.ip).join(' '));
+  globalThis.fetch = prev;
+}
+
 /* ── the default list ships the daily source ───────────────────────────────── */
 {
   const defs = T.sanitizeProxyRepos(null);
   const daily = defs.find((r) => r.id === 'nirevil-daily');
+  const mili = defs.find((r) => r.id === 'mili-pool');
   check('DEFAULT_PROXY_REPOS carries the daily source', !!daily && daily.kind === 'md-daily' && daily.url.includes('ProxyIP-Daily.md'), JSON.stringify(daily));
+  check('DEFAULT_PROXY_REPOS carries miladjahani scanned pool', !!mili && mili.kind === 'cc-pipe' && /miladjahani\/Milizeroooo/.test(mili.url), JSON.stringify(mili));
   check('default repo list still fits the cap (≤10)', defs.length <= 10, String(defs.length));
 }
 

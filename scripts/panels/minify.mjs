@@ -68,6 +68,7 @@ const ALL_SENSITIVE_WORDS = [
   'bpb',
   'cf-clean-ips', 'clean_ips', 'Cloudflare_IP', 'NiREvil', 'Scanner-matix', 'cloudflare-ech',
   'mazodimobinhost', 'arista-project', 'imatixofficel', 'xgonce', 'wanwushequ', 'patterniha',
+  'miladjahani', 'Milizeroooo', 'cmliussss', 'CMLiussss',
   'geosite', 'geoip',
   'tlshello', 'finalmask', 'echConfigList', 'sniSpoof', 'sniRotate', 'sniFront', 'sniPool',
   'WebSocketPair', 'earlyData',
