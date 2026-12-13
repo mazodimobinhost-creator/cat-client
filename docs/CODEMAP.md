@@ -330,7 +330,7 @@
 | `ConnectionSelectionPreferenceStore.kt` | 163 | — | — · — |
 | `CoreOptionsSettings.kt` | 76 | beta240 — engine options that other clients show in their settings screen and Cat did not have. | Beta240CoreOptionsTest, Beta309Ipv6ScoutTest · — |
 | `DiagnosticLogger.kt` | 229 | — | — · — |
-| `DisplayRefresh.kt` | 68 | Prefer the panel's highest refresh rate (120 Hz on phones that have it). | DisplayRefreshTest · — |
+| `DisplayRefresh.kt` | 59 | Prefer the panel's highest refresh rate (120 Hz on phones that have it). | DisplayRefreshTest · — |
 | `DpiPresetTester.kt` | 132 | beta247 🧪 «Which fragmenting method works on my internet?» — the per-network automatic method choice idea (Shroudly-style: try each way of splittin… | Beta247DpiPresetTest · — |
 | `EasyTapConnectPlan.kt` | 134 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Proton if this phone already has Cat Proton configs, Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest, Beta333EasyTapLearnProtonTest · — |
 | `FoxCountryNames.kt` | 178 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest, Beta334WarpHuntAether25FeedTest · — |
@@ -355,7 +355,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_297 Kotlin files, 124932 lines._
+_297 Kotlin files, 124923 lines._
 
 ## MainActivity screens — function index
 

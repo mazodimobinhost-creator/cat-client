@@ -2,7 +2,6 @@ package com.cat.client
 
 import android.app.Activity
 import android.os.Build
-import android.view.View
 
 /**
  * Prefer the panel's highest refresh rate (120 Hz on phones that have it).
@@ -56,13 +55,5 @@ internal object DisplayRefresh {
             changed = true
         }
         if (changed) activity.window.attributes = params
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            runCatching {
-                activity.window.decorView.setFrameRate(
-                    best.refreshHz,
-                    View.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
-                )
-            }
-        }
     }
 }
