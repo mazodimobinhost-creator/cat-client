@@ -3777,6 +3777,8 @@ function aeFillCountries(){
   fill('aeHs','Off');fill('aeRegion','Auto');
 }
 
+/** Map a NiREvil «Location» cell (city, region or country name) to ISO-2. Empty if unknown — never guessed as an exit. */
+
 function locFlag(cc){return cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(127462+cc.charCodeAt(0)-65,127462+cc.charCodeAt(1)-65):'🌐'}
 function locName(cc){if(!cc)return tx('پیش‌فرض پنل','Panel default');var L=LOC||{},c=(L.countries||[]).concat(L.choices||[]).filter(function(x){return x.cc===cc})[0];return c?(lang==='fa'?c.fa:c.en):cc}
 function locLoad(){return api('/api/locations').then(function(j){if(j&&j.ok){LOC=j;locRenderAll()}return j}).catch(function(){})}
