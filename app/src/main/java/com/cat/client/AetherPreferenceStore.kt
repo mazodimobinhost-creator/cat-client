@@ -922,7 +922,25 @@ class AetherPreferenceStore(context: Context) {
                         .takeIf { it in AetherSelection.VALID_PSIPHON_MODES } ?: "auto"
                     val hs = Aether25.handshakeVia(obj.optString("handshakeVia", "")).orEmpty()
                     val n64 = Aether25.nat64(obj.optString("nat64", "")).orEmpty()
-                    add(AetherSavedProfile(name, mode, ipScan, ep, ts, chain, exitLoc, region, tr, innerEp, scanM, noizeP, psiM, hs, n64))
+                    add(
+                        AetherSavedProfile(
+                            name = name,
+                            mode = mode,
+                            ipScan = ipScan,
+                            endpoint = ep,
+                            scannedAt = ts,
+                            chainTarget = chain,
+                            exitLocation = exitLoc,
+                            psiphonRegion = region,
+                            masqueTransport = tr,
+                            innerEndpoint = innerEp,
+                            scanMode = scanM,
+                            noizePreset = noizeP,
+                            psiphonMode = psiM,
+                            handshakeVia = hs,
+                            nat64 = n64,
+                        ),
+                    )
                 }
             }
         }.getOrDefault(emptyList())

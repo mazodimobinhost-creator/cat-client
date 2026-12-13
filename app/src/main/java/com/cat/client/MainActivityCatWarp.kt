@@ -2615,6 +2615,8 @@ internal fun MainActivity.showAddAetherDialog(onSaved: (() -> Unit)? = null) {
                 torBridgesMode = draft.torBridgesMode,
                 torCustomBridges = draft.torCustomBridges,
                 torRelaysMode = draft.torRelaysMode,
+                handshakeVia = draft.handshakeVia,
+                nat64 = draft.nat64,
             ),
         )
         saveAetherConfigIntoMainSubscriptionList(draft, activateAetherEngine = true, replaceAll = true, onSaved = afterListSaved)
