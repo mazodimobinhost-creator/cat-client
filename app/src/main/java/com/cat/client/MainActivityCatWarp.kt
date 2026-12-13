@@ -1018,6 +1018,8 @@ internal fun MainActivity.showAetherConfigEditor(item: UserSubscription, lineInd
     lateinit var transportBtn: MaterialButton
     lateinit var ipBtn: MaterialButton
     lateinit var psiphonBtn: MaterialButton
+    lateinit var handshakeBtn: MaterialButton
+    lateinit var nat64Btn: MaterialButton
 
     fun readInputs() {
         draft = draft.copy(
@@ -1047,6 +1049,17 @@ internal fun MainActivity.showAetherConfigEditor(item: UserSubscription, lineInd
             t("WARP ← Psiphon · کشور: ", "WARP → Psiphon · country: ") + draft.psiphonRegion.ifBlank { t("خودکار", "auto") }
         } else {
             t("خاموش (فقط WARP)", "Off (WARP only)")
+        }
+        handshakeBtn.text = "▾  " + if (draft.handshakeVia.isBlank()) {
+            t("خاموش", "Off")
+        } else {
+            val n = FoxCountryNames.of(draft.handshakeVia)
+            (if (isFarsi) n.fa else n.en) + " (" + draft.handshakeVia + ")"
+        }
+        nat64Btn.text = "▾  " + when (draft.nat64) {
+            "NL", "GB", "FI", "US" -> draft.nat64
+            "off" -> t("خاموش", "Off")
+            else -> t("خودکار", "Auto")
         }
         val two = isTwoHop(draft.mode)
         innerLabel.visibility = if (two) View.VISIBLE else View.GONE
@@ -1095,9 +1108,9 @@ internal fun MainActivity.showAetherConfigEditor(item: UserSubscription, lineInd
     root.addView(label(t("سایفون بعد از WARP (برای دور زدن تحریم؛ کندتر)", "Psiphon after WARP (sanctions; slower)")))
     psiphonBtn = button("") {
         readInputs()
-        val countries = listOf("DE", "NL", "GB", "FR", "US", "CA", "SE", "FI", "AT", "CH", "SG", "JP")
+        val countries = PsiphonCarrierConfig.DEFAULT_REGIONS
         val labels = listOf(t("خاموش (فقط WARP)", "Off (WARP only)"), t("روشن · کشور خودکار", "On · any country")) +
-            countries.map { t("روشن · ", "On · ") + it }
+            countries.map { t("روشن · ", "On · ") + PsiphonCarrierConfig.regionShortLabel(it, isFarsi = appLanguagePreferenceStore.read() == AppLanguage.Persian) }
         choose(t("سایفون", "Psiphon"), labels) { which ->
             draft = when (which) {
                 0 -> draft.copy(chainTarget = "none")
@@ -1107,6 +1120,31 @@ internal fun MainActivity.showAetherConfigEditor(item: UserSubscription, lineInd
         }
     }
     root.addView(psiphonBtn)
+    root.addView(label(t("Handshake-via (Aether 2.5 · h3؛ کشور هر ISO)", "Handshake-via (Aether 2.5 · h3; any ISO country)")))
+    handshakeBtn = button("") {
+        readInputs()
+        val countries = FoxCountryNames.codes()
+        val labels = listOf(t("خاموش", "Off")) + countries.map { cc ->
+            val n = FoxCountryNames.of(cc)
+            (if (isFarsi) n.fa else n.en) + " (" + cc + ")"
+        }
+        choose(t("Handshake-via", "Handshake-via"), labels) { which ->
+            draft = Aether25.applyToSelection(
+                draft.copy(handshakeVia = if (which == 0) "" else countries[which - 1]),
+            )
+        }
+    }
+    root.addView(handshakeBtn)
+    root.addView(label(t("NAT64 / Gool (فقط NL GB FI US)", "NAT64 / Gool (NL GB FI US only)")))
+    nat64Btn = button("") {
+        readInputs()
+        val opts = listOf("", "NL", "GB", "FI", "US")
+        val labels = listOf(t("خودکار", "Auto"), "🇳🇱 NL", "🇬🇧 GB", "🇫🇮 FI", "🇺🇸 US")
+        choose(t("NAT64", "NAT64"), labels) { which ->
+            draft = Aether25.applyToSelection(draft.copy(nat64 = opts[which]))
+        }
+    }
+    root.addView(nat64Btn)
 
     root.addView(label(t("اندپوینت (Outer)", "Endpoint (Outer)")))
     root.addView(outerInput)

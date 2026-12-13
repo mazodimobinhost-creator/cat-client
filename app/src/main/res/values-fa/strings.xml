@@ -548,7 +548,12 @@
     <string name="free_delta_kronecker">🔺 Cat Feed: اشتراک تست‌شده · وارپ · تونل DNS · پل Tor</string>
     <string name="free_fetch">دریافت کانفیگ‌ها</string>
     <string name="free_test_ping">تست پینگ</string>
-    <string name="free_import_all">افزودن همه</string>
+    <string name="free_import_all">افزودن سالم‌ها</string>
+    <string name="free_probing_start">در حال اسکن کانفیگ‌هایی که روی این خط TCP باز می‌کنند…</string>
+    <string name="free_probing">اسکن سالم‌ها… %1$d از %2$d</string>
+    <string name="free_healthy_loaded">%1$d سالم از %2$d (TCP روی این خط باز بود).</string>
+    <string name="free_probe_blocked">اسکن TCP هیچ‌کدام را باز ندید (شاید خط خروجی را می‌بندد). لیست تست‌نشده نشان داده می‌شود.</string>
+    <string name="free_imported_healthy">%1$d کانفیگ سالم وارد و انتخاب شد</string>
     <string name="free_loading_tunnel">در حال دریافت از داخل تونل…</string>
     <string name="free_from_cache">آخرین لیست ذخیره‌شده روی همین دستگاه نمایش داده می‌شود.</string>
     <string name="free_idle">روی «دریافت کانفیگ‌ها» بزن تا از همهٔ منابع، کانفیگ‌های رایگان تازه گرفته شود؛ بعد «تست پینگ» بزن تا فقط سرورهای سریع بمانند.</string>

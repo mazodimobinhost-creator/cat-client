@@ -1433,10 +1433,23 @@ internal fun MainActivity.fetchFreeConfigs() {
             }
             return@launch
         }
-        FreeConfigs.saveCache(this@fetchFreeConfigs, report)
-        freeConfigEntries = report.entries
+        freeConfigsStatus.setText(R.string.free_probing_start)
+        val probed = FreeConfigs.keepHealthy(report.entries, useTunnel = useTunnel) { done, total ->
+            mainHandler.post {
+                freeConfigsStatus.text = getString(R.string.free_probing, done, total)
+            }
+        }
+        val toShow = if (probed.healthyCount > 0) probed.entries else report.entries
+        FreeConfigs.saveCache(this@fetchFreeConfigs, report.copy(entries = toShow, healthyCount = probed.healthyCount, testedCount = probed.testedCount))
+        freeConfigEntries = toShow
         freeConfigsStatus.text = buildString {
-            append(getString(R.string.free_loaded, report.entries.size))
+            if (probed.healthyCount > 0) {
+                append(getString(R.string.free_healthy_loaded, probed.healthyCount, probed.testedCount))
+            } else {
+                append(getString(R.string.free_loaded, report.entries.size))
+                append('\n')
+                append(getString(R.string.free_probe_blocked))
+            }
             if (report.sourcesOk.isNotEmpty()) append("\n✓ ").append(report.sourcesOk.joinToString(" · "))
             if (report.sourcesFailed.isNotEmpty()) append("\n✗ ").append(report.sourcesFailed.joinToString(" · "))
         }
@@ -1637,7 +1650,19 @@ internal fun MainActivity.importFreeConfigs() {
         return
     }
     activityScope.launch {
-        val id = ensureFreeSubscription(entries.map { it.link }.take(FREE_SUBSCRIPTION_LIMIT))
+        val useTunnel = vpnStateEqualsStarted()
+        freeConfigsStatus.setText(R.string.free_probing_start)
+        val probed = withContext(Dispatchers.IO) {
+            FreeConfigs.keepHealthy(entries, useTunnel = useTunnel) { done, total ->
+                mainHandler.post {
+                    freeConfigsStatus.text = getString(R.string.free_probing, done, total)
+                }
+            }
+        }
+        val keep = if (probed.healthyCount > 0) probed.entries else entries
+        freeConfigEntries = keep
+        renderFreeConfigs()
+        val id = ensureFreeSubscription(keep.map { it.link }.take(FREE_SUBSCRIPTION_LIMIT))
         if (id == null) {
             Toast.makeText(this@importFreeConfigs, R.string.free_quick_add_failed, Toast.LENGTH_LONG).show()
             return@launch
@@ -1645,7 +1670,11 @@ internal fun MainActivity.importFreeConfigs() {
         userSubscriptionManager.select(id)
         renderSubscriptions()
         onSubscriptionSelected()
-        Toast.makeText(this@importFreeConfigs, R.string.free_imported, Toast.LENGTH_LONG).show()
+        Toast.makeText(
+            this@importFreeConfigs,
+            if (probed.healthyCount > 0) getString(R.string.free_imported_healthy, probed.healthyCount) else getString(R.string.free_imported),
+            Toast.LENGTH_LONG,
+        ).show()
     }
 }
 

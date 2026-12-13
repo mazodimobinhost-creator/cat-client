@@ -62,7 +62,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.93.0';
+const CAT_PANEL_VERSION = '6.94.0';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -414,20 +414,30 @@ const PLACEMENT_REGIONS = {
   gcp: ['europe-west3|DE|Frankfurt', 'europe-west10|DE|Berlin', 'europe-west4|NL|Eemshaven', 'europe-west1|BE|St. Ghislain', 'europe-west2|GB|London',
     'europe-west9|FR|Paris', 'europe-west6|CH|Zurich', 'europe-west8|IT|Milan', 'europe-west12|IT|Turin', 'europe-southwest1|ES|Madrid',
     'europe-north1|FI|Hamina', 'europe-north2|SE|Stockholm', 'europe-central2|PL|Warsaw', 'me-central1|QA|Doha', 'me-central2|SA|Dammam',
-    'us-east4|US|Ashburn', 'us-east1|US|South Carolina', 'us-central1|US|Iowa', 'us-west1|US|Oregon', 'us-west2|US|Los Angeles',
-    'northamerica-northeast2|CA|Toronto', 'southamerica-east1|BR|Sao Paulo', 'asia-south1|IN|Mumbai', 'asia-southeast1|SG|Singapore',
-    'asia-east2|HK|Hong Kong', 'asia-east1|TW|Changhua', 'asia-northeast1|JP|Tokyo', 'asia-northeast3|KR|Seoul', 'australia-southeast1|AU|Sydney',
-    'africa-south1|ZA|Johannesburg'],
-  aws: ['eu-central-1|DE|Frankfurt', 'eu-west-1|IE|Dublin', 'eu-west-2|GB|London', 'eu-west-3|FR|Paris', 'eu-central-2|CH|Zurich',
+    'me-west1|IL|Tel Aviv', 'us-east4|US|Ashburn', 'us-east1|US|South Carolina', 'us-east5|US|Columbus', 'us-south1|US|Dallas',
+    'us-central1|US|Iowa', 'us-west1|US|Oregon', 'us-west2|US|Los Angeles', 'us-west3|US|Salt Lake City', 'us-west4|US|Las Vegas',
+    'northamerica-northeast1|CA|Montreal', 'northamerica-northeast2|CA|Toronto', 'southamerica-east1|BR|Sao Paulo', 'southamerica-west1|CL|Santiago',
+    'asia-south1|IN|Mumbai', 'asia-south2|IN|Delhi', 'asia-southeast1|SG|Singapore', 'asia-southeast2|ID|Jakarta', 'asia-east2|HK|Hong Kong',
+    'asia-east1|TW|Changhua', 'asia-northeast1|JP|Tokyo', 'asia-northeast2|JP|Osaka', 'asia-northeast3|KR|Seoul', 'australia-southeast1|AU|Sydney',
+    'australia-southeast2|AU|Melbourne', 'africa-south1|ZA|Johannesburg'],
+  aws: ['eu-central-1|DE|Frankfurt', 'eu-central-2|CH|Zurich', 'eu-west-1|IE|Dublin', 'eu-west-2|GB|London', 'eu-west-3|FR|Paris',
     'eu-south-1|IT|Milan', 'eu-south-2|ES|Aragon', 'eu-north-1|SE|Stockholm', 'me-central-1|AE|UAE', 'me-south-1|BH|Bahrain',
-    'us-east-1|US|N. Virginia', 'us-east-2|US|Ohio', 'us-west-1|US|N. California', 'us-west-2|US|Oregon', 'ca-central-1|CA|Montreal',
-    'sa-east-1|BR|Sao Paulo', 'ap-south-1|IN|Mumbai', 'ap-southeast-1|SG|Singapore', 'ap-east-1|HK|Hong Kong', 'ap-northeast-1|JP|Tokyo',
-    'ap-northeast-2|KR|Seoul', 'ap-southeast-2|AU|Sydney', 'af-south-1|ZA|Cape Town'],
-  azure: ['germanywestcentral|DE|Frankfurt', 'westeurope|NL|Amsterdam', 'northeurope|IE|Dublin', 'uksouth|GB|London', 'francecentral|FR|Paris',
-    'switzerlandnorth|CH|Zurich', 'italynorth|IT|Milan', 'swedencentral|SE|Gavle', 'norwayeast|NO|Oslo', 'polandcentral|PL|Warsaw',
-    'uaenorth|AE|Dubai', 'qatarcentral|QA|Doha', 'eastus|US|Virginia', 'centralus|US|Iowa', 'westus2|US|Washington', 'canadacentral|CA|Toronto',
-    'brazilsouth|BR|Sao Paulo', 'centralindia|IN|Pune', 'southeastasia|SG|Singapore', 'eastasia|HK|Hong Kong', 'japaneast|JP|Tokyo',
-    'koreacentral|KR|Seoul', 'australiaeast|AU|Sydney', 'southafricanorth|ZA|Johannesburg'],
+    'il-central-1|IL|Tel Aviv', 'us-east-1|US|N. Virginia', 'us-east-2|US|Ohio', 'us-west-1|US|N. California', 'us-west-2|US|Oregon',
+    'ca-central-1|CA|Montreal', 'ca-west-1|CA|Calgary', 'sa-east-1|BR|Sao Paulo', 'mx-central-1|MX|Mexico',
+    'ap-south-1|IN|Mumbai', 'ap-south-2|IN|Hyderabad', 'ap-southeast-1|SG|Singapore', 'ap-southeast-2|AU|Sydney', 'ap-southeast-3|ID|Jakarta',
+    'ap-southeast-4|AU|Melbourne', 'ap-southeast-5|MY|Malaysia', 'ap-southeast-7|TH|Thailand', 'ap-east-1|HK|Hong Kong',
+    'ap-northeast-1|JP|Tokyo', 'ap-northeast-2|KR|Seoul', 'ap-northeast-3|JP|Osaka', 'af-south-1|ZA|Cape Town'],
+  azure: ['germanywestcentral|DE|Frankfurt', 'germanynorth|DE|Berlin', 'westeurope|NL|Amsterdam', 'northeurope|IE|Dublin', 'uksouth|GB|London',
+    'ukwest|GB|Cardiff', 'francecentral|FR|Paris', 'switzerlandnorth|CH|Zurich', 'italynorth|IT|Milan', 'swedencentral|SE|Gavle',
+    'norwayeast|NO|Oslo', 'polandcentral|PL|Warsaw', 'spaincentral|ES|Madrid', 'belgiumcentral|BE|Brussels', 'austriaeast|AT|Vienna',
+    'greececentral|GR|Athens', 'turkeycentral|TR|Istanbul', 'uaenorth|AE|Dubai', 'uaecentral|AE|Abu Dhabi', 'qatarcentral|QA|Doha',
+    'israelcentral|IL|Israel', 'eastus|US|Virginia', 'eastus2|US|Virginia', 'centralus|US|Iowa', 'southcentralus|US|Texas',
+    'westus|US|California', 'westus2|US|Washington', 'westus3|US|Arizona', 'canadacentral|CA|Toronto', 'canadaeast|CA|Quebec',
+    'brazilsouth|BR|Sao Paulo', 'centralindia|IN|Pune', 'southindia|IN|Chennai', 'westindia|IN|Mumbai', 'southeastasia|SG|Singapore',
+    'eastasia|HK|Hong Kong', 'japaneast|JP|Tokyo', 'japanwest|JP|Osaka', 'koreacentral|KR|Seoul', 'koreasouth|KR|Busan',
+    'australiaeast|AU|Sydney', 'australiasoutheast|AU|Melbourne', 'newzealandnorth|NZ|Auckland', 'indonesiacentral|ID|Jakarta',
+    'malaysiawest|MY|Kuala Lumpur', 'chilecentral|CL|Santiago', 'mexicocentral|MX|Queretaro', 'taiwannorth|TW|Taipei',
+    'southafricanorth|ZA|Johannesburg', 'southafricawest|ZA|Cape Town'],
 };
 /** 'smart' | 'off' | '<provider>:<region>' (from the list above) → normalised value, or '' when not valid. */
 function normalizePlacement(v) {
@@ -2979,7 +2989,7 @@ function socksRelayList(env, settings) {
 /* ---- countries ------------------------------------------------------- */
 const PX_FA_NAMES = { DE:'آلمان', FR:'فرانسه', US:'آمریکا', GB:'بریتانیا', NL:'هلند', TR:'ترکیه', AE:'امارات', FI:'فنلاند', SE:'سوئد', PL:'لهستان', AT:'اتریش', CH:'سوئیس', IT:'ایتالیا', ES:'اسپانیا', CZ:'چک', RO:'رومانی', BG:'بلغارستان', HU:'مجارستان', CA:'کانادا', SG:'سنگاپور', JP:'ژاپن', HK:'هنگ‌کنگ', IN:'هند', KR:'کرهٔ جنوبی', IR:'ایران', BR:'برزیل', AU:'استرالیا', ZA:'آفریقای جنوبی', IL:'اسرائیل', RU:'روسیه', UA:'اوکراین', MY:'مالزی', ID:'اندونزی', TH:'تایلند', VN:'ویتنام', PH:'فیلیپین', KZ:'قزاقستان', AZ:'آذربایجان', AM:'ارمنستان', GE:'گرجستان', QA:'قطر', KW:'کویت', SA:'عربستان', IQ:'عراق', MX:'مکزیک', AR:'آرژانتین', EG:'مصر', NO:'نروژ', DK:'دانمارک', IE:'ایرلند', PE:'پرو', CO:'کلمبیا', NZ:'نیوزیلند', KE:'کنیا', NG:'نیجریه', BD:'بنگلادش', LK:'سری‌لانکا' };
 const COUNTRY_NAMES = { DE: 'Germany', NL: 'Netherlands', FR: 'France', GB: 'United Kingdom', US: 'United States', TR: 'Turkey', AE: 'UAE', FI: 'Finland', SE: 'Sweden', PL: 'Poland', AT: 'Austria', CH: 'Switzerland', IT: 'Italy', ES: 'Spain', CZ: 'Czechia', RO: 'Romania', BG: 'Bulgaria', HU: 'Hungary', UA: 'Ukraine', RU: 'Russia', AM: 'Armenia', GE: 'Georgia', KZ: 'Kazakhstan', IN: 'India', SG: 'Singapore', JP: 'Japan', KR: 'Korea', HK: 'Hong Kong', TW: 'Taiwan', AU: 'Australia', CA: 'Canada', BR: 'Brazil', IR: 'Iran', IQ: 'Iraq', OM: 'Oman', QA: 'Qatar', SA: 'Saudi Arabia', BH: 'Bahrain', KW: 'Kuwait', IE: 'Ireland', NO: 'Norway', DK: 'Denmark', BE: 'Belgium', PT: 'Portugal', GR: 'Greece', RS: 'Serbia', LT: 'Lithuania', LV: 'Latvia', EE: 'Estonia', MD: 'Moldova', CY: 'Cyprus', IL: 'Israel', EG: 'Egypt', ZA: 'South Africa', MY: 'Malaysia', TH: 'Thailand', VN: 'Vietnam', ID: 'Indonesia', PH: 'Philippines', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', PK: 'Pakistan', AZ: 'Azerbaijan', UZ: 'Uzbekistan', PE: 'Peru', CO: 'Colombia', NZ: 'New Zealand', KE: 'Kenya', NG: 'Nigeria', BD: 'Bangladesh', LK: 'Sri Lanka' };
-
+;(function(){var e={"AD":"Andorra","AF":"Afghanistan","AL":"Albania","AO":"Angola","BA":"Bosnia & Herzegovina","BN":"Brunei","BO":"Bolivia","BS":"Bahamas","BW":"Botswana","BY":"Belarus","CI":"Côte d’Ivoire","CM":"Cameroon","CN":"China","CR":"Costa Rica","CU":"Cuba","DO":"Dominican Republic","DZ":"Algeria","EC":"Ecuador","ET":"Ethiopia","FJ":"Fiji","GH":"Ghana","GT":"Guatemala","GY":"Guyana","HN":"Honduras","HR":"Croatia","IS":"Iceland","JM":"Jamaica","JO":"Jordan","KH":"Cambodia","LA":"Laos","LB":"Lebanon","LI":"Liechtenstein","LU":"Luxembourg","LY":"Libya","MA":"Morocco","MC":"Monaco","MK":"North Macedonia","MM":"Myanmar","MN":"Mongolia","MO":"Macao","MT":"Malta","MU":"Mauritius","MZ":"Mozambique","NA":"Namibia","NI":"Nicaragua","NP":"Nepal","PA":"Panama","PG":"Papua New Guinea","PR":"Puerto Rico","PY":"Paraguay","RE":"Réunion","SD":"Sudan","SI":"Slovenia","SK":"Slovakia","SM":"San Marino","SN":"Senegal","SV":"El Salvador","TN":"Tunisia","TT":"Trinidad & Tobago","TZ":"Tanzania","UG":"Uganda","UY":"Uruguay","VA":"Vatican City","VE":"Venezuela","ZW":"Zimbabwe"};var f={"AD":"آندورا","AF":"افغانستان","AL":"آلبانی","AO":"آنگولا","BA":"بوسنی","BN":"برونئی","BO":"بولیوی","BS":"باهاما","BW":"بوتسوانا","BY":"بلاروس","CI":"ساحل عاج","CM":"کامرون","CN":"چین","CR":"کاستاریکا","CU":"کوبا","DO":"جمهوری دومینیکن","DZ":"الجزایر","EC":"اکوادور","ET":"اتیوپی","FJ":"فیجی","GH":"غنا","GT":"گواتمالا","GY":"گویانا","HN":"هندوراس","HR":"کرواسی","IS":"ایسلند","JM":"جامائیکا","JO":"اردن","KH":"کامبوج","LA":"لائوس","LB":"لبنان","LI":"لیختن‌اشتاین","LU":"لوکزامبورگ","LY":"لیبی","MA":"مراکش","MC":"موناکو","MK":"مقدونیه شمالی","MM":"میانمار","MN":"مغولستان","MO":"ماکائو","MT":"مالت","MU":"موریس","MZ":"موزامبیک","NA":"نامیبیا","NI":"نیکاراگوئه","NP":"نپال","PA":"پاناما","PG":"پاپوآ گینه نو","PR":"پورتوریکو","PY":"پاراگوئه","RE":"رئونیون","SD":"سودان","SI":"اسلوونی","SK":"اسلواکی","SM":"سان‌مارینو","SN":"سنگال","SV":"السالوادور","TN":"تونس","TT":"ترینیداد","TZ":"تانزانیا","UG":"اوگاندا","UY":"اروگوئه","VA":"واتیکان","VE":"ونزوئلا","ZW":"زیمبابوه"};if(typeof COUNTRY_NAMES==='object')for(var k in e)if(!COUNTRY_NAMES[k])COUNTRY_NAMES[k]=e[k];if(typeof PX_FA_NAMES==='object')for(var k in f)if(!PX_FA_NAMES[k])PX_FA_NAMES[k]=f[k];})();
 /** Map a NiREvil «Location» cell (city, region or country name) to ISO-2. Empty if unknown — never guessed as an exit. */
 function pxLocToCc(loc) {
   const raw = String(loc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2997,7 +3007,7 @@ function pxLocToCc(loc) {
     'sao paulo':'BR', 'são paulo':'BR', warsaw:'PL', vienna:'AT', milan:'IT', rome:'IT', lisbon:'PT',
     prague:'CZ', budapest:'HU', bucharest:'RO', sofia:'BG', athens:'GR', helsinki:'FI', oslo:'NO',
     copenhagen:'DK', tallinn:'EE', riga:'LV', vilnius:'LT', taipei:'TW', bangkok:'TH', jakarta:'ID',
-    manila:'PH', hanoi:'VN', istanbul:'TR', ankara:'TR', riyadh:'SA', jeddah:'SA', doha:'QA',
+    manila:'PH', hanoi:'VN', istanbul:'TR', ankara:'TR', turkey:'TR', turkiye:'TR', 'türkiye':'TR', riyadh:'SA', jeddah:'SA', doha:'QA',
     cairo:'EG', johannesburg:'ZA', 'cape town':'ZA', 'mexico city':'MX', 'buenos aires':'AR',
     santiago:'CL', lima:'PE', bogota:'CO', karachi:'PK', lahore:'PK', tashkent:'UZ', baku:'AZ',
     yerevan:'AM', tbilisi:'GE', almaty:'KZ', kyiv:'UA', kiev:'UA', moscow:'RU', 'washington':'US',
@@ -3398,7 +3408,7 @@ async function chainProbe(sockets, chain) {
  * «loc=» seen THROUGH that ProxyIP) and public SOCKS5 (exit proven by an ip-api echo through the proxy).
  * Every entry keeps its own listed port. A user can be pinned to one country: their subscription then
  * carries only that country's 🎯/🧦 configs. Owner clicks only — nothing runs in the background. */
-const LOC_MAX = 80;
+const LOC_MAX = 200;
 const LOC_POPULAR = ['DE', 'NL', 'GB', 'FR', 'FI', 'SE', 'PL', 'AT', 'CH', 'IT', 'ES', 'RO', 'CZ', 'TR', 'AE', 'AM', 'GE', 'RU', 'US', 'CA', 'SG', 'JP', 'HK', 'KR', 'IN', 'AU', 'TW', 'BE', 'IE', 'NO', 'DK'];
 const LOC_CHOICES = LOC_POPULAR.concat(Object.keys(COUNTRY_NAMES).filter(function (cc) { return LOC_POPULAR.indexOf(cc) < 0; }));
 function cleanExitEntry(raw) {
@@ -3625,6 +3635,42 @@ async function pxTraceProve(sockets, addr, deadline) {
   return hello.ok ? hello : r;
 }
 function locShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+async function locFetchCountryFeed(cc) {
+  const code = String(cc || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return [];
+  const out = [];
+  const seen = new Set();
+  const push = (addr) => {
+    const a = cleanExitEntry(addr);
+    if (!a || seen.has(a)) return;
+    seen.add(a);
+    out.push({ ip: a, cc: code });
+  };
+  const urls = [
+    'https://cdn.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+    'https://fastly.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+    'https://gcore.jsdelivr.net/gh/wanwushequ/ProxyIP@main/' + code + '.txt',
+    'https://raw.gitmirror.com/wanwushequ/ProxyIP/main/' + code + '.txt',
+  ];
+  for (const url of urls) {
+    if (out.length >= 24) break;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 7000);
+    try {
+      const res = await fetch(url, { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res || !res.ok) continue;
+      const list = parseProxyFeed('txt', await readResponseTextBounded(res, 256 * 1024));
+      for (const x of list) {
+        push((x.ip || '') + ':' + (x.port || 443));
+        if (out.length >= 80) break;
+      }
+    } catch { try { clearTimeout(timer); } catch (e) { /* ignore */ } }
+  }
+  const seeds = { TR: ['tr.diam4.ggff.net:443'] };
+  for (const a of (seeds[code] || [])) push(a);
+  return out;
+}
 async function locFetch(env, settings, cc, want, kinds) {
   const sockets = await loadSockets();
   if (!sockets) return { ok: false, error: 'cloudflare:sockets unavailable' };
@@ -3639,12 +3685,16 @@ async function locFetch(env, settings, cc, want, kinds) {
     // 6.82.1: the panel's OWN ProxyIPs are candidates too (their port kept); the trace proves their real country.
     const own = (Array.isArray(settings[PXIPS_KEY]) ? settings[PXIPS_KEY] : []).filter((a) => !/^socks/i.test(String(a))).map((a) => ({ ip: String(a), cc: '' }));
     const fresh = (c) => { const a = cleanExitEntry(c.ip); return a && !have.has(a); };
-    const tagged = locShuffle(cand.filter((c) => c.cc === cc && fresh(c)));
+    let tagged = locShuffle(cand.filter((c) => c.cc === cc && fresh(c)));
+    if (tagged.length < 12) {
+      const extra = await locFetchCountryFeed(cc);
+      for (const c of extra) if (fresh(c)) tagged.push(c);
+    }
     const untagged = locShuffle(own.filter(fresh).concat(cand.filter((c) => !c.cc && fresh(c))));
     rep.listedPx = tagged.length;
     rep.skippedCf = 0;
     const seen = new Set();
-    const list = tagged.slice(0, 48).concat(untagged.slice(0, tagged.length < 8 ? 8 : 4)).filter((c) => {
+    const list = tagged.slice(0, 80).concat(untagged.slice(0, tagged.length < 8 ? 12 : 6)).filter((c) => {
       const a = cleanExitEntry(c.ip);
       if (!a || seen.has(a)) return false;
       seen.add(a);
@@ -3653,7 +3703,7 @@ async function locFetch(env, settings, cc, want, kinds) {
       if ((isIpv4(h) || isIpv6(h)) && isCloudflareIp(h)) { rep.skippedCf++; return false; }
       return true;
     });
-    const deadline = Date.now() + 24000;
+    const deadline = Date.now() + 28000;
     const bump = (e) => { const k = String(e || 'failed').replace(/[0-9a-f]{6,}/gi, '').slice(0, 32); rep.errors[k] = (rep.errors[k] || 0) + 1; };
     let matched = 0;
     await mapBounded(list, 5, async (c) => {
@@ -3682,7 +3732,7 @@ async function locPing(env, settings, cc) {
   const sockets = await loadSockets();
   if (!sockets) return { ok: false, error: 'cloudflare:sockets unavailable' };
   const pool = (settings.locPool || []).map((p) => Object.assign({}, p));
-  const todo = pool.filter((p) => !cc || p.cc === cc).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(0, 16);
+  const todo = pool.filter((p) => !cc || p.cc === cc).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(0, 40);
   await mapBounded(todo, 4, async (p) => {
     if (p.kind === 'socks') {
       const c = parseChain(p.addr);
@@ -4988,7 +5038,7 @@ const DEFAULT_REPOS = [
 function sanitizeRepos(list) {
   const src = Array.isArray(list) && list.length ? list : DEFAULT_REPOS;
   const out = [];
-  for (const r of src.slice(0, 10)) {
+  for (const r of src.slice(0, 24)) {
     if (!r || typeof r !== 'object') continue;
     const url = String(r.url || '').trim();
     if (!/^https:\/\/[^\s"'<>]+$/.test(url)) continue;
@@ -5131,7 +5181,7 @@ const DEFAULT_PROXY_REPOS = [
 function sanitizeProxyRepos(list) {
   const src = Array.isArray(list) && list.length ? list : DEFAULT_PROXY_REPOS;
   const out = [];
-  for (const r of src.slice(0, 10)) {
+  for (const r of src.slice(0, 24)) {
     if (!r || typeof r !== 'object') continue;
     const url = String(r.url || '').trim();
     if (!/^https:\/\/[^\s"'<>]+$/.test(url)) continue;
@@ -8954,7 +9004,7 @@ async function handleApi(request, url, env, ctx) {
     const cc = normalizeCountry(body.cc);
     if (!cc) return json({ ok: false, error: 'country code (DE, NL, …) required' }, 400);
     const kinds = { px: body.kind !== 'socks', socks: body.kind === 'socks' || body.kind === 'both' };
-    return json(await locFetch(env, settings, cc, Math.min(4, Math.max(1, Number(body.want) || 3)), kinds));
+    return json(await locFetch(env, settings, cc, Math.min(6, Math.max(1, Number(body.want) || 5)), kinds));
   }
   if (path === '/api/locations/ping' && method === 'POST') {
     if (!(await isOwner(request, env, settings, masterUuid))) return json({ ok: false, error: 'auth' }, 401);
@@ -10539,7 +10589,7 @@ ${vNote}${nNote}
  <div class="card sec" id="locLib">
   <h2><span class="ic">🌍</span><span>${tr2('لوکیشن‌های خروجی — پنل خودش پیدا می‌کند', 'Exit locations — found by the panel itself')}</span><span class="chip" id="locState"></span></h2>
   <p class="tsub">${tr2('کشور را انتخاب کن و «پیدا کن» را بزن. پنل از فیدهای عمومی، ProxyIP و SOCKS همان کشور را برمی‌دارد، از داخل ورکر واقعاً به هرکدام وصل می‌شود و فقط آن‌هایی را نگه می‌دارد که خروجی‌شان <b>واقعاً</b> در همان کشور است — هرکدام با پورت خودش. بعد در فرم هر کاربر (تب «آیپی و لوکیشن») کشورش را بزن. برای کانفیگ‌های مستقیم 🌐 (بدون ProxyIP) از منو «تغییر ریجن» را باز کن — ورکر کنار همان کشور اجرا می‌شود.', 'Pick a country and press «Find». The panel takes that country’s ProxyIP and SOCKS from public feeds, really connects to each from inside the worker and keeps only those whose exit is <b>really</b> in that country — each on its own port. Then tap the country in a user’s form («IPs & location» tab). For direct 🌐 configs (no ProxyIP) open «Change region» in the menu — the Worker then runs next to that country.')}</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><select id="locCc" multiple size="4" style="flex:1;min-width:170px" aria-label="${tr2('کشور', 'Country')}" title="${tr2('کشور', 'Country')}"></select><select id="locKind" style="width:auto" aria-label="${tr2('نوع خروجی', 'Exit type')}" title="${tr2('نوع خروجی', 'Exit type')}"><option value="px">🎯 ProxyIP</option><option value="both">🎯 ProxyIP + 🧦 SOCKS</option><option value="socks">🧦 SOCKS</option></select><button class="btn p" type="button" id="locFetch">🔎 ${tr2('پیدا کن', 'Find')}</button><button class="btn" type="button" id="locPingAll">📡 ${tr2('پینگ همه', 'Ping all')}</button><button class="btn" type="button" id="locDropDead">🧹 ${tr2('حذف خراب‌ها', 'Remove dead')}</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><select id="locCc" multiple size="10" style="flex:1;min-width:170px" aria-label="${tr2('کشور', 'Country')}" title="${tr2('کشور', 'Country')}"></select><select id="locKind" style="width:auto" aria-label="${tr2('نوع خروجی', 'Exit type')}" title="${tr2('نوع خروجی', 'Exit type')}"><option value="px">🎯 ProxyIP</option><option value="both">🎯 ProxyIP + 🧦 SOCKS</option><option value="socks">🧦 SOCKS</option></select><button class="btn p" type="button" id="locFetch">🔎 ${tr2('پیدا کن', 'Find')}</button><button class="btn p" type="button" id="locFetchAll">🌍 ${tr2('اسکن غول · همه کشورها', 'Giant scan · all countries')}</button><button class="btn" type="button" id="locPingAll">📡 ${tr2('پینگ همه', 'Ping all')}</button><button class="btn" type="button" id="locDropDead">🧹 ${tr2('حذف خراب‌ها', 'Remove dead')}</button></div>
   <div class="small" id="locMsg" style="margin-top:8px"></div>
   <div class="loclib" id="locGrid"></div>
   <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('<b>🎯 ProxyIP</b> خروجیِ سایت‌هایی است که پشت کلودفلرند (خیلی از سایت‌ها)؛ بقیهٔ سایت‌ها از خود کلودفلر بیرون می‌روند. <b>🧦 SOCKS</b> خروجیِ <b>همهٔ</b> سایت‌هاست (برای Gemini/ChatGPT و سایت‌هایی که ایران را می‌بندند) ولی پروکسی عمومی است: کندتر و کم‌عمرتر. «پیدا کن» = گرفتن و تست واقعی؛ «پینگ همه» = تست دوبارهٔ همه (هر بار تا ۱۶ تا)؛ عدد ms زمان رفت‌وبرگشت از سرور تا آن خروجی است، نه پینگ گوشی تو. اگر خروجی‌ای در کشور دیگری درآمد، با کشور واقعی‌اش ذخیره می‌شود. روی Vercel این خروجی‌ها کاربرد ندارند (Vercel خودش مستقیم وصل می‌شود).', '<b>🎯 ProxyIP</b> is the exit for Cloudflare-hosted sites (many sites); other sites leave from Cloudflare itself. <b>🧦 SOCKS</b> is the exit for <b>every</b> site (Gemini/ChatGPT and sites that block Iran) but it is a public proxy: slower and short-lived. «Find» = fetch + real test; «Ping all» = re-test everything (up to 16 per click); ms is the round trip from the server to that exit, not your phone’s ping. An exit that turns out to be in another country is saved under its real country. On Vercel these exits are not used (Vercel dials directly).')}</div></details>
@@ -11130,6 +11180,18 @@ ${vDoctor}
    <button type="button" data-v="foreign" class="on" data-i="ae_loc_out"></button>
    <button type="button" data-v="iran" data-i="ae_loc_ir"></button>
   </div>
+  <label style="margin-top:8px">NAT64 (Gool) · NL/GB/FI/US</label>
+  <div class="pick" id="aeNat64">
+   <button type="button" data-v="" class="on">Auto</button>
+   <button type="button" data-v="NL">🇳🇱 NL</button>
+   <button type="button" data-v="GB">🇬🇧 GB</button>
+   <button type="button" data-v="FI">🇫🇮 FI</button>
+   <button type="button" data-v="US">🇺🇸 US</button>
+  </div>
+  <label style="margin-top:8px">Handshake-via (h3 · any ISO country)</label>
+  <select id="aeHs" style="width:100%;margin-top:4px"><option value="">Off</option></select>
+  <label style="margin-top:8px">Psiphon country (any ISO)</label>
+  <select id="aeRegion" style="width:100%;margin-top:4px"><option value="">Auto</option></select>
   <label data-i="aether_chain_lbl" style="margin-top:8px"></label>
   <div class="pick" id="aeChain">
    <button type="button" data-v="none" class="on" data-i="aether_chain_none"></button>
@@ -13185,18 +13247,21 @@ if($('#btnExtAdd'))$('#btnExtAdd').addEventListener('click',async function(){var
 document.addEventListener('click',function(e){var d=e.target.closest('[data-extdel]');if(!d)return;var i=Number(d.getAttribute('data-extdel'));var list=(CFG.settings.extSubs||[]).filter(function(x,xi){return xi!==i});
  api('/api/settings',{method:'PUT',body:{extSubs:list}}).then(function(j){if(!j.ok)throw 0;CFG.settings.extSubs=j.settings.extSubs;renderExt()}).catch(function(){toast('error',true)})});
 /* aether builder */
-var AE={mode:'gool-classic',fam:'both',chain:'none',loc:'foreign'};
-function aeSyncUi(){$$('#aePick button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.mode)});$$('#aeFam button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.fam)});$$('#aeChain button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.chain)});$$('#aeLoc button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.loc)})}
-function aeBuild(){var name=($('#aeName')&&$('#aeName').value.trim())||'Cat';var ip=AE.fam==='both'?'&ip=both':('&ip='+AE.fam);var scan='&scan=balanced';var h2='&transport=h2&fingerprint=semi-python&fragment=1&fragment_size=8-16&fragment_delay=5-10';var ch=AE.chain==='psiphon'?'&cfil=psiphon&chain=psiphon':(AE.chain==='tor'?'&cfil=tor&chain=tor':'');var loc='&exit_loc='+(AE.loc==='iran'?'IR':'!IR');var chTag=AE.chain==='psiphon'?' -> Psiphon':(AE.chain==='tor'?' -> Tor':'');var locTag=AE.loc==='iran'?' [IR]':' [Foreign]';var u='';
- if(AE.mode==='warp')u='aether://?protocol=wg'+ip+scan+ch+loc+'#'+encodeURIComponent(name+' WARP'+chTag+locTag);
- else if(AE.mode==='gool-classic')u='aether://?protocol=gool'+ip+scan+ch+loc+'#'+encodeURIComponent(name+' WARP-in-WARP (classic)'+chTag+locTag);
- else if(AE.mode==='wg-over-masque')u='aether://?protocol=wg-over-masque'+h2+ip+scan+ch+loc+'#'+encodeURIComponent(name+' WireGuard-over-MASQUE (Gool H2)'+chTag+locTag);
- else u='aether://?protocol=masque'+h2+ip+scan+ch+loc+'#'+encodeURIComponent(name+' MASQUE/H2'+chTag+locTag);
+var AE={mode:'gool-classic',fam:'both',chain:'none',loc:'foreign',nat64:'',hs:'',region:''};
+function aeSyncUi(){$$('#aePick button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.mode)});$$('#aeFam button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.fam)});$$('#aeChain button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.chain)});$$('#aeLoc button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===AE.loc)});$$('#aeNat64 button').forEach(function(x){x.classList.toggle('on',(x.getAttribute('data-v')||'')===(AE.nat64||''))});aeFillCountries();var _hs=$('#aeHs');if(_hs)_hs.value=AE.hs||'';var _rg=$('#aeRegion');if(_rg)_rg.value=AE.region||''}
+function aeBuild(){var name=($('#aeName')&&$('#aeName').value.trim())||'Cat';var ip=AE.fam==='both'?'&ip=both':('&ip='+AE.fam);var scan='&scan=balanced';var h2='&transport=h2&fingerprint=semi-python&fragment=1&fragment_size=8-16&fragment_delay=5-10';var ch=AE.chain==='psiphon'?'&cfil=psiphon&chain=psiphon'+(AE.region?'&region='+AE.region:''):(AE.chain==='tor'?'&cfil=tor&chain=tor':'');var loc='&exit_loc='+(AE.loc==='iran'?'IR':'!IR');var nat=(AE.nat64&&(AE.mode==='gool-classic'||AE.mode==='wg-over-masque'))?'&nat64='+AE.nat64:'';var hs=AE.hs?'&handshake_via='+AE.hs:'';var chTag=AE.chain==='psiphon'?' -> Psiphon':(AE.chain==='tor'?' -> Tor':'');var locTag=AE.loc==='iran'?' [IR]':' [Foreign]';var u='';
+ if(AE.mode==='warp')u='aether://?protocol=wg'+ip+scan+ch+loc+nat+hs+'#'+encodeURIComponent(name+' WARP'+chTag+locTag);
+ else if(AE.mode==='gool-classic')u='aether://?protocol=gool'+ip+scan+ch+loc+nat+hs+'#'+encodeURIComponent(name+' WARP-in-WARP (classic)'+chTag+locTag);
+ else if(AE.mode==='wg-over-masque')u='aether://?protocol=wg-over-masque'+h2+ip+scan+ch+loc+nat+hs+'#'+encodeURIComponent(name+' WireGuard-over-MASQUE (Gool H2)'+chTag+locTag);
+ else u='aether://?protocol=masque'+h2+ip+scan+ch+loc+nat+hs+'#'+encodeURIComponent(name+' MASQUE/H2'+chTag+locTag);
  $('#aeLink').value=u;$('#aeQr').setAttribute('data-qr',u);$('#aeQr').setAttribute('data-qrl',name);$('#aeOpen').href=u;return u}
 $$('#aePick button').forEach(function(b){b.addEventListener('click',function(){pickSel('aePick',b);AE.mode=b.getAttribute('data-v');if((AE.mode==='gool-classic'||AE.mode==='wg-over-masque')&&AE.chain!=='none'){AE.chain='none'}AE.loc=(AE.chain!=='none'||AE.mode==='gool-classic'||AE.mode==='wg-over-masque')?'foreign':'iran';aeSyncUi();aeBuild()})});
 $$('#aeFam button').forEach(function(b){b.addEventListener('click',function(){pickSel('aeFam',b);AE.fam=b.getAttribute('data-v');aeBuild()})});
 $$('#aeLoc button').forEach(function(b){b.addEventListener('click',function(){pickSel('aeLoc',b);AE.loc=b.getAttribute('data-v')||'foreign';if(AE.loc==='iran'){AE.chain='none';if(AE.mode==='gool-classic')AE.mode='warp';else if(AE.mode==='wg-over-masque')AE.mode='masque'}else if(AE.chain==='none'){if(AE.mode==='warp')AE.mode='gool-classic';else if(AE.mode==='masque')AE.mode='wg-over-masque'}aeSyncUi();aeBuild()})});
 $$('#aeChain button').forEach(function(b){b.addEventListener('click',function(){pickSel('aeChain',b);AE.chain=b.getAttribute('data-v')||'none';if(AE.chain!=='none'){AE.loc='foreign';if(AE.mode!=='warp'&&AE.mode!=='masque')AE.mode='warp'}aeSyncUi();aeBuild()})});
+$$('#aeNat64 button').forEach(function(b){b.addEventListener('click',function(){pickSel('aeNat64',b);AE.nat64=b.getAttribute('data-v')||'';if(AE.nat64){AE.loc='foreign';if(AE.mode!=='gool-classic'&&AE.mode!=='wg-over-masque')AE.mode='gool-classic'}aeSyncUi();aeBuild()})});
+if($('#aeHs'))$('#aeHs').addEventListener('change',function(){AE.hs=this.value||'';if(AE.hs){AE.mode='masque';AE.loc='foreign';AE.chain='none'}aeSyncUi();aeBuild()});
+if($('#aeRegion'))$('#aeRegion').addEventListener('change',function(){AE.region=this.value||'';if(AE.region){AE.chain='psiphon';AE.loc='foreign'}aeSyncUi();aeBuild()});
 $$('#aeQuickFw button').forEach(function(b){b.addEventListener('click',function(){pickSel('aeQuickFw',b);var k=b.getAttribute('data-aefw');if(k==='mci-warp-v6'){AE.mode='warp';AE.fam='v6';AE.chain='none';AE.loc='iran';if($('#aeName'))$('#aeName').value='MCI-WARP-IPv6'}else if(k==='masque-h2'){AE.mode='masque';AE.fam='both';AE.chain='none';AE.loc='iran';if($('#aeName'))$('#aeName').value='MASQUE-H2'}else if(k==='warp-psiphon'){if(AE.mode!=='warp'&&AE.mode!=='masque')AE.mode='warp';AE.chain='psiphon';AE.loc='foreign';if($('#aeName'))$('#aeName').value='WARP-Psiphon'}else if(k==='warp-tor'){if(AE.mode!=='warp'&&AE.mode!=='masque')AE.mode='warp';AE.chain='tor';AE.loc='foreign';if($('#aeName'))$('#aeName').value='WARP-Tor'}else{AE.mode='warp';AE.fam='both';AE.chain='none';AE.loc='iran';if($('#aeName'))$('#aeName').value='Irancell-WARP'}aeSyncUi();aeBuild()})});
 if($('#aeName'))$('#aeName').addEventListener('input',aeBuild);
 if($('#aeCopy'))$('#aeCopy').addEventListener('click',function(){copy($('#aeLink').value)});
@@ -13455,14 +13520,25 @@ document.addEventListener('click',async function(e){var b=e.target.closest('[dat
  $('#btnSetRestore').addEventListener('click',function(){if(!CFG)return;renderCfg();dirty(false);$('#saveState').textContent='';toast(tx('مقدارهای فعلی پنل برگشت','Panel values restored'))});
 })();
 /* ---- 6.74.0 🌍 exit locations (library + per-user pick) ---- */
-var LOC=null,UL={ccs:[],exits:[]};
+var LOC=null,UL={ccs:[],exits:[]};var CAT_ISO={"DE":"Germany","NL":"Netherlands","GB":"United Kingdom","US":"United States","FR":"France","SE":"Sweden","AT":"Austria","FI":"Finland","CA":"Canada","SG":"Singapore","JP":"Japan","IT":"Italy","ES":"Spain","BE":"Belgium","DK":"Denmark","NO":"Norway","IE":"Ireland","BG":"Bulgaria","PT":"Portugal","AU":"Australia","NZ":"New Zealand","MX":"Mexico","BR":"Brazil","AR":"Argentina","CL":"Chile","CO":"Colombia","PE":"Peru","ZA":"South Africa","GH":"Ghana","KR":"South Korea","MY":"Malaysia","PH":"Philippines","TH":"Thailand","CH":"Switzerland","PL":"Poland","GR":"Greece","CZ":"Czechia","RO":"Romania","HU":"Hungary","SK":"Slovakia","HR":"Croatia","RS":"Serbia","EE":"Estonia","LV":"Latvia","LT":"Lithuania","IS":"Iceland","LU":"Luxembourg","UA":"Ukraine","TR":"Türkiye","IN":"India","ID":"Indonesia","VN":"Vietnam","TW":"Taiwan","HK":"Hong Kong","AE":"United Arab Emirates","IL":"Israel","EG":"Egypt","NG":"Nigeria","KE":"Kenya","MA":"Morocco","PK":"Pakistan","BD":"Bangladesh","KZ":"Kazakhstan","GE":"Georgia","AM":"Armenia","AZ":"Azerbaijan","UY":"Uruguay","PY":"Paraguay","EC":"Ecuador","CR":"Costa Rica","PA":"Panama","QA":"Qatar","SA":"Saudi Arabia","KW":"Kuwait","BH":"Bahrain","OM":"Oman","JO":"Jordan","LB":"Lebanon","IQ":"Iraq","CN":"China","RU":"Russia","BY":"Belarus","MD":"Moldova","SI":"Slovenia","BA":"Bosnia & Herzegovina","MK":"North Macedonia","AL":"Albania","MT":"Malta","CY":"Cyprus","LI":"Liechtenstein","MC":"Monaco","AD":"Andorra","SM":"San Marino","VA":"Vatican City","LK":"Sri Lanka","NP":"Nepal","KH":"Cambodia","MM":"Myanmar","LA":"Laos","BN":"Brunei","MN":"Mongolia","MO":"Macao","FJ":"Fiji","PG":"Papua New Guinea","TZ":"Tanzania","UG":"Uganda","ET":"Ethiopia","SN":"Senegal","CI":"Côte d’Ivoire","TN":"Tunisia","DZ":"Algeria","LY":"Libya","SD":"Sudan","AO":"Angola","MZ":"Mozambique","ZW":"Zimbabwe","BW":"Botswana","NA":"Namibia","MU":"Mauritius","RE":"Réunion","PR":"Puerto Rico","DO":"Dominican Republic","GT":"Guatemala","HN":"Honduras","SV":"El Salvador","NI":"Nicaragua","BO":"Bolivia","VE":"Venezuela","GY":"Guyana","JM":"Jamaica","TT":"Trinidad & Tobago","CU":"Cuba","BS":"Bahamas","AF":"Afghanistan","CM":"Cameroon","UZ":"Uzbekistan"};var CAT_ISO_FA={"DE":"آلمان","NL":"هلند","GB":"انگلستان","US":"آمریکا","FR":"فرانسه","SE":"سوئد","AT":"اتریش","FI":"فنلاند","CA":"کانادا","SG":"سنگاپور","JP":"ژاپن","IT":"ایتالیا","ES":"اسپانیا","BE":"بلژیک","DK":"دانمارک","NO":"نروژ","IE":"ایرلند","BG":"بلغارستان","PT":"پرتغال","AU":"استرالیا","NZ":"نیوزیلند","MX":"مکزیک","BR":"برزیل","AR":"آرژانتین","CL":"شیلی","CO":"کلمبیا","PE":"پرو","ZA":"آفریقای جنوبی","GH":"غنا","KR":"کره جنوبی","MY":"مالزی","PH":"فیلیپین","TH":"تایلند","CH":"سوئیس","PL":"لهستان","GR":"یونان","CZ":"چک","RO":"رومانی","HU":"مجارستان","SK":"اسلواکی","HR":"کرواسی","RS":"صربستان","EE":"استونی","LV":"لتونی","LT":"لیتوانی","IS":"ایسلند","LU":"لوکزامبورگ","UA":"اوکراین","TR":"ترکیه","IN":"هند","ID":"اندونزی","VN":"ویتنام","TW":"تایوان","HK":"هنگ‌کنگ","AE":"امارات","IL":"اسرائیل","EG":"مصر","NG":"نیجریه","KE":"کنیا","MA":"مراکش","PK":"پاکستان","BD":"بنگلادش","KZ":"قزاقستان","GE":"گرجستان","AM":"ارمنستان","AZ":"آذربایجان","UY":"اروگوئه","PY":"پاراگوئه","EC":"اکوادور","CR":"کاستاریکا","PA":"پاناما","QA":"قطر","SA":"عربستان","KW":"کویت","BH":"بحرین","OM":"عمان","JO":"اردن","LB":"لبنان","IQ":"عراق","CN":"چین","RU":"روسیه","BY":"بلاروس","MD":"مولداوی","SI":"اسلوونی","BA":"بوسنی","MK":"مقدونیه شمالی","AL":"آلبانی","MT":"مالت","CY":"قبرس","LI":"لیختن‌اشتاین","MC":"موناکو","AD":"آندورا","SM":"سان‌مارینو","VA":"واتیکان","LK":"سری‌لانکا","NP":"نپال","KH":"کامبوج","MM":"میانمار","LA":"لائوس","BN":"برونئی","MN":"مغولستان","MO":"ماکائو","FJ":"فیجی","PG":"پاپوآ گینه نو","TZ":"تانزانیا","UG":"اوگاندا","ET":"اتیوپی","SN":"سنگال","CI":"ساحل عاج","TN":"تونس","DZ":"الجزایر","LY":"لیبی","SD":"سودان","AO":"آنگولا","MZ":"موزامبیک","ZW":"زیمبابوه","BW":"بوتسوانا","NA":"نامیبیا","MU":"موریس","RE":"رئونیون","PR":"پورتوریکو","DO":"جمهوری دومینیکن","GT":"گواتمالا","HN":"هندوراس","SV":"السالوادور","NI":"نیکاراگوئه","BO":"بولیوی","VE":"ونزوئلا","GY":"گویانا","JM":"جامائیکا","TT":"ترینیداد","CU":"کوبا","BS":"باهاما","AF":"افغانستان","CM":"کامرون","UZ":"ازبکستان"};
+(function(){if(typeof COUNTRY_NAMES==='object'){for(var k in CAT_ISO)if(!COUNTRY_NAMES[k])COUNTRY_NAMES[k]=CAT_ISO[k]}if(typeof PX_FA_NAMES==='object'){for(var k in CAT_ISO_FA)if(!PX_FA_NAMES[k])PX_FA_NAMES[k]=CAT_ISO_FA[k]}})();
+function catIsoName(cc,isFa){cc=String(cc||'').toUpperCase();return isFa?( (typeof PX_FA_NAMES==='object'&&PX_FA_NAMES[cc])||CAT_ISO_FA[cc]||cc):( (typeof COUNTRY_NAMES==='object'&&COUNTRY_NAMES[cc])||CAT_ISO[cc]||cc)}
+function aeFillCountries(){
+  function fill(id,emptyLbl){var el=typeof $==='function'?$(id):null;if(!el||el.tagName!=='SELECT'||el.getAttribute('data-filled'))return;var cur=el.value||'';var keys=Object.keys(CAT_ISO).sort();var h='<option value="">'+emptyLbl+'</option>';
+    for(var i=0;i<keys.length;i++){var cc=keys[i];if(cc==='IR')continue;var fl=String.fromCodePoint(127462+cc.charCodeAt(0)-65,127462+cc.charCodeAt(1)-65);h+='<option value="'+cc+'">'+fl+' '+cc+' · '+catIsoName(cc,typeof lang!=='undefined'&&lang==='fa')+'</option>'}
+    el.innerHTML=h;el.value=cur;el.setAttribute('data-filled','1')}
+  fill('aeHs','Off');fill('aeRegion','Auto');
+}
+
+/** Map a NiREvil «Location» cell (city, region or country name) to ISO-2. Empty if unknown — never guessed as an exit. */
+
 function locFlag(cc){return cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(127462+cc.charCodeAt(0)-65,127462+cc.charCodeAt(1)-65):'🌐'}
 function locName(cc){if(!cc)return tx('پیش‌فرض پنل','Panel default');var L=LOC||{},c=(L.countries||[]).concat(L.choices||[]).filter(function(x){return x.cc===cc})[0];return c?(lang==='fa'?c.fa:c.en):cc}
 function locLoad(){return api('/api/locations').then(function(j){if(j&&j.ok){LOC=j;locRenderAll()}return j}).catch(function(){})}
 function locBest(cc,np,ns){var P=((LOC&&LOC.pool)||[]).filter(function(p){return p.cc===cc&&p.ok}).sort(function(a,b){return (a.ms||9e9)-(b.ms||9e9)});return P.filter(function(p){return p.kind==='px'}).slice(0,np||4).concat(P.filter(function(p){return p.kind==='socks'}).slice(0,ns||2)).map(function(p){return p.addr})}
 /* beta245: several countries per user — each keeps its fastest 2 ProxyIP + 1 SOCKS (one country: 4 + 2) */
 function locPick(ccs){var m=ccs.length>1,o=[];ccs.forEach(function(c){o=o.concat(locBest(c,m?2:4,m?1:2))});return o.slice(0,12)}
-function locSel(id){var el=$(id);return el?[].filter.call(el.options,function(o){return o.selected}).map(function(o){return o.value}).slice(0,6):[]}
+function locSel(id,max){var el=$(id);var n=max||(id==='#uLocCc'?6:80);return el?[].filter.call(el.options,function(o){return o.selected}).map(function(o){return o.value}).slice(0,n):[]}
 function locFill(id){var sel=$(id);if(!sel||!LOC)return;var cur=locSel(id),av=LOC.avail||{},have={};(LOC.countries||[]).forEach(function(c){have[c.cc]=c});
  sel.innerHTML=(LOC.choices||[]).map(function(c){var h=have[c.cc],bits=[];if(h&&h.ok)bits.push(h.ok+' ✓');if(av[c.cc])bits.push(av[c.cc]+' '+tx('در فید','in feeds'));return '<option value="'+c.cc+'">'+c.flag+' '+esc(lang==='fa'?c.fa:c.en)+(bits.length?' — '+esc(bits.join(' · ')):'')+'</option>'}).join('');[].forEach.call(sel.options,function(o){o.selected=cur.indexOf(o.value)>=0})}
 function uLocRender(){var g=$('#uLocGrid');if(!g)return;var C=(LOC&&LOC.countries)||[];
@@ -13480,7 +13556,7 @@ function locSay(j,cc){if(!j||!j.ok)return '✗ '+safeDiag((j&&j.error)||'?');var
  return (a?'✅ '+a+' '+tx('خروجی واقعی در','real exits in')+' '+locFlag(cc)+' '+locName(cc):'⚠️ '+tx('خروجی سالمی در این کشور پیدا نشد','No healthy exit found in this country'))+' · '+tt+' '+tx('تست شد از','tested of')+' '+l+(o?' · '+o+' '+tx('خروجی سالم در کشورهای دیگر هم با کشور واقعی‌شان ذخیره شد','healthy exits in other countries were saved under their real country'):'')+(j.persisted===false?' · '+t('saved_nokv'):'')+locWhy(j,a)}
 function locWhy(j,a){if(a)return '';var e=j.errors||{},k=Object.keys(e).sort(function(x,y){return e[y]-e[x]}).slice(0,3),out=k.map(function(x){return x+' ×'+e[x]}).join(' · ');if(j.skippedCf)out+=(out?' · ':'')+j.skippedCf+' '+tx('آی‌پی خود کلادفلر (از ورکر قابل اتصال نیست)','Cloudflare-owned IPs (a Worker cannot dial them)');return out?' · '+tx('علت','why')+': '+out:''}
 function locFetchRun(cc,kind,btn,msg){if(!cc)return Promise.resolve();btn.disabled=true;msg.textContent='⏳ '+tx('در حال گرفتن و تست واقعی… (تا ۳۰ ثانیه)','Fetching and really testing… (up to 30 s)');
- return api('/api/locations/fetch',{method:'POST',body:{cc:cc,kind:kind,want:3}}).then(function(j){msg.textContent=locSay(j,cc);return locLoad().then(function(){return j})}).catch(function(e){msg.textContent='✗ '+safeDiag(e&&e.message||e)}).then(function(j){btn.disabled=false;return j})}
+ return api('/api/locations/fetch',{method:'POST',body:{cc:cc,kind:kind,want:5}}).then(function(j){msg.textContent=locSay(j,cc);return locLoad().then(function(){return j})}).catch(function(e){msg.textContent='✗ '+safeDiag(e&&e.message||e)}).then(function(j){btn.disabled=false;return j})}
 function locPingRun(cc,btn,msg){btn.disabled=true;if(msg)msg.textContent='⏳ '+tx('تست دوباره…','Re-testing…');return api('/api/locations/ping',{method:'POST',body:{cc:cc||''}}).then(function(j){if(msg)msg.textContent=j&&j.ok?'✓ '+j.tested+' '+tx('خروجی تست شد','exits tested'):'✗ '+safeDiag((j&&j.error)||'?');return locLoad()}).catch(function(e){if(msg)msg.textContent='✗ '+safeDiag(e&&e.message||e)}).then(function(){btn.disabled=false})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-uloc]');if(!b)return;var cc=b.getAttribute('data-uloc'),i=UL.ccs.indexOf(cc);if(!cc)UL.ccs=[];else if(i>=0)UL.ccs.splice(i,1);else if(UL.ccs.length<6)UL.ccs.push(cc);else{toast(tx('حداکثر ۶ کشور','At most 6 countries'),true);return}UL.exits=locPick(UL.ccs);if(cc&&i<0&&!locBest(cc).length)toast(tx('این کشور فعلاً خروجی سالمی ندارد؛ «پینگ همه» یا «پیدا کن» را بزن.','This country has no healthy exit right now; press «Ping all» or «Find».'),true);uLocRender()});
 /* beta245: «Find» for every ticked country, one after another (each is a real fetch + test inside the worker) */
@@ -13488,6 +13564,7 @@ async function locFetchMany(ccs,kind,btn,msg){var out=[],hit=[];msg.style.whiteS
 if($('#uLocFetch'))$('#uLocFetch').addEventListener('click',function(){var ccs=locSel('#uLocCc');if(!ccs.length){toast(tx('یک یا چند کشور را انتخاب کن','Pick one or more countries'),true);return}locFetchMany(ccs,$('#uLocKind').value,this,$('#uLocMsg')).then(function(hit){hit.forEach(function(c){if(UL.ccs.indexOf(c)<0&&UL.ccs.length<6)UL.ccs.push(c)});if(hit.length){UL.exits=locPick(UL.ccs);uLocRender()}})});
 if($('#uLocPing'))$('#uLocPing').addEventListener('click',function(){locPingRun('',this,$('#uLocMsg')).then(function(){if(UL.ccs.length){var keep=locPick(UL.ccs);if(keep.length)UL.exits=keep}uLocRender()})});
 if($('#locFetch'))$('#locFetch').addEventListener('click',function(){var ccs=locSel('#locCc');if(ccs.length)locFetchMany(ccs,$('#locKind').value,this,$('#locMsg'));else toast(tx('یک یا چند کشور را انتخاب کن','Pick one or more countries'),true)});
+if($('#locFetchAll'))$('#locFetchAll').addEventListener('click',async function(){var av=(LOC&&LOC.avail)||{},all=((LOC&&LOC.choices)||[]).map(function(c){return c.cc});if(!all.length&&typeof CAT_ISO==='object')all=Object.keys(CAT_ISO);all=all.slice().sort(function(a,b){return (av[b]||0)-(av[a]||0)});if(!all.length){toast(tx('لیست کشورها نیامد','Country list missing'),true);return}if(!(await ask(tx('همهٔ کشورها یکی‌یکی از داخل ورکر تست می‌شوند (چند دقیقه). فقط خروجی‌هایی می‌مانند که کشورشان واقعاً ثابت شود.','Every country is tested one by one inside the Worker (several minutes). Only exits whose country is proven are kept.'),{ok:tx('شروع اسکن غول','Start giant scan')})))return;locFetchMany(all,$('#locKind').value,this,$('#locMsg'))});
 if($('#locPingAll'))$('#locPingAll').addEventListener('click',function(){locPingRun('',this,$('#locMsg'))});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-locping]');if(!b)return;locPingRun(b.getAttribute('data-locping'),b,$('#locMsg'))});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-locadd],[data-locadd-cc]');if(!b)return;var a=b.getAttribute('data-locadd'),cc=b.getAttribute('data-locadd-cc');b.disabled=true;

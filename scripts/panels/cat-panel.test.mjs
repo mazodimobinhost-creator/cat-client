@@ -798,7 +798,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.93.0', T.CAT_PANEL_VERSION === '6.93.0');
+  check('panel version is 6.94.0', T.CAT_PANEL_VERSION === '6.94.0');
   check('line test recommends Cat fragment from this browser’s jitter',
     html.includes('tlPingMe') && html.includes('tlPingSrv') && html.includes('tlPingOut'));
   check('scanner RTT is in the remark so the client list shows the fast ones',

@@ -25,6 +25,9 @@ internal object FoxCountryNames {
         return Names(en, en, flagEmoji(c))
     }
 
+    fun codes(): List<String> =
+        TABLE.keys.filter { it.length == 2 && it != "IR" }.sorted()
+
     fun flagEmoji(code: String): String {
         val c = code.trim().uppercase(Locale.US)
         if (c == "REC") return "⭐"

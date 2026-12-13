@@ -33,8 +33,8 @@ class PsiphonCarrierConfigTest {
     }
 
     @Test fun defaultRegionsListAndLabelsCover29Countries() {
-        assertEquals(29, PsiphonCarrierConfig.DEFAULT_REGIONS.size)
-        org.junit.Assert.assertTrue(PsiphonCarrierConfig.DEFAULT_REGIONS.containsAll(listOf("DE", "NL", "FI", "US", "GB", "FR", "CH")))
+        assertEquals(45, PsiphonCarrierConfig.DEFAULT_REGIONS.size)
+        org.junit.Assert.assertTrue(PsiphonCarrierConfig.DEFAULT_REGIONS.containsAll(listOf("DE", "NL", "FI", "US", "GB", "FR", "CH", "HK", "KR", "AE", "UA", "IL", "NZ")))
         org.junit.Assert.assertTrue(PsiphonCarrierConfig.regionDisplayLabel("DE", true).contains("آلمان"))
         org.junit.Assert.assertTrue(PsiphonCarrierConfig.regionDisplayLabel("DE", false).contains("Germany"))
         assertEquals("🇩🇪 آلمان (DE)", PsiphonCarrierConfig.regionShortLabel("DE", true))

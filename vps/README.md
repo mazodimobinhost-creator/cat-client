@@ -20,3 +20,7 @@ bash foreign-wireguard.sh
 ```
 
 اگر گوشی باید به IP ایران وصل شود، `iran-dnat.sh` را هم روی ایران اجرا کن.
+
+## هر لینوکس (از جمله VPS پولی Enzonic)
+
+`any-linux.sh` را با root روی Debian/Ubuntu/Alpine اجرا کن؛ یک فایل `/root/cat-wg-phone.conf` می‌سازد. روی **Deploy رایگان** Enzonic یا هاستی که VPN/پروکسی را در ToS ممنوع کرده اجرا نکن — همان‌جا بن می‌شوی.

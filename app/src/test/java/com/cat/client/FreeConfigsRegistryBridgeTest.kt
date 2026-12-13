@@ -28,6 +28,8 @@ class FreeConfigsRegistryBridgeTest {
             "igareck-rus", "zieng2", "ripaojiedian", "pawdroid", "peasoft", "roosterkid",
             "aviamastersgh", "free-nodes-io", "lalatinahub", "alirewa", "radarhub",
             "configforge-all", "configforge-vless",
+            "v2raycollector-iran", "multiproxy-fetcher", "proxycollector",
+            "solispirit", "hin-vpn", "ermaozi", "openray", "cidvpn",
         )
         kept.forEach { assertTrue(it, ids.contains(it)) }
         added.forEach { assertTrue(it, ids.contains(it)) }

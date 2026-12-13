@@ -11,8 +11,8 @@ class CatBlueDesignTokensTest {
     @Test
     fun versionIsBeta324() {
         val gradle = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 400"))
-        assertTrue(gradle.contains("1.10.0-beta333"))
+        assertTrue(gradle.contains("versionCode = 401"))
+        assertTrue(gradle.contains("1.10.0-beta334"))
     }
 
     @Test

@@ -1750,7 +1750,8 @@ internal fun MainActivity.scanCatWarpOnThisLine() {
                 CatWarpFreePlanner.wireguardUri(peer, "Cat Warp WG $peer")
             }
         }.distinct()
-        val links = (awg + vanilla + liveAwg).distinct()
+        val huntAwg = WarpEndpointHunt.huntUris(wg.map { it.peer })
+        val links = (awg + vanilla + liveAwg + huntAwg).distinct()
         if (links.isEmpty() && wg.isEmpty() && h2.isEmpty() && h3.isEmpty()) {
             freeResult(
                 t("روی این خط اندپوینت باز پیدا نشد", "No open endpoint on this line"),

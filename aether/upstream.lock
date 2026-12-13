@@ -1,6 +1,10 @@
 # Reviewed Android Aether implementation; update only through a review commit.
 # beta206: WhiteAestherMobile v1.15.0 = Aether 2.4.0 (new WARP API hosts/edges, 297 gateways, BoringSSL 5.3,
 # working masqueSni/apiHost/apiSni). Reviewed: docs/AETHER_2_4_MERGE.md; JNI names unchanged.
+# beta334 review: WhiteAestherMobile v1.19.0 (tag 2026-12-04) still JNI
+# Java_com_whitedns_whiteaesther_core_NativeAetherBridge_* and adds PQ H2/H3 + HTTP proxy
+# on the SOCKS port. It is NOT Cluvex Aether 2.5.0 (no --handshake-via / --nat64 countries).
+# Pin stays 2.4.0 until a cargo-ndk rebuild of this lock is reviewed.
 repository=https://github.com/WhiteDNS/WhiteAestherMobile.git
 commit=2409297365e23e3fd320a87c0da73d0656bee67c
 license=AGPL-3.0-only

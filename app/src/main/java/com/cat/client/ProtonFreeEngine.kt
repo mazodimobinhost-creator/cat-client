@@ -28,7 +28,11 @@ internal object ProtonFreePlanner {
     private val API_ROOTS = listOf(
         "https://account.protonvpn.com/api",
         "https://account.proton.me/api",
+        "https://vpn-api.proton.me",
     )
+
+    /** Local mixed/SOCKS ports Cat already runs (mihomo 2080, Aether 1819). */
+    internal val LOCAL_SOCKS_PORTS = listOf(2080, 1819)
 
     data class Country(val code: String, val flag: String, val nameFa: String, val nameEn: String) {
         fun label(fa: Boolean) = flag + " " + (if (fa) nameFa else nameEn)
@@ -197,6 +201,8 @@ internal object ProtonFreePlanner {
             Regex("""\b${c.code}\b""").containsMatchIn(upper) ||
                 upper.contains(c.nameEn.uppercase(Locale.US))
         }?.let { return it.code }
+        Regex("""(?i)\b([A-Z]{2})\b""").findAll(filename).map { it.groupValues[1].uppercase(Locale.US) }
+            .firstOrNull { it.length == 2 && it != "WG" }?.let { return it }
         return ""
     }
 
@@ -209,11 +215,12 @@ internal object ProtonFreePlanner {
     fun rowLabel(text: String, filename: String = "", fa: Boolean = true): String {
         val code = countryOfConf(text, filename)
         val country = FREE_COUNTRIES.firstOrNull { it.code == code }
-        return when {
-            country != null -> country.flag + " " + (if (fa) country.nameFa else country.nameEn)
-            code.length == 2 -> flagOf(code) + " " + code
-            else -> filename.ifBlank { "Proton" }
+        if (country != null) return country.flag + " " + (if (fa) country.nameFa else country.nameEn)
+        if (code.length == 2) {
+            val names = FoxCountryNames.of(code)
+            return names.flag + " " + (if (fa) names.fa else names.en)
         }
+        return filename.ifBlank { "Proton" }
     }
 
     fun subscriptionText(links: List<String>): String =
@@ -318,10 +325,41 @@ internal object ProtonFreePlanner {
 
     object DefaultHttp : Http {
         override fun call(method: String, url: String, headers: Map<String, String>, body: String?): String {
-            val connection = URL(url).openConnection() as HttpURLConnection
+            var last: IOException? = null
+            try {
+                return callOnce(null, method, url, headers, body)
+            } catch (error: IOException) {
+                last = error
+            }
+            for (port in LOCAL_SOCKS_PORTS) {
+                try {
+                    return callOnce(port, method, url, headers, body)
+                } catch (error: IOException) {
+                    last = error
+                }
+            }
+            throw last ?: IOException("Proton API unreachable")
+        }
+
+        private fun callOnce(
+            socksPort: Int?,
+            method: String,
+            url: String,
+            headers: Map<String, String>,
+            body: String?,
+        ): String {
+            val connection = if (socksPort != null) {
+                val proxy = java.net.Proxy(
+                    java.net.Proxy.Type.SOCKS,
+                    java.net.InetSocketAddress("127.0.0.1", socksPort),
+                )
+                URL(url).openConnection(proxy) as HttpURLConnection
+            } else {
+                URL(url).openConnection() as HttpURLConnection
+            }
             connection.requestMethod = method
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 20_000
+            connection.connectTimeout = if (socksPort == null) 15_000 else 4_000
+            connection.readTimeout = if (socksPort == null) 20_000 else 12_000
             connection.instanceFollowRedirects = true
             headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
             try {

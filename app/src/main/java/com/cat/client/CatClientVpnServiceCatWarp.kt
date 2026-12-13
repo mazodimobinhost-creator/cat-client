@@ -69,12 +69,14 @@ internal suspend fun CatClientVpnService.runAetherStartup(eventPrefix: String, s
     val effectiveEndpoint = plan.endpoint
     val identityFile = File(filesDir, "aether.toml")
     withContext(Dispatchers.IO) { aetherPreferenceStore.applyWarmWarpKeyToFileIfNeeded(identityFile) }
-    val effectiveSelection = selection.copy(
-        mode = plan.mode,
-        exitLocation = plan.exitLocation,
-        ipScan = plan.ipScan,
-        endpoint = effectiveEndpoint,
-        endpointScannedAt = if (effectiveEndpoint != null) System.currentTimeMillis() else 0L,
+    val effectiveSelection = Aether25.applyToSelection(
+        selection.copy(
+            mode = plan.mode,
+            exitLocation = plan.exitLocation,
+            ipScan = plan.ipScan,
+            endpoint = effectiveEndpoint,
+            endpointScannedAt = if (effectiveEndpoint != null) System.currentTimeMillis() else 0L,
+        ),
     )
     if (effectiveSelection.chainTarget == "auto-psiphon") {
         VpnRuntimeStateStore.saveLiveConnectStep(this, "۲/۴: بررسی وضعیت تحریم مستقیم برای زنجیره هوشمند")
@@ -140,6 +142,8 @@ internal suspend fun CatClientVpnService.runAetherStartup(eventPrefix: String, s
         echEnabled = effectiveSelection.echEnabled,
         echDns = effectiveSelection.echDns,
         echDomain = effectiveSelection.echDomain,
+        handshakeVia = effectiveSelection.handshakeVia,
+        nat64 = effectiveSelection.nat64,
     )
     DiagnosticLogger.info(
         this,

@@ -610,6 +610,8 @@ internal object AetherOperations {
                 echEnabled = sel.echEnabled,
                 echDns = sel.echDns,
                 echDomain = sel.echDomain,
+                handshakeVia = sel.handshakeVia,
+                nat64 = sel.nat64,
             )
             val json = org.json.JSONObject(cfg.toNativeJson())
                 .put("scanBudgetMillis", budgetMillis.coerceIn(1_000L, 30_000L))

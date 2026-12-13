@@ -73,6 +73,8 @@ internal class AetherProxyCarrier(
                 echEnabled = o.echEnabled,
                 echDns = o.echDns,
                 echDomain = o.echDomain,
+                handshakeVia = o.handshakeVia,
+                nat64 = o.nat64,
             )
         }
         val gen = AetherEngineSlot.newGeneration()

@@ -29,6 +29,8 @@ data class AetherRuntimeConfig(
     val echEnabled: Boolean = false,
     val echDns: String = "https://1.1.1.1/dns-query",
     val echDomain: String = "cloudflare-ech.com",
+    val handshakeVia: String = "",
+    val nat64: String = "",
 ) {
     init {
         require(identityFile.isAbsolute) { "Cat Warp identity path must be absolute" }
@@ -137,6 +139,17 @@ data class AetherRuntimeConfig(
                     put("echDns", echDns.ifBlank { "https://1.1.1.1/dns-query" })
                     put("echDomain", echDomain.ifBlank { "cloudflare-ech.com" })
                 }
+                val sniNames = Aether25.masqueSniNames(masqueSni)
+                if (sniNames.size > 1) {
+                    put("masqueSniList", sniNames.joinToString(","))
+                }
+                Aether25.handshakeVia(handshakeVia)?.let {
+                    put("handshakeVia", it)
+                    put("handshake_via", it)
+                }
+                Aether25.nat64(nat64)?.let {
+                    put("nat64", it)
+                }
             }
             .toString()
     }
@@ -152,7 +165,9 @@ data class AetherRuntimeConfig(
         const val LEGACY_PREFILLED_MASQUE_SNI = "consumer-masque.cloudflareclient.com"
 
         fun effectiveMasqueSni(raw: String): String? =
-            safeTlsName(raw)?.takeUnless { it.equals(LEGACY_PREFILLED_MASQUE_SNI, ignoreCase = true) }
+            Aether25.masqueSniNames(raw)
+                .firstOrNull()
+                ?.takeUnless { it.equals(LEGACY_PREFILLED_MASQUE_SNI, ignoreCase = true) }
 
         /** A host name the native core takes for masqueSni/apiHost/apiSni, or null (IP, URL, blank, junk). */
         fun safeTlsName(raw: String): String? {

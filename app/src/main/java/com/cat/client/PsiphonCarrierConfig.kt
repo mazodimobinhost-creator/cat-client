@@ -97,6 +97,8 @@ internal object PsiphonCarrierConfig {
         "DE", "NL", "FI", "FR", "GB", "CH", "SE", "AT", "US", "CA",
         "BE", "DK", "NO", "IT", "ES", "PL", "CZ", "IE", "EE", "LV",
         "RO", "BG", "HU", "SK", "SG", "JP", "AU", "IN", "BR",
+        "HK", "KR", "MX", "ZA", "PT", "GR", "TW", "AE",
+        "HR", "RS", "UA", "LT", "IS", "NZ", "CL", "IL",
     )
 
     private val REGION_NAMES_FA: Map<String, String> = mapOf(
@@ -133,6 +135,18 @@ internal object PsiphonCarrierConfig {
         "PT" to "🇵🇹 پرتغال (PT)",
         "RS" to "🇷🇸 صربستان (RS)",
         "UA" to "🇺🇦 اوکراین (UA)",
+        "HK" to "🇭🇰 هنگ‌کنگ (HK)",
+        "KR" to "🇰🇷 کره جنوبی (KR)",
+        "MX" to "🇲🇽 مکزیک (MX)",
+        "ZA" to "🇿🇦 آفریقای جنوبی (ZA)",
+        "GR" to "🇬🇷 یونان (GR)",
+        "TW" to "🇹🇼 تایوان (TW)",
+        "AE" to "🇦🇪 امارات (AE)",
+        "LT" to "🇱🇹 لیتوانی (LT)",
+        "IS" to "🇮🇸 ایسلند (IS)",
+        "NZ" to "🇳🇿 نیوزیلند (NZ)",
+        "CL" to "🇨🇱 شیلی (CL)",
+        "IL" to "🇮🇱 اسرائیل (IL)",
     )
 
     private val REGION_NAMES_EN: Map<String, String> = mapOf(
@@ -169,6 +183,18 @@ internal object PsiphonCarrierConfig {
         "PT" to "🇵🇹 Portugal (PT)",
         "RS" to "🇷🇸 Serbia (RS)",
         "UA" to "🇺🇦 Ukraine (UA)",
+        "HK" to "🇭🇰 Hong Kong (HK)",
+        "KR" to "🇰🇷 South Korea (KR)",
+        "MX" to "🇲🇽 Mexico (MX)",
+        "ZA" to "🇿🇦 South Africa (ZA)",
+        "GR" to "🇬🇷 Greece (GR)",
+        "TW" to "🇹🇼 Taiwan (TW)",
+        "AE" to "🇦🇪 United Arab Emirates (AE)",
+        "LT" to "🇱🇹 Lithuania (LT)",
+        "IS" to "🇮🇸 Iceland (IS)",
+        "NZ" to "🇳🇿 New Zealand (NZ)",
+        "CL" to "🇨🇱 Chile (CL)",
+        "IL" to "🇮🇱 Israel (IL)",
     )
 
     fun regionDisplayLabel(code: String, isFarsi: Boolean, automaticLabel: String? = null): String {

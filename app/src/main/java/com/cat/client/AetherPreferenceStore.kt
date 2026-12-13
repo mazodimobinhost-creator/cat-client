@@ -36,6 +36,8 @@ data class AetherSavedProfile(
     val torBridgesMode: String = "auto",
     val torCustomBridges: String = "",
     val torRelaysMode: String = "auto",
+    val handshakeVia: String = "",
+    val nat64: String = "",
 )
 
 data class AetherSmartHint(
@@ -81,6 +83,10 @@ data class AetherSelection(
     val torBridgesMode: String = "auto",
     val torCustomBridges: String = "",
     val torRelaysMode: String = "auto",
+    /** Aether 2.5 `--handshake-via` (h3 only). Empty = off. */
+    val handshakeVia: String = "",
+    /** Aether 2.5 `--nat64` country (NL/GB/FI/US) or `off`. Empty = engine default. */
+    val nat64: String = "",
 ) {
     fun freshEndpoint(now: Long = System.currentTimeMillis()): String? = endpoint?.takeIf {
         endpointScannedAt > 0L && now >= endpointScannedAt && now - endpointScannedAt <= ENDPOINT_MAX_AGE_MS
@@ -389,6 +395,8 @@ data class AetherSelection(
             }
             params += "tor_relays=$effTorRelays"
         }
+        Aether25.handshakeVia(handshakeVia)?.let { params += "handshake_via=$it" }
+        Aether25.nat64(nat64)?.let { params += "nat64=$it" }
         val effTorBridgesAlways = torBridgesMode.takeIf { it in VALID_TOR_BRIDGES_MODES } ?: "auto"
         if (chainTarget !in setOf("tor", "tor-reverse") && effTorBridgesAlways != "auto") {
             params += "tor_bridges=$effTorBridgesAlways"
@@ -556,8 +564,10 @@ data class AetherSelection(
             val torBridgesParam = map["tor_bridges"].orEmpty().lowercase().takeIf { it in VALID_TOR_BRIDGES_MODES } ?: "auto"
             val customBridgesParam = map["bridges"].orEmpty().trim()
             val torRelaysParam = map["tor_relays"].orEmpty().lowercase().takeIf { it in VALID_TOR_RELAYS_MODES } ?: "auto"
+            val handshakeViaParam = Aether25.handshakeVia(map["handshake_via"] ?: map["handshakevia"]).orEmpty()
+            val nat64Param = Aether25.nat64(map["nat64"]).orEmpty()
             val name = runCatching { java.net.URLDecoder.decode(rawFragment, "UTF-8") }.getOrDefault(rawFragment).trim()
-            return AetherSelection(
+            return Aether25.applyToSelection(AetherSelection(
                 enabled = true,
                 mode = simplifyModeForChain(baseMode, chainTarget),
                 endpoint = peer,
@@ -586,7 +596,9 @@ data class AetherSelection(
                 torBridgesMode = torBridgesParam,
                 torCustomBridges = customBridgesParam,
                 torRelaysMode = torRelaysParam,
-            )
+                handshakeVia = handshakeViaParam,
+                nat64 = nat64Param,
+            ))
         }
     }
 }
@@ -708,7 +720,9 @@ class AetherPreferenceStore(context: Context) {
         val torCustomBridges = prefs.getString("torCustomBridges", "").orEmpty().trim()
         val torRelaysMode = prefs.getString("torRelaysMode", "auto").orEmpty()
             .takeIf { it in AetherSelection.VALID_TOR_RELAYS_MODES } ?: "auto"
-        return AetherSelection(
+        val handshakeVia = Aether25.handshakeVia(prefs.getString("handshakeVia", "")).orEmpty()
+        val nat64 = Aether25.nat64(prefs.getString("nat64", "")).orEmpty()
+        return Aether25.applyToSelection(AetherSelection(
             enabled = enabled,
             mode = mode,
             endpoint = endpoint,
@@ -737,10 +751,13 @@ class AetherPreferenceStore(context: Context) {
             torBridgesMode = torBridgesMode,
             torCustomBridges = torCustomBridges,
             torRelaysMode = torRelaysMode,
-        )
+            handshakeVia = handshakeVia,
+            nat64 = nat64,
+        ))
     }
 
     fun save(selection: AetherSelection) {
+        val selection = Aether25.applyToSelection(selection)
         require(selection.psiphonRegion.isEmpty() || selection.psiphonRegion.matches(Regex("[A-Z]{2}")))
         val validIpScan = selection.ipScan.takeIf { it in setOf("both", "v4", "v6") } ?: "both"
         val validExitLoc = selection.exitLocation.takeIf { it in AetherSelection.VALID_EXIT_LOCATIONS } ?: "auto"
@@ -792,6 +809,8 @@ class AetherPreferenceStore(context: Context) {
             .putString("torBridgesMode", validTorBridges)
             .putString("torCustomBridges", selection.torCustomBridges.trim())
             .putString("torRelaysMode", validTorRelays)
+            .putString("handshakeVia", Aether25.handshakeVia(selection.handshakeVia).orEmpty())
+            .putString("nat64", Aether25.nat64(selection.nat64).orEmpty())
             .apply()
     }
 
@@ -901,7 +920,9 @@ class AetherPreferenceStore(context: Context) {
                         .takeIf { it in AetherSelection.VALID_NOIZE_PRESETS } ?: "auto"
                     val psiM = obj.optString("psiphonMode", "auto")
                         .takeIf { it in AetherSelection.VALID_PSIPHON_MODES } ?: "auto"
-                    add(AetherSavedProfile(name, mode, ipScan, ep, ts, chain, exitLoc, region, tr, innerEp, scanM, noizeP, psiM))
+                    val hs = Aether25.handshakeVia(obj.optString("handshakeVia", "")).orEmpty()
+                    val n64 = Aether25.nat64(obj.optString("nat64", "")).orEmpty()
+                    add(AetherSavedProfile(name, mode, ipScan, ep, ts, chain, exitLoc, region, tr, innerEp, scanM, noizeP, psiM, hs, n64))
                 }
             }
         }.getOrDefault(emptyList())
@@ -926,7 +947,9 @@ class AetherPreferenceStore(context: Context) {
                     .put("innerEndpoint", item.innerEndpoint)
                     .put("scanMode", item.scanMode)
                     .put("noizePreset", item.noizePreset)
-                    .put("psiphonMode", item.psiphonMode),
+                    .put("psiphonMode", item.psiphonMode)
+                    .put("handshakeVia", Aether25.handshakeVia(item.handshakeVia).orEmpty())
+                    .put("nat64", Aether25.nat64(item.nat64).orEmpty()),
             )
         }
         prefs.edit().putString("savedProfilesJson", arr.toString()).apply()

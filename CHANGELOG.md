@@ -4,6 +4,19 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta334] — 2026-12-13 (Panel 6.94.0)
+
+Owner: countries that actually connect, giant panel scanner, healthy free subs.
+
+### Changed
+- **Cat Warp:** Aether 2.5 URI knobs (`handshake_via` any ISO country, `nat64` NL/GB/FI/US, several MASQUE SNI). Native core is still WhiteAesther 2.4.0; extra JSON is ignored until a reviewed core bump. h3 is forced for handshake-via; gool/WOM for a NAT64 country. WhiteAestherMobile 1.19.0 was reviewed (JNI names unchanged, PQ H2/H3) and is **not** pinned: it is not Aether 2.5 and this sandbox cannot rebuild the `.so`.
+- **Cat Warp:** Psiphon country picker uses the full region list (HK/KR/MX/ZA/AE/UA/IL/NZ/…). Handshake-via and NAT64 pickers in the editor.
+- **WARP hunt:** known Cloudflare UDP peers + Amnezia junk presets (Varvara-style), public peers only.
+- **Proton:** if the account API is blocked, retry through local SOCKS (mihomo 2080, Aether 1819). Country labels for any ISO code, not only the free eight.
+- **Free feeds:** eight more public subscription sources (Iran mix, HiN, OpenRay, …). Fetch/import TCP-probes share-links on this line and keeps the ones that accept a handshake (falls back to the untested list if the ISP blocks outbound TCP).
+- **Panel 6.94.0:** country library is the full ISO list. Giant scan tests every country (feed-rich first) with proven `/cdn-cgi/trace` loc. Wanwu ProxyIP per CC + extra mirrors. Aether builder handshake-via / Psiphon country are full ISO selects. Cloudflare placement catalog expanded (including `azure:turkeycentral`).
+- **VPS:** `vps/any-linux.sh` installs WireGuard on Debian/Ubuntu/Alpine. Not for free PaaS that bans VPN.
+
 ## [1.10.0-beta333] — 2026-11-30 (Panel 6.93.0)
 
 Owner: one-tap remembers the engine that worked on this line; Proton only with saved configs.

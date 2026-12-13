@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.net.Socket
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Base64
@@ -61,6 +62,8 @@ object FreeConfigs {
         val entries: List<FreeEntry>,
         val sourcesOk: List<String>,
         val sourcesFailed: List<String>,
+        val healthyCount: Int = -1,
+        val testedCount: Int = 0,
     )
 
     /**
@@ -275,6 +278,54 @@ object FreeConfigs {
                 "ShatakVPN", "ConfigForge-V2Ray", "main", "configs/vless.txt", limit = 220,
             ),
         )
+        add(
+            githubSource(
+                "v2raycollector-iran", "🐱 Cat Feed · Iran mix", "🐱 Cat Feed · میکس ایران",
+                "youfoundamin", "V2rayCollector", "main", "mixed_iran.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "multiproxy-fetcher", "🐱 Cat Feed · Multi", "🐱 Cat Feed · چندمنبع",
+                "4n0nymou3", "multi-proxy-config-fetcher", "main", "configs/proxy_configs.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "proxycollector", "🐱 Cat Feed · Collector 2", "🐱 Cat Feed · کالکتور ۲",
+                "Mahdi0024", "ProxyCollector", "master", "sub/proxies.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "solispirit", "🐱 Cat Feed · All configs", "🐱 Cat Feed · همه کانفیگ‌ها",
+                "SoliSpirit", "v2ray-configs", "main", "all_configs.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hin-vpn", "🐱 Cat Feed · HiN", "🐱 Cat Feed · HiN",
+                "DiDiten", "HiN-VPN", "main", "subscription/hiddify/mix", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "ermaozi", "🐱 Cat Feed · Daily sub", "🐱 Cat Feed · ساب روزانه",
+                "ermaozi", "get_subscribe", "main", "subscribe/v2ray.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "openray", "🐱 Cat Feed · OpenRay", "🐱 Cat Feed · OpenRay",
+                "sakha1370", "OpenRay", "main", "output/all_valid_proxies.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "cidvpn", "🐱 Cat Feed · CID", "🐱 Cat Feed · CID",
+                "CidVpn", "cid-vpn-config", "main", "general.txt", limit = 180,
+            ),
+        )
     }
 
     private fun httpsSource(
@@ -471,6 +522,80 @@ object FreeConfigs {
 
     internal fun protocolOf(link: String): String =
         link.substringBefore("://").lowercase(Locale.US)
+
+    internal fun portOf(link: String): Int {
+        if (link.startsWith("vmess://", ignoreCase = true)) {
+            return runCatching {
+                val json = String(Base64.getDecoder().decode(link.removePrefix("vmess://").trim()))
+                org.json.JSONObject(json).optInt("port", 443)
+            }.getOrDefault(443).takeIf { it in 1..65535 } ?: 443
+        }
+        val afterScheme = link.substringAfter("://", "")
+        val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
+        val hostPort = authority.substringAfter('@', authority)
+        val port = if (hostPort.startsWith("[")) {
+            hostPort.substringAfter("]:", "").substringBefore('/').toIntOrNull()
+        } else {
+            hostPort.substringAfter(':', "").substringBefore('/').toIntOrNull()
+        }
+        return port?.takeIf { it in 1..65535 } ?: 443
+    }
+
+    /**
+     * TCP-open probe of share-link host:port. Keeps configs that accept a connection
+     * on this line (or through the mixed SOCKS when a tunnel is up). If every probe
+     * fails (typical when the ISP blocks outbound), the original list is returned
+     * so we never show an empty "healthy" page as a fake result.
+     */
+    suspend fun keepHealthy(
+        entries: List<FreeEntry>,
+        useTunnel: Boolean = false,
+        maxKeep: Int = 80,
+        timeoutMs: Int = 2_400,
+        onProgress: ((Int, Int) -> Unit)? = null,
+    ): FetchReport = withContext(Dispatchers.IO) {
+        if (entries.isEmpty()) return@withContext FetchReport(emptyList(), emptyList(), emptyList(), 0, 0)
+        val sample = entries.take(400)
+        val hits = arrayOfNulls<FreeEntry>(sample.size)
+        val done = java.util.concurrent.atomic.AtomicInteger(0)
+        coroutineScope {
+            sample.indices.chunked(16).forEach { chunk ->
+                chunk.map { index ->
+                    async {
+                        val entry = sample[index]
+                        val ok = tcpOpen(hostOf(entry.link), portOf(entry.link), useTunnel, timeoutMs)
+                        onProgress?.invoke(done.incrementAndGet(), sample.size)
+                        if (ok) hits[index] = entry
+                    }
+                }.awaitAll()
+            }
+        }
+        val healthy = hits.mapNotNull { it }
+        FetchReport(
+            entries = if (healthy.isNotEmpty()) healthy.take(maxKeep) else entries.take(maxKeep),
+            sourcesOk = emptyList(),
+            sourcesFailed = emptyList(),
+            healthyCount = healthy.size,
+            testedCount = sample.size,
+        )
+    }
+
+    private fun tcpOpen(host: String, port: Int, useTunnel: Boolean, timeoutMs: Int): Boolean {
+        val h = host.trim().removePrefix("[").removeSuffix("]")
+        if (h.isBlank() || port !in 1..65535) return false
+        return runCatching {
+            val sock = if (useTunnel) {
+                Socket(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", MihomoRuntimeDefaults.MIXED_PORT)))
+            } else {
+                Socket()
+            }
+            sock.use { s ->
+                s.soTimeout = timeoutMs
+                s.connect(InetSocketAddress(h, port), timeoutMs)
+                s.isConnected
+            }
+        }.getOrDefault(false)
+    }
 
     /** Best-effort host extraction for the row label (vmess links carry JSON). */
     internal fun hostOf(link: String): String {
