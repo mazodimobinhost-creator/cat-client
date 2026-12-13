@@ -384,6 +384,10 @@ let user;
   // beta94: both relays are pinned to the default port and the country tag follows.
   const st = T.normalizeSettings({ country:'TR', proxyIps:['a.example:443','b.example:443'], proxyCountries:{ 'b.example:443':'TR' } });
   check('proxyIpList puts preferred-country proxy first', T.proxyIpList({}, st)[0]==='b.example:443' && st.proxyCountries['b.example:443']==='TR', JSON.stringify(T.proxyIpList({}, st)));
+  const stLock = T.normalizeSettings({ country:'TR', countryFallback:'none', countryLockMigrated:true, proxyIps:['a.example:443','b.example:443'], proxyCountries:{ 'b.example:443':'TR' } });
+  check('proxyIpList lock drops other countries', JSON.stringify(T.proxyIpList({}, stLock))==='["b.example:443"]', JSON.stringify(T.proxyIpList({}, stLock)));
+  const mig = T.normalizeSettings({ country:'JP', countryFallback:'auto' });
+  check('legacy preferred country becomes a pin', mig.country==='JP' && mig.countryFallback==='none' && mig.countryLockMigrated===true);
   const colo = await req('/api/colo'); check('/api/colo is public JSON', colo.status===200 && (await colo.json()).ok===true);
   check('helpers', T.splitAddrTag('1.2.3.4#de').cc==='DE' && T.normalizeCountry('xx')==='' && T.countryLabel('')==='🌐 Other');
   await req('/api/countries', { method:'PUT', headers: auth, body:{ country:'', countryFallback:'auto' } });
@@ -798,7 +802,9 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.94.0', T.CAT_PANEL_VERSION === '6.94.0');
+  check('panel version is 6.95.0', T.CAT_PANEL_VERSION === '6.95.0');
+  check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
+  check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
     html.includes('tlPingMe') && html.includes('tlPingSrv') && html.includes('tlPingOut'));
   check('scanner RTT is in the remark so the client list shows the fast ones',

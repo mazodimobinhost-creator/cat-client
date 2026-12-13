@@ -27,7 +27,7 @@
 | `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCatWarp.kt` | 3440 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCatWarp.kt` | 3442 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCloud.kt` | 2841 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 16 JVM · 9 panel (see `affected-tests.py`) |
@@ -100,7 +100,7 @@
 | `AetherMode.kt` | 58 | User-facing Aether stacks. | 16 JVM · 0 panel (see `affected-tests.py`) |
 | `AetherNetworkPlanner.kt` | 157 | beta241 — «the Cat Warp configs my app builds only work on my own internet». | Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherOperations.kt` | 749 | Explicit foreground operations only; callers own coroutine/lifecycle cancellation. | AetherOperationsTest, Beta206EngineTest, Beta209WarpEditorTest, Beta299WarpEndpointScanTest, Beta334WarpHuntAether25FeedTest, WhiteDnsSmartScannerTest · — |
-| `AetherPreferenceStore.kt` | 1171 | — | 10 JVM · 0 panel (see `affected-tests.py`) |
+| `AetherPreferenceStore.kt` | 1189 | — | 10 JVM · 0 panel (see `affected-tests.py`) |
 | `AetherProxyCarrier.kt` | 176 | Aether WARP (MASQUE-in-MASQUE, MASQUE-HTTP/2, WireGuard-over-MASQUE, WARP-in-WARP, or WireGuard) as a loopback-only SOCKS carrier for Psiphon or Tor. | Beta206EngineTest, Beta215AetherEngineSlotTest, Beta218ConnectFreezeTest, Beta241AetherNetworkPlanTest, Beta243AetherReviewRound2Test · — |
 | `AetherPsiphonChain.kt` | 139 | Starts and owns the carrier legs; the caller attaches [PsiphonTunPlan] last. | Beta331EasyTapConnectTest · — |
 | `AetherSession.kt` | 105 | Owns one native Aether session. | Beta215AetherEngineSlotTest, Beta219TunnelTrafficTest, Beta241AetherNetworkPlanTest · — |
@@ -314,7 +314,7 @@
 | `AppUpdateUi.kt` | 402 | Activity-owned controls; Android owns the download after this activity closes. | Beta282BrowserUpdateDownloadTest, Beta284VpnAndDirectUpdateDownloadTest, Beta317InAppUpdateIranTest · — |
 | `CatAntenna.kt` | 28 | Cat's own signal antenna: how many bars a real delay lights up. | Beta279CatAntennaTest · — |
 | `CatBranding.kt` | 43 | beta207: only Cat's own names on screen. | Beta206EngineTest, Beta263CatWindTest · — |
-| `CatClientApplication.kt` | 87 | — | — · — |
+| `CatClientApplication.kt` | 102 | — | — · — |
 | `CatGpEngine.kt` | 333 | 🌐 Cat GP on the phone: settings, the persisted CA, the user's Code.gs, and the local proxy's life cycle. | Beta269CatGpCoreHealthTest, Beta271CatGpChromeProxyTest, Beta274CatGpEdgeTest, Beta275CatGpPencilTest, Beta278CatGpCloudflareHopTest, Beta280CatGpDedicatedWorkerTest, Beta285CatGpExitLineTest, Beta286CatGpFromToIpTest, ConnectionFaultExplainerTest · — |
 | `CatGpRelay.kt` | 1096 | 🌐 Cat GP — a personal Google Apps Script relay (Cat's own implementation, pure JVM so it is unit-tested). | Beta249CatGpTest, Beta269CatGpCoreHealthTest, Beta271CatGpChromeProxyTest, Beta274CatGpEdgeTest, Beta278CatGpCloudflareHopTest, Beta280CatGpDedicatedWorkerTest, Beta283CatGpWorkerTickTest, Beta285CatGpExitLineTest, Beta286CatGpFromToIpTest · — |
 | `CatPanelPair.kt` | 114 | Panel ↔ app pairing. | Beta267CatConnectKitTest · — |
@@ -330,6 +330,7 @@
 | `ConnectionSelectionPreferenceStore.kt` | 163 | — | — · — |
 | `CoreOptionsSettings.kt` | 76 | beta240 — engine options that other clients show in their settings screen and Cat did not have. | Beta240CoreOptionsTest, Beta309Ipv6ScoutTest · — |
 | `DiagnosticLogger.kt` | 229 | — | — · — |
+| `DisplayRefresh.kt` | 68 | Prefer the panel's highest refresh rate (120 Hz on phones that have it). | DisplayRefreshTest · — |
 | `DpiPresetTester.kt` | 132 | beta247 🧪 «Which fragmenting method works on my internet?» — the per-network automatic method choice idea (Shroudly-style: try each way of splittin… | Beta247DpiPresetTest · — |
 | `EasyTapConnectPlan.kt` | 134 | One-tap Auto: WARP, Opera, VeePN (Cat Free Proxy), Proton if this phone already has Cat Proton configs, Psiphon, then Tor. | Beta330EasyTapCloadyVolumeTest, Beta331EasyTapConnectTest, Beta332EasyTapOperaVeepnTest, Beta333EasyTapLearnProtonTest · — |
 | `FoxCountryNames.kt` | 178 | Names and flags for Cat Fox VPN country codes. | Beta259FoxTransportTest, Beta334WarpHuntAether25FeedTest · — |
@@ -354,7 +355,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_296 Kotlin files, 124829 lines._
+_297 Kotlin files, 124932 lines._
 
 ## MainActivity screens — function index
 
@@ -383,7 +384,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityCatWarp.kt` (19 functions)
 
-`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1285, `showAddAetherDialog`:1395, `showAetherAutoScanAndBuildWizard`:2666, `probeAndShowAetherExitIpDialog`:3055, `subscriptionAetherLines`:3116, `aetherLineTitle`:3126, `editSubscriptionOrAetherConfig`:3132, `openCatWarpEditorForCurrentConfig`:3198, `openCatWarpEditorForLink`:3213, `showDeadLocalRowExplanation`:3258, `saveEditedAetherLine`:3282, `prewarmWarpKeyInBackground`:3340, `exportAetherIdentityToClipboard`:3364, `importAetherIdentityFromClipboard`:3398
+`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1285, `showAddAetherDialog`:1395, `showAetherAutoScanAndBuildWizard`:2668, `probeAndShowAetherExitIpDialog`:3057, `subscriptionAetherLines`:3118, `aetherLineTitle`:3128, `editSubscriptionOrAetherConfig`:3134, `openCatWarpEditorForCurrentConfig`:3200, `openCatWarpEditorForLink`:3215, `showDeadLocalRowExplanation`:3260, `saveEditedAetherLine`:3284, `prewarmWarpKeyInBackground`:3342, `exportAetherIdentityToClipboard`:3366, `importAetherIdentityFromClipboard`:3400
 
 ### `MainActivityCloud.kt` (46 functions)
 
@@ -695,6 +696,7 @@ for the dialog/button you want to change.
 | `DesignPreviewView` | `ZedSettingsViews.kt` |
 | `DiagnosticLogger` | `DiagnosticLogger.kt` |
 | `DisconnectAuthority` | `ConnectionLifecycle.kt` |
+| `DisplayRefresh` | `DisplayRefresh.kt` |
 | `DnsPrivacyMode` | `MihomoRuntime.kt` |
 | `DnsPrivacyPolicy` | `MihomoRuntime.kt` |
 | `DnsPrivacyPreferenceStore` | `MihomoRuntime.kt` |

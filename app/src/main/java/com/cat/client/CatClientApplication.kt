@@ -1,7 +1,9 @@
 package com.cat.client
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
 import java.io.File
 import java.security.SecureRandom
 
@@ -23,6 +25,19 @@ class CatClientApplication : Application() {
         // First thing: never die silently — record any uncaught exception and
         // surface it as a notification (see CrashWatch for why).
         CrashWatch.install(this)
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                DisplayRefresh.applyTo(activity)
+            }
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {
+                DisplayRefresh.applyTo(activity)
+            }
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
         if (isSecondaryCarrierProcess()) {
             DiagnosticLogger.info(this, "psiphon.process.ready")
             return

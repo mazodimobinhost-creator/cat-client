@@ -4,6 +4,16 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta335] — 2026-12-13 (Panel 6.95.0)
+
+Owner: stay on the country you picked, grouped clean IPs, manual Cloudflare domain, 120 Hz.
+
+### Changed
+- **120 Hz:** the app asks the display for its highest refresh rate (120 Hz on phones that have it) so home and the in-app panel stop feeling capped at 60 Hz.
+- **Panel 6.95.0:** picking Japan (or any country) **pins** it — subscriptions and ProxyIPs no longer drift to DE/US the next day. The fallback dropdown can still unlock auto-switch. Existing panels that already had a preferred country are migrated once to a pin.
+- **Clean IPs:** the list is grouped by country (pinned country first, untagged last).
+- **Cloudflare panel:** Settings has a **manual domain** field. Configs use that name as Host and SNI (usually better than `workers.dev`).
+
 ## [1.10.0-beta334] — 2026-12-13 (Panel 6.94.0)
 
 Owner: countries that actually connect, giant panel scanner, healthy free subs.
