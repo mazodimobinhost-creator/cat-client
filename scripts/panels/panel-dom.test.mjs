@@ -223,7 +223,7 @@ check('service-proof card present', !!document.querySelector('#btnAiTest') && do
 // 6.75.0 page tabs: busy pages are split into tabs; old «nodes»/«spoof» links land on the right tab
 {
   const live = (sel) => { const el = document.querySelector(sel); const c = el && el.closest('.card,.ncard'); return !!c && !c.classList.contains('pt-off'); };
-  check('scan page has a tab bar (scanner / panel IPs / pools / sources / app)', document.querySelectorAll('#v-scan .ptabs [data-pt^="scan:"]').length === 5);
+  check('scan page has a tab bar (scanner / sni / panel IPs / pools / sources / app)', document.querySelectorAll('#v-scan .ptabs [data-pt^="scan:"]').length === 6);
   check('«nodes» link opens Clean IP → panel IPs tab', document.getElementById('v-scan').classList.contains('on') && live('#ipList') && !live('#rsCard'));
   document.querySelector('[data-pt="scan:scan"]').click();
   check('tab click switches cards', live('#rsCard') && !live('#ipList'));

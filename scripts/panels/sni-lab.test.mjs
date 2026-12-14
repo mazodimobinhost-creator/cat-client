@@ -167,6 +167,9 @@ console.log('\nSNI Lab — live SNI testing (panel 6.67.4)\n');
   ok('the settings page carries the lab card (test / edge / save)',
     page.includes('id="labNet"') && page.includes('id="labEdge"') && page.includes('id="labSave"') && page.includes('id="labOut"'),
     'card markup missing');
+  ok('the scan page carries an SNI scanner like the IP scanner (ping / select / inject)',
+    page.includes('id="sniScanCard"') && page.includes('id="ssStart"') && page.includes('id="ssToPanel"'),
+    'sni scanner markup missing');
   ok('…with both button labels and the hint in the panel language',
     page.includes('آزمایشگاه SNI') && page.includes('تست از شبکهٔ من') && page.includes('بررسی لبه'),
     'persian labels missing');

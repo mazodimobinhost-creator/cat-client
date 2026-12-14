@@ -1277,14 +1277,13 @@ object CloudflareWorker {
             .orEmpty()
             .filterNot { secretValues.containsKey(it) }
 
-        // Prefer the KV namespace already bound to this worker; fall back to the
-        // deterministic "<worker>-catpanel" title the deploy flow creates.
-        val kvId = existing
-            ?.firstOrNull {
-                it.optString("type") == "kv_namespace" && it.optString("name") == "CAT_KV"
-            }
-            ?.optString("namespace_id")?.takeIf { it.isNotBlank() }
-            ?: runCatching { ensureKvNamespace(token, accountId, "${workerName}-catpanel") }.getOrNull()
+        // Prefer the KV namespace already bound to this worker. NEVER create a
+        // new empty store on update — that is how users vanished after an in-app
+        // panel update when the bindings GET missed CAT_KV.
+        val kvId = existingCatKvId(token, accountId, workerName, existing)
+            ?: throw IllegalStateException(
+                "Refusing to update: CAT_KV is not bound on this worker. Creating a new empty store would delete users.",
+            )
 
         // Carry every other readable binding through the re-upload. UUID and
         // CAT_KV are re-attached from known state above.
@@ -1508,9 +1507,10 @@ object CloudflareWorker {
             PanelBackup.save(context, base, settingsJson.toString(), existing)
         }
         // Users too — recovery recreates them with their original tokens.
+        // Never overwrite a good snapshot with the empty list a fresh worker returns.
         val (_, usersBody, _) = req("/api/users", "GET", null, cookie)
         val usersArr = runCatching { JSONObject(usersBody).optJSONArray("users") }.getOrNull()
-        if (usersArr != null) PanelBackup.saveUsers(context, usersArr.toString())
+        if (usersArr != null && usersArr.length() > 0) PanelBackup.saveUsers(context, usersArr.toString())
         val pathRegex = Regex("^[a-z0-9][a-z0-9-]{2,22}[a-z0-9]$")
         if (existing.matches(pathRegex)) return existing
 
@@ -1649,7 +1649,8 @@ object CloudflareWorker {
 
     /**
      * Replay a [PanelBackup.Snapshot] into a freshly deployed panel: PUT the
-     * settings and recreate users with their original tokens (POST /api/users).
+     * settings and restore users with their original tokens and fields
+     * (POST /api/backup, falling back to POST /api/users with the full object).
      * The snapshot is passed in — NOT re-read from storage — because deploying
      * the new panel has already replaced the backup with the new (empty) state.
      * panelPath stays the new worker's fresh hidden path; a masked Telegram
@@ -1714,21 +1715,29 @@ object CloudflareWorker {
 
         var users = 0
         val arr = runCatching { JSONArray(usersJson) }.getOrNull()
-        if (arr != null) {
-            for (i in 0 until arr.length()) {
-                val u = arr.optJSONObject(i) ?: continue
-                val id = u.optString("id")
-                if (!id.matches(Regex("^[0-9a-fA-F-]{36}$"))) continue
-                val payload = JSONObject()
-                    .put("id", id)
-                    .put("name", u.optString("name"))
-                    .put("enabled", u.optBoolean("enabled", true))
-                val expiresAt = u.optLong("expiresAt", 0L)
-                if (expiresAt > 0) payload.put("expiresAt", expiresAt)
-                val note = u.optString("note", "")
-                if (note.isNotBlank()) payload.put("note", note)
-                val (code, _, _) = call("/api/users", "POST", payload.toString(), cookie)
-                if (code == 200 || code == 201 || code == 409) users++
+        if (arr != null && arr.length() > 0) {
+            // One POST keeps quota / protocols / IPs / exits / fw that a skinny
+            // per-user create used to drop. Skip an empty list so a bad snapshot
+            // cannot wipe a panel that still has users.
+            val (bulkCode, _, _) = call("/api/backup", "POST", JSONObject().put("users", arr).toString(), cookie)
+            if (bulkCode == 200) {
+                users = arr.length()
+            } else {
+                val derived = setOf("traffic", "links", "status", "lastOnline", "activeIps")
+                for (i in 0 until arr.length()) {
+                    val u = arr.optJSONObject(i) ?: continue
+                    val id = u.optString("id")
+                    if (!id.matches(Regex("^[0-9a-fA-F-]{36}$"))) continue
+                    val payload = JSONObject()
+                    val keys = u.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        if (k in derived) continue
+                        payload.put(k, u.get(k))
+                    }
+                    val (code, _, _) = call("/api/users", "POST", payload.toString(), cookie)
+                    if (code == 200 || code == 201 || code == 409) users++
+                }
             }
         }
         return PanelRestoreResult(settingsOk, users)
@@ -1793,7 +1802,11 @@ object CloudflareWorker {
         }
 
     private fun readScriptBindings(token: String, uploadUrl: String): List<JSONObject>? {
-        val json = runCatching { cfGet(token, uploadUrl) }.getOrNull() ?: return null
+        val fromSettings = runCatching { cfGet(token, "$uploadUrl/settings") }.getOrNull()
+        val json = when {
+            fromSettings != null && fromSettings.optJSONObject("result")?.optJSONArray("bindings") != null -> fromSettings
+            else -> runCatching { cfGet(token, uploadUrl) }.getOrNull()
+        } ?: return null
         if (!json.optBoolean("success", true) && json.optJSONObject("result") == null) return null
         val bindings = json.optJSONObject("result")?.optJSONArray("bindings") ?: return null
         return buildList {
@@ -1801,6 +1814,40 @@ object CloudflareWorker {
                 bindings.optJSONObject(index)?.let { add(it) }
             }
         }
+    }
+
+    private fun bindingNamespaceId(binding: JSONObject): String =
+        binding.optString("namespace_id").ifBlank { binding.optString("id") }
+
+    /**
+     * The live CAT_KV on this worker. Looks at script bindings first, then the
+     * deterministic titles the deploy flow uses. Does **not** create a namespace:
+     * a new empty store on update is how the user list disappeared.
+     */
+    private fun existingCatKvId(
+        token: String,
+        accountId: String,
+        workerName: String,
+        bindings: List<JSONObject>?,
+    ): String? {
+        bindings?.firstOrNull {
+            it.optString("type") == "kv_namespace" && it.optString("name") == "CAT_KV"
+        }?.let { bound ->
+            bindingNamespaceId(bound).takeIf { it.isNotBlank() }?.let { return it }
+        }
+        val listing = runCatching {
+            cfGet(token, "https://api.cloudflare.com/client/v4/accounts/$accountId/storage/kv/namespaces?per_page=100")
+        }.getOrNull() ?: return null
+        val existing = listing.optJSONArray("result") ?: return null
+        val titles = setOf("$workerName-catpanel", "$workerName-store")
+        for (i in 0 until existing.length()) {
+            val ns = existing.optJSONObject(i) ?: continue
+            if (ns.optString("title") in titles) {
+                val id = ns.optString("id")
+                if (id.isNotBlank()) return id
+            }
+        }
+        return null
     }
 
     /** Find (by title) or create the KV namespace used by the panel; returns its id. */

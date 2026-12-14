@@ -40,7 +40,9 @@ object PanelBackup {
 
     /** Separate so older call sites that only snapshot settings keep working. */
     fun saveUsers(context: Context, usersJson: String) {
-        if (usersJson.isBlank()) return
+        val trimmed = usersJson.trim()
+        // An empty snapshot from a fresh/unbound panel must not wipe the last good list.
+        if (trimmed.isBlank() || trimmed == "[]" || trimmed == "null") return
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_USERS, usersJson)
             .putLong(KEY_TS, System.currentTimeMillis())

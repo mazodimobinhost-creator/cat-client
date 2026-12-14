@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.96.0', T.CAT_PANEL_VERSION === '6.96.0');
+  check('panel version is 6.97.0', T.CAT_PANEL_VERSION === '6.97.0');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
@@ -810,6 +810,21 @@ let user;
   check('scanner RTT is in the remark so the client list shows the fast ones',
     T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1, 42).includes('42ms') &&
     !T.configName('vless', '1.2.3.4', 443, true, 'DE', 'h.example.workers.dev', 1).includes('ms'));
+  check('SNI scanner tab sits next to the IP scanner',
+    html.includes('id="sniScanCard"') && html.includes('id="ssStart"') && html.includes('id="ssToPanel"') &&
+    html.includes("'sni','🧬 اسکنر SNI'"));
+  {
+    const stSni = T.normalizeSettings({
+      extraSnis: ['time.is'], proxyIps: ['203.0.113.9:443'], ips: ['104.16.1.1'],
+      useDefaults: false, includeHost: true, tlsPorts: [443], plainEnabled: false,
+    });
+    const names = T.buildConfigEntries('h.example.workers.dev', ENV, stSni, MASTER, null, {}).entries.map((e) => e.name);
+    const sniNames = names.filter((n) => n.includes('🧬'));
+    check('🧬 SNI remarks are distinct from Clean IP and ProxyIP',
+      sniNames.length > 0 && sniNames.every((n) => n.includes('SNI') && n.includes('time.is') && !n.includes('Clean IP') && !n.includes('💦') && !n.includes('🎯')) &&
+      names.some((n) => n.includes('🎯')) && names.some((n) => n.includes('💦') || n.includes('Clean IP')),
+      JSON.stringify(names.slice(0, 8)));
+  }
   check('6.87.0 compiles panelPage at isolate startup so a cold GET is not Error 1102',
     readFileSync(workerPath, 'utf8').includes('warmup.workers.dev'));
   check('6.90.0 keeps a compiled panelPage shell and fills only host/uuid',

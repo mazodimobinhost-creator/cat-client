@@ -4,6 +4,17 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta337] — 2026-12-13 (Panel 6.97.0)
+
+Owner: users vanished after update; usage hidden without a quota; SNI scanner like the IP scanner.
+
+### Fixed
+- **Users survive panel/app update:** in-place update refuses to bind a new empty CAT_KV (that wiped `cat:v6:users`). Recovery no longer overwrites a good local user snapshot with `[]`, and restore writes the full user object (quota, protocols, IPs, exits) via `/api/backup`.
+- **Usage always visible:** traffic is metered for every user, not only those with a quota. The panel list, dashboard, `/info` page, and `subscription-userinfo` on the sub link show real upload/download (unlimited still has `total=0`).
+
+### Added
+- **Panel 6.97.0 SNI scanner:** same UX as the clean-IP scanner (ping beside each host, tick, inject). Picks land in the sub as **🧬 SNI · host** — names distinct from 💦 Clean IP and 🎯 ProxyIP.
+
 ## [1.10.0-beta336] — 2026-12-13 (Panel 6.96.0)
 
 Owner: «پیدا کن» for countries wanwu does not list (ES/RO/CZ/AE/…).
