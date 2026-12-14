@@ -1,16 +1,24 @@
 # Ship a GitHub Release from an Android build that already packaged APKs
-# but whose «Create GitHub Release» step failed (uploads / glob / size).
+# but whose Create GitHub Release step failed (uploads / glob / size).
+# GitHub only registers workflow_dispatch when the file also has a push trigger
+# (a dispatch-only file was listed by path and rejected 422).
 name: Publish GitHub Release from artifacts
 
 on:
+  push:
+    branches: [arena/c5b36768-cat-client]
+    paths:
+      - '.github/workflows/publish-github-release.yml'
   workflow_dispatch:
     inputs:
       run_id:
-        description: Android workflow run that uploaded catclient-release-* artifacts
+        description: Android workflow run that uploaded catclient-release artifacts
         required: true
+        type: string
       tag:
-        description: Release tag (v1.10.0-beta338)
+        description: Release tag
         required: true
+        type: string
         default: v1.10.0-beta338
 
 permissions:
@@ -19,6 +27,7 @@ permissions:
 
 jobs:
   publish:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,7 +39,6 @@ jobs:
         run: |
           set -euo pipefail
           RUN_ID="${{ inputs.run_id }}"
-          TAG="${{ inputs.tag }}"
           mkdir -p release
           names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[].name')"
           echo "artifacts:"
@@ -48,7 +56,6 @@ jobs:
           shopt -s nullglob
           apks=(release/CatClient-V*.apk)
           test "${#apks[@]}" -ge 3
-          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Attach panel worker + extras from this commit
         run: |
@@ -93,7 +100,16 @@ Built from run ${{ inputs.run_id }} / ${GITHUB_SHA}."
             rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true -f body="$notes" >/dev/null
           else
-            gh release create "$TAG" "${assets[@]}" --latest --title "Cat Client ${TAG}" --notes "$notes"
+            ok=0
+            for attempt in 1 2 3; do
+              if gh release create "$TAG" "${assets[@]}" --latest --title "Cat Client ${TAG}" --notes "$notes"; then
+                ok=1
+                break
+              fi
+              echo "gh release create attempt ${attempt} failed; retrying..."
+              sleep $((attempt * 8))
+            done
+            test "$ok" -eq 1
           fi
           gh release view "$TAG"
           echo "published $TAG as Latest"
