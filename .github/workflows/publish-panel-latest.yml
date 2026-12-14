@@ -1,6 +1,5 @@
-# In-app «Update panel» reads GitHub Latest `catclient.worker.js` first.
+# In-app Update panel reads GitHub Latest catclient.worker.js first.
 # This sandbox cannot reach uploads.github.com; the runner can.
-# workflow_dispatch run_id: ship APKs from a finished Android run as GitHub Latest.
 name: Publish panel to Latest
 
 on:
@@ -12,26 +11,26 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Android run_id with catclient-release-* artifacts (empty = panel only)
+        description: 'Android run id whose release artifacts become GitHub Latest'
         required: false
         type: string
       tag:
-        description: Release tag to create or update as Latest
+        description: 'Release tag to create or update as Latest'
         required: false
         type: string
-        default: v1.10.0-beta338
+        default: 'v1.10.0-beta338'
 
 permissions:
   contents: write
   actions: read
 
 concurrency:
-  group: publish-panel-latest-${{ inputs.run_id || 'panel' }}
+  group: publish-panel-latest
   cancel-in-progress: true
 
 jobs:
   upload:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_id == '' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -59,7 +58,7 @@ jobs:
           echo "uploaded panel to $TAG"
 
   publish-release:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.run_id != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -70,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          RUN_ID="${{ inputs.run_id }}"
+          RUN_ID="${{ github.event.inputs.run_id }}"
           mkdir -p release
           names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[].name')"
           echo "artifacts:"
@@ -89,7 +88,7 @@ jobs:
           apks=(release/CatClient-V*.apk)
           test "${#apks[@]}" -ge 3
 
-      - name: Attach panel worker + extras from this commit
+      - name: Attach panel worker and extras from this commit
         run: |
           set -euo pipefail
           test -f dist-panel/catpanel.min.js
@@ -109,7 +108,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="${{ inputs.tag }}"
+          TAG="${{ github.event.inputs.tag }}"
           test -n "$TAG"
           VERSION="${TAG#v}"
           shopt -s nullglob
@@ -121,13 +120,13 @@ jobs:
           for extra in release/catclient.wizard.js release/cat-deploy-bot.worker.js release/cat-panel-adapter.mjs debug-apks/*.apk; do
             [[ -f "$extra" ]] && assets+=("$extra")
           done
-          notes="Cat Client **${TAG}** — signed APKs + panel ${VERSION}. SHA-256 in SHA256SUMS.
+          notes="Cat Client ${TAG} signed APKs plus panel. SHA-256 in SHA256SUMS.
 
-**Install (most phones)**
+Install (most phones)
 - CatClient-V${VERSION}-arm64-v8a.apk (64-bit)
 - CatClient-V${VERSION}-universal.apk if unsure
 
-Built from run ${{ inputs.run_id }} / ${GITHUB_SHA}."
+Built from run ${{ github.event.inputs.run_id }} / ${GITHUB_SHA}."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber
             rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
