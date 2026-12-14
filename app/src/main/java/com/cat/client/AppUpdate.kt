@@ -2,6 +2,7 @@ package com.cat.client
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -144,12 +145,34 @@ object AppUpdatePolicy {
 }
 
 object GitHubReleaseClient {
+    /**
+     * Prefer the newer of GitHub's /releases list and docs/latest-release.json.
+     * The list succeeding used to hide a newer pointer (beta337 never appeared
+     * in-app while Latest was still beta336).
+     */
     suspend fun latest(variant: ApkVariant?): AppRelease = withContext(Dispatchers.IO) {
-        val api = runCatching { parseReleaseList(fetchReleasesJson(), variant) }
-        if (api.isSuccess) return@withContext api.getOrThrow()
-        runCatching {
-            parseLatestPointer(repositoryFile(LATEST_POINTER_PATH, 8_192), variant)
-        }.getOrElse { throw api.exceptionOrNull() ?: it }
+        coroutineScope {
+            val api = async { runCatching { parseReleaseList(fetchReleasesJson(), variant) } }
+            val pointer = async {
+                runCatching { parseLatestPointer(repositoryFile(LATEST_POINTER_PATH, 8_192), variant) }
+            }
+            val github = api.await()
+            val fromPointer = pointer.await()
+            try {
+                pickNewerRelease(github.getOrNull(), fromPointer.getOrNull())
+            } catch (error: IOException) {
+                throw github.exceptionOrNull() ?: fromPointer.exceptionOrNull() ?: error
+            }
+        }
+    }
+
+    internal fun pickNewerRelease(github: AppRelease?, pointer: AppRelease?): AppRelease {
+        if (github != null && pointer != null) {
+            return if (AppUpdatePolicy.isNewer(pointer.version, github.version)) pointer else github
+        }
+        if (github != null) return github
+        if (pointer != null) return pointer
+        throw IOException("GitHub has no downloadable Cat Client release")
     }
 
     /** GitHub's /releases/latest excludes every pre-release. Cat Client itself

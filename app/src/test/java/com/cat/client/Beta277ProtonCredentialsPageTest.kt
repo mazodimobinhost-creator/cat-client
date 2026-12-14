@@ -12,8 +12,8 @@ class Beta277ProtonCredentialsPageTest {
     fun versionIsBeta277() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 404"))
-        assertTrue(gradle.contains("1.10.0-beta337"))
+        assertTrue(gradle.contains("versionCode = 405"))
+        assertTrue(gradle.contains("1.10.0-beta338"))
     }
 
     @Test

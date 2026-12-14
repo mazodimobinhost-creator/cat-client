@@ -12,8 +12,8 @@ class Beta270AppUpdateTest {
     fun versionIsBeta270() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 404"))
-        assertTrue(gradle.contains("1.10.0-beta337"))
+        assertTrue(gradle.contains("versionCode = 405"))
+        assertTrue(gradle.contains("1.10.0-beta338"))
         assertFalse(gradle.contains("versionCode = 336"))
         assertFalse(gradle.contains("1.10.0-beta269"))
     }
@@ -167,5 +167,28 @@ class Beta270AppUpdateTest {
             File("src/main/java/com/cat/client/AppUpdateManager.kt"),
         ).first { it.isFile }.readText()
         assertTrue(manager.contains("downloadAsset(apk.url"))
+    }
+
+    @Test
+    fun pickNewerReleasePrefersNewerPointerOverOlderGitHubList() {
+        val older = GitHubReleaseClient.parseLatestPointer(
+            """{"tag":"v1.10.0-beta336","version":"1.10.0-beta336","versionCode":403}""",
+            ApkVariant.Arm64V8a,
+        )
+        val newer = GitHubReleaseClient.parseLatestPointer(
+            """{"tag":"v1.10.0-beta338","version":"1.10.0-beta338","versionCode":405}""",
+            ApkVariant.Arm64V8a,
+        )
+        assertEquals("v1.10.0-beta338", GitHubReleaseClient.pickNewerRelease(older, newer).version)
+        assertEquals("v1.10.0-beta338", GitHubReleaseClient.pickNewerRelease(newer, older).version)
+        assertEquals("v1.10.0-beta336", GitHubReleaseClient.pickNewerRelease(older, null).version)
+        assertEquals("v1.10.0-beta338", GitHubReleaseClient.pickNewerRelease(null, newer).version)
+        val src = listOf(
+            File("app/src/main/java/com/cat/client/AppUpdate.kt"),
+            File("src/main/java/com/cat/client/AppUpdate.kt"),
+        ).first { it.isFile }.readText()
+        assertTrue(src.contains("pickNewerRelease"))
+        assertTrue(src.contains("isNewer(pointer.version, github.version)"))
+        assertFalse(src.contains("if (api.isSuccess) return@withContext api.getOrThrow()"))
     }
 }

@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.97.0', T.CAT_PANEL_VERSION === '6.97.0');
+  check('panel version is 6.98.0', T.CAT_PANEL_VERSION === '6.98.0');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
@@ -824,6 +824,31 @@ let user;
       sniNames.length > 0 && sniNames.every((n) => n.includes('SNI') && n.includes('time.is') && !n.includes('Clean IP') && !n.includes('💦') && !n.includes('🎯')) &&
       names.some((n) => n.includes('🎯')) && names.some((n) => n.includes('💦') || n.includes('Clean IP')),
       JSON.stringify(names.slice(0, 8)));
+  }
+  check('scanner rows show country flags and the combo switch is opt-in',
+    html.includes('scanGeoFill') && html.includes('id="swCombineIpSni"') && html.includes('scanGeoTxt'));
+  {
+    const stOff = T.normalizeSettings({
+      extraSnis: ['time.is'], proxyIps: ['203.0.113.9:443'], ips: ['104.16.1.1'],
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false,
+    });
+    const namesOff = T.buildConfigEntries('h.example.workers.dev', ENV, stOff, MASTER, null, {}).entries.map((e) => e.name);
+    check('Clean IP × SNI combo stays off unless the owner opts in',
+      stOff.combineIpSni === false && !namesOff.some((n) => n.includes('IP×SNI') || n.includes('🔗')));
+    const stOn = T.normalizeSettings({
+      extraSnis: ['time.is'], proxyIps: ['203.0.113.9:443'], ips: ['104.16.1.1'],
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false,
+      combineIpSni: true, sniCountries: { 'time.is': 'TW' }, ipCountries: { '104.16.1.1': 'DE' },
+    });
+    const entriesOn = T.buildConfigEntries('h.example.workers.dev', ENV, stOn, MASTER, null, {}).entries;
+    const combo = entriesOn.filter((e) => String(e.name).includes('IP×SNI'));
+    check('opt-in combo configs are named apart from 💦 🎯 🧬',
+      combo.length > 0 && combo.every((e) => e.name.includes('🔗') && !e.name.includes('💦') && !e.name.includes('🎯') && !e.name.includes('🧬') && !e.name.includes('Clean IP')),
+      JSON.stringify(entriesOn.map((e) => e.name).slice(0, 12)));
+    const one = combo[0];
+    check('combo uses clean IP as address and domain as SNI/Host',
+      !!(one && one.addr === '104.16.1.1' && one.sni === 'time.is' && one.link.includes('sni=time.is') && one.link.includes('host=time.is')),
+      one && one.link);
   }
   check('6.87.0 compiles panelPage at isolate startup so a cold GET is not Error 1102',
     readFileSync(workerPath, 'utf8').includes('warmup.workers.dev'));

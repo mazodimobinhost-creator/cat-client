@@ -63,7 +63,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.97.0';
+const CAT_PANEL_VERSION = '6.98.0';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -1512,6 +1512,8 @@ function defaultSettings() {
     fingerprint: 'chrome',
     [PXIPS_KEY]: [],
     extraSnis: [],       // Spoof section: per-SNI configs (🧬) — each host must sit on Cloudflare
+    sniCountries: {},    // extra SNI host → ISO-2 (flag on 🧬 / 🔗 rows)
+    combineIpSni: false, // opt-in 🔗 IP×SNI configs (addr=clean IP, SNI/Host=domain) — off unless the owner turns it on
     ipCountries: {},     // addr → ISO-2 (where this entry address lands for YOU)
     ipSources: {},       // addr → {src,ms,at} provenance: scanner origin + latency from the sender's network (worker tests add their own status)
     proxyCountries: {},  // proxy ip → ISO-2 (exit for Cloudflare-hosted sites)
@@ -1636,6 +1638,8 @@ function normalizeSettings(raw) {
     .map((v) => String(v).trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0])
     .filter((v) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v))
     .slice(0, 16);
+  s.sniCountries = normalizeCountryMap(s.sniCountries, 64);
+  s.combineIpSni = s.combineIpSni === true;
   s.ipCountries = normalizeCountryMap(s.ipCountries, 500);
   s.ipSources = (s.ipSources && typeof s.ipSources === 'object' && !Array.isArray(s.ipSources)) ? s.ipSources : {};
   // Free library addresses injected at sub time (never part of the owner's saved list).
@@ -5752,7 +5756,7 @@ function nodeLinkSettings(settings, env) {
   const port = nodePort(env);
   return Object.assign({}, settings, {
     tlsPorts: tls ? [port] : [], plainPorts: tls ? [] : [port], plainEnabled: !tls, useDefaults: false, includeHost: true,
-    repoAuto: false, domToIp: false, domMap: null, sniFront: false, sniRotate: false, extraSnis: [],
+    repoAuto: false, domToIp: false, domMap: null, sniFront: false, sniRotate: false, extraSnis: [], combineIpSni: false,
     echList: '', fmLinks: false, finalMaskProfile: '', finalMaskCipherSuites: '', cipherSuites: '',
   });
 }
@@ -5883,7 +5887,7 @@ const VERCEL_NO_STORE = 'Vercel: no permanent storage yet, a new user would vani
 function vercelLinkSettings(settings) {
   return Object.assign({}, settings, {
     tlsPorts: [443], plainPorts: [], plainEnabled: false, useDefaults: true, includeHost: true,
-    repoAuto: false, domToIp: false, domMap: null, sniFront: false, sniRotate: false, extraSnis: [],
+    repoAuto: false, domToIp: false, domMap: null, sniFront: false, sniRotate: false, extraSnis: [], combineIpSni: false,
     echList: '', fmLinks: false, finalMaskProfile: '', finalMaskCipherSuites: '', cipherSuites: '',
   });
 }
@@ -6359,9 +6363,38 @@ function buildConfigEntries(host, env, settings, uuid, user, q) {
       if (entries.length >= 200) break;
       if (!sniHost || sniHost === ctx.sni) continue;
       const sctx = Object.assign({}, ctx, { sni: sniHost });
-      const name = withCatMark('🧬 SNI · ' + sniHost);
-      if (ctx.protocols[PROTO_VLESS]) entries.push({ proto: 'vless', addr: workerDial, port: tlsPort, tls: true, cc: '', sni: sniHost, link: vlessLink(sctx, workerDial, tlsPort, true, '', { name }), name });
-      if (ctx.protocols[TROJAN_KEY]) entries.push({ proto: 'trojan', addr: workerDial, port: tlsPort, tls: true, cc: '', sni: sniHost, link: trojanLink(sctx, workerDial, tlsPort, true, '', { name }), name });
+      const scc = (settings.sniCountries || {})[sniHost] || '';
+      const name = withCatMark('🧬 SNI · ' + (scc ? flagOf(scc) + ' ' : '') + sniHost);
+      if (ctx.protocols[PROTO_VLESS]) entries.push({ proto: 'vless', addr: workerDial, port: tlsPort, tls: true, cc: scc, sni: sniHost, link: vlessLink(sctx, workerDial, tlsPort, true, scc, { name }), name });
+      if (ctx.protocols[TROJAN_KEY]) entries.push({ proto: 'trojan', addr: workerDial, port: tlsPort, tls: true, cc: scc, sni: sniHost, link: trojanLink(sctx, workerDial, tlsPort, true, scc, { name }), name });
+    }
+    // 🔗 IP×SNI — opt-in only, named apart from 💦 Clean IP / 🎯 ProxyIP / 🧬 SNI.
+    // Address = the owner's clean IP; SNI and Host = the scanned domain (Iran bypass).
+    if (settings.combineIpSni === true && !limited && !nodeEx) {
+      const comboSnis = (settings.extraSnis || []).filter((h) => h && h !== ctx.sni);
+      const comboIps = [];
+      const seenCombo = new Set();
+      for (const raw of (settings.ips || [])) {
+        const pin = pinnedPortOf(raw);
+        let bare = pin ? raw.slice(0, raw.lastIndexOf(':')) : String(raw);
+        bare = bare.replace(/^\[/, '').replace(/\]$/, '');
+        if (!(isIpv4(bare) || isIpv6(bare)) || seenCombo.has(bare)) continue;
+        seenCombo.add(bare);
+        comboIps.push({ bare, cc: ccOf(raw) || ccOf(bare) });
+        if (comboIps.length >= 8) break;
+      }
+      let comboN = 0;
+      outerCombo: for (const ip of comboIps) {
+        for (const sniHost of comboSnis) {
+          if (comboN >= 12 || entries.length >= 256) break outerCombo;
+          comboN++;
+          const scc = (settings.sniCountries || {})[sniHost] || '';
+          const sctx = Object.assign({}, ctx, { sni: sniHost, hostHeader: sniHost });
+          const cname = withCatMark('🔗 IP×SNI · ' + (ip.cc ? flagOf(ip.cc) + ' ' : '') + ip.bare + ' · ' + (scc ? flagOf(scc) + ' ' : '') + sniHost);
+          if (ctx.protocols[PROTO_VLESS]) entries.push({ proto: 'vless', addr: ip.bare, port: tlsPort, tls: true, cc: ip.cc, sni: sniHost, link: vlessLink(sctx, ip.bare, tlsPort, true, ip.cc, { name: cname }), name: cname });
+          if (ctx.protocols[TROJAN_KEY]) entries.push({ proto: 'trojan', addr: ip.bare, port: tlsPort, tls: true, cc: ip.cc, sni: sniHost, link: trojanLink(sctx, ip.bare, tlsPort, true, ip.cc, { name: cname }), name: cname });
+        }
+      }
     }
     const faUi = settings.lang !== 'en';
     let pxi = 0;
@@ -11025,11 +11058,11 @@ ${vDoctor}
    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="rsUser" style="flex:1;min-width:160px"></select><button class="btn sm" type="button" id="rsToUser">👤 ${tr2('به این کاربر', 'To this user')}</button></div>
    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="rsPoolName" style="flex:1;min-width:160px" placeholder="${tr2('نام استخر، مثلاً «ایرانسل تهران»', 'Pool name, e.g. «Irancell Tehran»')}"><button class="btn sm" type="button" id="rsToPool">🗂 ${tr2('ذخیره در استخر', 'Save as pool')}</button></div>
   </div>
-  <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('۱) VPN را خاموش کن. ۲) «رنج‌های Cloudflare» را بزن (یا رنج/آی‌پی خودت را بنویس). ۳) «شروع اسکن» را بزن؛ کنار هر آی‌پی زمان پاسخ از خط تو نوشته می‌شود — عدد کمتر بهتر. ۴) «۱۰» را بزن تا ۱۰ آی‌پیِ سریع‌تر تیک بخورند. ۵) بفرست: «به آی‌پی‌های پنل» یعنی ساب همه کاربران؛ «به این کاربر» فقط ساب همان کاربر؛ «استخر» یعنی یک فهرست اسم‌دار که بعداً در فرم کاربر با «از استخر» پر می‌کنی.<br>هر آی‌پی با <b>همان پورتی</b> که تست شد ذخیره می‌شود. این تست «باز بودن و زمان دست‌دادن» است، نه سرعت دانلود؛ برای تست کامل کانفیگ از اسکنر Cat Client استفاده کن.', '1) Turn the VPN off. 2) Press «Cloudflare ranges» (or type your own). 3) Press «Start»; each IP shows the reply time from your line — lower is better. 4) Press «10» to tick the ten fastest. 5) Send: «panel IPs» = every user’s subscription; «this user» = only that user; «pool» = a named list you can later load in the user form with «From pool».<br>Every IP is saved with <b>exactly the port</b> it was tested on. This is reachability and handshake time, not download speed; for a full config test use the Cat Client scanner.')}</div></details>
+  <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('۱) VPN را خاموش کن. ۲) «رنج‌های Cloudflare» را بزن (یا رنج/آی‌پی خودت را بنویس). ۳) «شروع اسکن» را بزن؛ کنار هر آی‌پی زمان پاسخ و پرچم کشور از خط تو نوشته می‌شود — عدد کمتر بهتر. ۴) «۱۰» را بزن تا ۱۰ آی‌پیِ سریع‌تر تیک بخورند. ۵) بفرست: «به آی‌پی‌های پنل» یعنی ساب همه کاربران؛ «به این کاربر» فقط ساب همان کاربر؛ «استخر» یعنی یک فهرست اسم‌دار که بعداً در فرم کاربر با «از استخر» پر می‌کنی.<br>هر آی‌پی با <b>همان پورتی</b> که تست شد ذخیره می‌شود. این تست «باز بودن و زمان دست‌دادن» است، نه سرعت دانلود؛ برای تست کامل کانفیگ از اسکنر Cat Client استفاده کن.', '1) Turn the VPN off. 2) Press «Cloudflare ranges» (or type your own). 3) Press «Start»; each IP shows the reply time and country flag from your line — lower is better. 4) Press «10» to tick the ten fastest. 5) Send: «panel IPs» = every user’s subscription; «this user» = only that user; «pool» = a named list you can later load in the user form with «From pool».<br>Every IP is saved with <b>exactly the port</b> it was tested on. This is reachability and handshake time, not download speed; for a full config test use the Cat Client scanner.')}</div></details>
  </div>
  <div class="card sec" id="sniScanCard">
   <h2><span class="ic">🧬</span><span>${tr2('اسکنر SNI — از اینترنت خودت', 'SNI scanner — from your own line')}</span><span class="hq" title="${tr2('اندازه‌گیری از همین مرورگر انجام می‌شود؛ VPN را خاموش کن. کانفیگ‌ها با نام 🧬 SNI ساخته می‌شوند، جدا از آی‌پی تمیز و ProxyIP.', 'Measured from this browser; turn the VPN off. Configs are named 🧬 SNI, apart from Clean IP and ProxyIP.')}">؟</span></h2>
-  <p class="tsub">${tr2('دامنه بده (یا پیشنهادی‌ها را بزن). مرورگرت به هرکدام وصل می‌شود و زمان پاسخ را کنارش می‌نویسد. سالم‌ها را تیک بزن و به کانفیگ‌های 🧬 بفرست — نامشان با 💦 آی‌پی تمیز و 🎯 ProxyIP فرق دارد.', 'Give hostnames (or press the suggested list). Your browser connects to each and shows the reply time. Tick the healthy ones and send them as 🧬 configs — those names differ from 💦 Clean IP and 🎯 ProxyIP.')}</p>
+  <p class="tsub">${tr2('دامنه بده (یا پیشنهادی‌ها را بزن). مرورگرت به هرکدام وصل می‌شود و زمان پاسخ را کنارش می‌نویسد. کنار هر ردیف پرچم کشور هم می‌آید. سالم‌ها را تیک بزن و به کانفیگ‌های 🧬 بفرست — نامشان با 💦 آی‌پی تمیز و 🎯 ProxyIP فرق دارد.', 'Give hostnames (or press the suggested list). Your browser connects to each and shows the reply time. Each row also shows the country flag. Tick the healthy ones and send them as 🧬 configs — those names differ from 💦 Clean IP and 🎯 ProxyIP.')}</p>
   <label>${tr2('دامنه‌ها (هر خط یکی)', 'Hostnames (one per line)')}</label>
   <textarea id="ssList" dir="ltr" class="mono" rows="6" spellcheck="false" placeholder="icook.tw&#10;www.speedtest.net&#10;cdnjs.cloudflare.com"></textarea>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
@@ -11045,7 +11078,8 @@ ${vDoctor}
    <div class="small b" style="margin-bottom:6px">${tr2('انتخاب‌شده‌ها به کانفیگ 🧬 SNI بروند (نام جدا از آی‌پی تمیز و ProxyIP)', 'Send the selection as 🧬 SNI configs (names apart from Clean IP and ProxyIP)')} <span class="chip" id="ssSelN">0</span></div>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm p" type="button" id="ssToPanel">🧬 ${tr2('به کانفیگ‌های SNI پنل', 'To panel SNI configs')}</button></div>
   </div>
-  <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('۱) VPN را خاموش کن. ۲) «پیشنهادی» را بزن یا دامنه بنویس. ۳) «شروع اسکن» — کنار هر دامنه پینگ از خط تو می‌آید. ۴) سریع‌ترها را تیک بزن. ۵) «به کانفیگ‌های SNI پنل» تا در ساب با نام 🧬 SNI · دامنه بیایند. دامنه باید پشت کلادفلر باشد وگرنه کانفیگ وصل نمی‌شود.', '1) Turn the VPN off. 2) Press «Suggested» or type hosts. 3) Press «Start» — each row shows ping from your line. 4) Tick the fastest. 5) «To panel SNI configs» puts them in the sub as 🧬 SNI · host. The host must sit on Cloudflare or the config will not connect.')}</div></details>
+  <div class="row small" style="margin-top:12px;align-items:flex-start"><span class="sw" id="swCombineIpSni"></span><span>${tr2('کانفیگ ترکیبی آی‌پی تمیز × SNI بساز (آدرس = آی‌پی تمیز، SNI و Host = دامنه). نام جدا: 🔗 IP×SNI — نه 💦، نه 🎯، نه 🧬. فقط اگر خودت روشن کنی.', 'Also emit Clean-IP × SNI configs (address = clean IP, SNI and Host = domain). Named 🔗 IP×SNI — not 💦, 🎯 or 🧬. Only when you turn this on.')}</span></div>
+  <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('۱) VPN را خاموش کن. ۲) «پیشنهادی» را بزن یا دامنه بنویس. ۳) «شروع اسکن» — کنار هر دامنه پینگ و پرچم کشور از خط تو می‌آید. ۴) سریع‌ترها را تیک بزن. ۵) «به کانفیگ‌های SNI پنل» تا در ساب با نام 🧬 SNI · دامنه بیایند. دامنه باید پشت کلادفلر باشد وگرنه کانفیگ وصل نمی‌شود. سوئیچ «ترکیبی» را فقط اگر می‌خواهی کانفیگ جدا با آدرس=آی‌پی تمیز و SNI/Host=دامنه هم ساخته شود روشن کن.', '1) Turn the VPN off. 2) Press «Suggested» or type hosts. 3) Press «Start» — each row shows ping and the country flag from your line. 4) Tick the fastest. 5) «To panel SNI configs» puts them in the sub as 🧬 SNI · host. The host must sit on Cloudflare or the config will not connect. Turn the combo switch on only if you also want separate configs with address=clean IP and SNI/Host=domain.')}</div></details>
  </div>
  <div class="card sec" id="poolCard">
   <h2><span class="ic">🗂</span><span>${tr2('استخرهای آی‌پی', 'IP pools')}</span></h2>
@@ -12520,7 +12554,7 @@ $('#swIran').classList.toggle('on',s.bypassIran!==false);$('#swAds').classList.t
  if(s.title)$('#brandTitle').textContent=s.title;
  $('#pathsBox').innerHTML='<div class="lk"><span>VLESS</span><code>'+esc(CFG.paths.vlessPath)+'</code></div><div class="lk"><span>Trojan</span><code>'+esc(CFG.paths.trojanPath)+'</code></div><div class="lk"><span>SNI</span><code>'+esc(CFG.sni)+'</code></div><div class="lk"><span>UUID</span><code>'+esc(CFG.uuid)+'</code><button class="btn sm" data-copy="'+esc(CFG.uuid)+'">📋</button></div>'+
   (CFG.env.hasUuid?'':'<div class="note w small" style="margin-top:8px">UUID از نام ورکر مشتق شده؛ برای ثابت ماندن بعد از تغییر نام، متغیر UUID را در Workers → Settings تنظیم کن.</div>');
- renderIps();}
+ renderIps();if($('#swCombineIpSni'))$('#swCombineIpSni').classList.toggle('on',s.combineIpSni===true);}
 function renderHero(){var el=$('#heroChips');if(!el||!CFG||!CFG.settings)return;var s=CFG.settings,def=String(s.sni||'').trim()==='';
 var tls=(s.tlsPorts||[]).slice(0,3).join('/'),pl=s.plainEnabled?((s.plainPorts||[]).slice(0,3).join('/')):null;
 var ROT={fetch:t('s_rot_fetch'),daily:t('s_rot_daily'),off:t('s_rot_off')};
@@ -13583,8 +13617,11 @@ function rsTargets(){var lines=String($('#rsRanges').value||'').split(/[\\s,;]+/
  ranges.forEach(function(r,ri){var share=Math.max(1,Math.round((want-single.length)*r.s/Math.max(1,tot)));for(var k=0;k<share&&out.length<want&&guard<want*20;k++,guard++){var off=rnd?1+Math.floor(Math.random()*Math.max(1,r.s-2)):1+Math.floor(k*(r.s-2)/share);var ip=n2ip(r.b+off);if(seen[ip]){k--;continue}seen[ip]=1;out.push(ip)}});
  return out.slice(0,want)}
 function rsKey(ip,port){return (ip.indexOf(':')>=0?'['+ip+']':ip)+':'+port}
+function rsBare(k){if(!k)return '';if(k.charAt(0)==='['){var e=k.indexOf(']');return e>0?k.slice(1,e):k}var i=k.lastIndexOf(':');return i>0?k.slice(0,i):k}
+function scanGeoTxt(g){if(!g||!g.ok)return '';var cc=String(g.countryCode||'').toUpperCase();var fl=typeof locFlag==='function'?locFlag(cc):'';var nm=cc&&typeof catIsoName==='function'?catIsoName(cc,lang==='fa'):(g.country||cc);return (fl+(nm?' '+nm:'')).trim()}
+function scanGeoFill(kind){var st=kind==='ip'?RS.res:SS.res;var keys=(kind==='ip'?RS.order:SS.order).filter(function(k){return st[k]&&st[k].ok&&!st[k].geoAsked});var n=0;function one(){if(n>=keys.length)return;var k=keys[n++];if(!st[k]){one();return}st[k].geoAsked=1;var ip=kind==='ip'?rsBare(k):k;api('/api/geo?ip='+encodeURIComponent(ip)).then(function(j){if(st[k]){st[k].geo=j;st[k].cc=String((j&&j.countryCode)||'').toUpperCase();if(kind==='ip')rsRender();else ssRender()}}).catch(function(){}).then(one)} one();one()}
 function rsRender(){var list=$('#rsList'),keys=RS.order.filter(function(k){return RS.res[k]&&RS.res[k].ok}).sort(function(a,b){return RS.res[a].ms-RS.res[b].ms});
- list.innerHTML=keys.map(function(k){var r=RS.res[k];return '<div><label class="row" style="gap:8px;margin:0;cursor:pointer"><input type="checkbox" data-rsk="'+esc(k)+'"'+(r.sel?' checked':'')+' style="width:auto"><span class="mono">'+esc(k)+'</span></label><span class="'+msCls(r.ms)+'">'+r.ms+' ms</span></div>'}).join('');
+ list.innerHTML=keys.map(function(k){var r=RS.res[k],g=scanGeoTxt(r.geo);return '<div><label class="row" style="gap:8px;margin:0;cursor:pointer"><input type="checkbox" data-rsk="'+esc(k)+'"'+(r.sel?' checked':'')+' style="width:auto"><span class="mono">'+esc(k)+'</span>'+(g?'<span class="chip">'+esc(g)+'</span>':'')+'</label><span class="'+msCls(r.ms)+'">'+r.ms+' ms</span></div>'}).join('');
  $('#rsTools').style.display=keys.length?'flex':'none';rsSel()}
 function rsSel(){var n=RS.order.filter(function(k){return RS.res[k]&&RS.res[k].sel}).length;$('#rsSave').style.display=n?'block':'none';$('#rsSelN').textContent=String(n);var u=$('#rsUser');if(u&&!u.__f){u.__f=1;u.innerHTML=USERS.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')||'<option value="">—</option>'}}
 function rsPicked(){return RS.order.filter(function(k){return RS.res[k]&&RS.res[k].sel})}
@@ -13602,7 +13639,7 @@ if($('#rsClearR'))$('#rsClearR').addEventListener('click',function(){$('#rsRange
 if($('#rsStart'))$('#rsStart').addEventListener('click',function(){var ips=rsTargets();if(!ips.length){toast(tx('اول رنج یا آی‌پی بنویس (یا «رنج‌های Cloudflare» را بزن)','Enter ranges or IPs first (or press «Cloudflare ranges»)'),true);return}
  var port=+$('#rsPort').value||443,par=+$('#rsPar').value||8,i=0,done=0,ok=0,BS=window.__browserScan=window.__browserScan||{};RS.run=true;$('#rsStart').disabled=true;$('#rsStop').disabled=false;
  function prog(){$('#rsProg').textContent=done+' '+tx('آزموده','tested')+' · '+tx('سالم','healthy')+' '+ok;$('#rsBar').style.width=Math.round(done/ips.length*100)+'%'}
- function fin(){RS.run=false;$('#rsStart').disabled=false;$('#rsStop').disabled=true;rsRender();toast('✓ '+ok+' / '+done);
+ function fin(){RS.run=false;$('#rsStart').disabled=false;$('#rsStop').disabled=true;rsRender();scanGeoFill('ip');toast('✓ '+ok+' / '+done);
   var hits=RS.order.filter(function(k){return RS.res[k]&&RS.res[k].ok}).sort(function(a,b){return RS.res[a].ms-RS.res[b].ms}).slice(0,40).map(function(k){return {a:k,ms:RS.res[k].ms}});
   if(hits.length&&$('#rsOp'))api('/api/scan-ops',{method:'POST',body:{op:$('#rsOp').value,hits:hits}}).then(function(j){if(j&&j.ok){OPS=null;$('#rsOpMsg').textContent='📶 '+hits.length+' '+tx('آی‌پی سالم برای ','healthy IPs remembered for ')+$('#rsOp').selectedOptions[0].textContent+tx(' به خاطر سپرده شد (دفعهٔ بعد اول همین‌ها پیشنهاد می‌شوند).',' (suggested first next time).')}}).catch(function(){})}
  function next(){if(!RS.run||i>=ips.length){if(done>=i&&(!RS.run||i>=ips.length)&&!next.f){next.f=1;fin()}return}var ip=ips[i++],k=rsKey(ip,port),t0=performance.now(),ctl=new AbortController(),to=false,tm=setTimeout(function(){to=true;ctl.abort()},3000);
@@ -13613,13 +13650,13 @@ if($('#rsStop'))$('#rsStop').addEventListener('click',function(){RS.run=false});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rstop]');if(!b)return;var n=+b.getAttribute('data-rstop'),keys=RS.order.filter(function(k){return RS.res[k]&&RS.res[k].ok}).sort(function(a,c){return RS.res[a].ms-RS.res[c].ms});keys.forEach(function(k,ix){RS.res[k].sel=ix<n});rsRender()});
 document.addEventListener('change',function(e){var c=e.target.closest&&e.target.closest('[data-rsk]');if(!c)return;var r=RS.res[c.getAttribute('data-rsk')];if(r)r.sel=c.checked;rsSel()});
 if($('#rsClearRes'))$('#rsClearRes').addEventListener('click',function(){RS.res={};RS.order=[];rsRender();$('#rsProg').textContent='0';$('#rsBar').style.width='0%'});
-if($('#rsToPanel'))$('#rsToPanel').addEventListener('click',function(){var p=rsPicked();if(!p.length)return;api('/api/ips',{method:'POST',body:{ips:p,source:'scan'}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');toast('✓ '+(j.count!=null?j.count:p.length)+' '+tx('آی‌پی در پنل','IPs in the panel'));return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
+if($('#rsToPanel'))$('#rsToPanel').addEventListener('click',function(){var p=rsPicked();if(!p.length)return;var tagged=p.map(function(k){var r=RS.res[k],cc=r&&r.cc;return (cc&&cc.length===2)?k+'#'+cc:k});api('/api/ips',{method:'POST',body:{ips:tagged,source:'scan'}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');toast('✓ '+(j.count!=null?j.count:p.length)+' '+tx('آی‌پی در پنل','IPs in the panel'));return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
 if($('#rsToUser'))$('#rsToUser').addEventListener('click',function(){var p=rsPicked(),id=$('#rsUser').value,u=USERS.filter(function(x){return x.id===id})[0];if(!p.length||!u){toast(tx('یک کاربر انتخاب کن','Pick a user'),true);return}var merged=p.concat((u.ips||[]).filter(function(x){return p.indexOf(x)<0})).slice(0,20);
  api('/api/users/'+encodeURIComponent(id),{method:'PUT',body:{ips:merged}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');toast('✓ '+u.name+' · '+merged.length+' IP');return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
 function poolsSave(next,msg){return api('/api/settings',{method:'PUT',body:{ipPools:next}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');CFG.settings.ipPools=j.settings.ipPools||next;poolsList();poolsRender();toast(j.persisted?msg:t('saved_nokv'),!j.persisted)}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})}
 function poolUpsert(name,ips){var P=((CFG.settings.ipPools)||[]).filter(function(x){return x.name!==name});P.unshift({name:name,ips:ips});return P.slice(0,20)}
 if($('#rsToPool'))$('#rsToPool').addEventListener('click',function(){var p=rsPicked(),nm=($('#rsPoolName').value||'').trim();if(!p.length)return;if(!nm){toast(tx('برای استخر یک نام بنویس','Give the pool a name'),true);return}poolsSave(poolUpsert(nm,p.slice(0,100)),'✓ '+nm)});
-/* ── 6.97.0 🧬 SNI scanner (same UX as the IP scanner: ping beside each row, tick, inject) ── */
+/* ── 6.98.0 🧬 SNI scanner (ping + country flag beside each row; opt-in 🔗 IP×SNI) ── */
 var SS={run:false,res:{},order:[]};
 var SS_POOL=['icook.tw','www.speedtest.net','cdnjs.cloudflare.com','www.visa.com','speed.cloudflare.com','www.wto.org','www.shopify.com','time.is','skk.moe'];
 function ssHostOk(x){x=String(x||'').trim().toLowerCase();if(x.indexOf('https://')===0)x=x.slice(8);else if(x.indexOf('http://')===0)x=x.slice(7);x=x.split('/')[0];return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(x)?x:''}
@@ -13627,7 +13664,7 @@ function ssTargets(){var own=String(location.hostname||'').toLowerCase(),out=[],
  String($('#ssList')&&$('#ssList').value||'').split(/[\\s,;]+/).forEach(function(x){x=ssHostOk(x);if(x&&x!==own&&!seen[x]){seen[x]=1;out.push(x)}});
  return out.slice(0,40)}
 function ssRender(){var list=$('#ssOut');if(!list)return;var keys=SS.order.filter(function(k){return SS.res[k]&&SS.res[k].ok}).sort(function(a,b){return SS.res[a].ms-SS.res[b].ms});
- list.innerHTML=keys.map(function(k){var r=SS.res[k];return '<div><label class="row" style="gap:8px;margin:0;cursor:pointer"><input type="checkbox" data-ssk="'+esc(k)+'"'+(r.sel?' checked':'')+' style="width:auto"><span class="mono">'+esc(k)+'</span></label><span class="'+msCls(r.ms)+'">'+r.ms+' ms</span></div>'}).join('');
+ list.innerHTML=keys.map(function(k){var r=SS.res[k],g=scanGeoTxt(r.geo);return '<div><label class="row" style="gap:8px;margin:0;cursor:pointer"><input type="checkbox" data-ssk="'+esc(k)+'"'+(r.sel?' checked':'')+' style="width:auto"><span class="mono">'+esc(k)+'</span>'+(g?'<span class="chip">'+esc(g)+'</span>':'')+'</label><span class="'+msCls(r.ms)+'">'+r.ms+' ms</span></div>'}).join('');
  $('#ssTools').style.display=keys.length?'flex':'none';ssSel()}
 function ssSel(){var n=SS.order.filter(function(k){return SS.res[k]&&SS.res[k].sel}).length;if($('#ssSave'))$('#ssSave').style.display=n?'block':'none';if($('#ssSelN'))$('#ssSelN').textContent=String(n)}
 function ssPicked(){return SS.order.filter(function(k){return SS.res[k]&&SS.res[k].sel})}
@@ -13636,7 +13673,7 @@ if($('#ssClear'))$('#ssClear').addEventListener('click',function(){$('#ssList').
 if($('#ssStart'))$('#ssStart').addEventListener('click',function(){var list=ssTargets();if(!list.length){toast(tx('اول دامنه بنویس (یا «پیشنهادی» را بزن)','Enter hostnames first (or press «Suggested»)'),true);return}
  var par=+$('#ssPar').value||8,i=0,done=0,ok=0;SS.run=true;$('#ssStart').disabled=true;$('#ssStop').disabled=false;
  function prog(){$('#ssProg').textContent=done+' '+tx('آزموده','tested')+' · '+tx('سالم','healthy')+' '+ok;$('#ssBar').style.width=Math.round(done/list.length*100)+'%'}
- function fin(){SS.run=false;$('#ssStart').disabled=false;$('#ssStop').disabled=true;ssRender();toast('✓ '+ok+' / '+done)}
+ function fin(){SS.run=false;$('#ssStart').disabled=false;$('#ssStop').disabled=true;ssRender();scanGeoFill('sni');toast('✓ '+ok+' / '+done)}
  function next(){if(!SS.run||i>=list.length){if(done>=i&&(!SS.run||i>=list.length)&&!next.f){next.f=1;fin()}return}var sni=list[i++];if(SS.order.indexOf(sni)<0)SS.order.push(sni);var t0=performance.now(),ctl=new AbortController(),to=false,tm=setTimeout(function(){to=true;ctl.abort()},6000);
   fetch('https://'+sni+'/?_='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal}).then(function(){},function(){}).then(function(){clearTimeout(tm);var ms=Math.round(performance.now()-t0);done++;if(!to){ok++;SS.res[sni]={ok:true,ms:ms}}else SS.res[sni]={ok:false};prog();if(done%6===0)ssRender();next()})}
  next.f=0;prog();for(var p=0;p<par;p++)next()});
@@ -13645,7 +13682,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-ssto
 document.addEventListener('change',function(e){var c=e.target.closest&&e.target.closest('[data-ssk]');if(!c)return;var r=SS.res[c.getAttribute('data-ssk')];if(r)r.sel=c.checked;ssSel()});
 if($('#ssClearRes'))$('#ssClearRes').addEventListener('click',function(){SS.res={};SS.order=[];ssRender();$('#ssProg').textContent='0';$('#ssBar').style.width='0%'});
 if($('#ssToPanel'))$('#ssToPanel').addEventListener('click',function(){var p=ssPicked();if(!p.length)return;var cur=((CFG&&CFG.settings&&CFG.settings.extraSnis)||[]).slice();p.forEach(function(s){if(cur.indexOf(s)<0)cur.push(s)});cur=cur.slice(0,16);
- api('/api/settings',{method:'PUT',body:{extraSnis:cur}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');if(CFG&&CFG.settings)CFG.settings.extraSnis=j.settings&&j.settings.extraSnis||cur;var ta=$('#fSpoof')&&$('#fSpoof').elements.extraSnis;if(ta)ta.value=cur.join(String.fromCharCode(10));toast('✓ '+cur.length+' 🧬 SNI');return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
+ var tags=Object.assign({},(CFG&&CFG.settings&&CFG.settings.sniCountries)||{});p.forEach(function(s){var r=SS.res[s];if(r&&r.cc&&r.cc.length===2)tags[s]=r.cc});
+ api('/api/settings',{method:'PUT',body:{extraSnis:cur,sniCountries:tags}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');if(CFG&&CFG.settings){CFG.settings.extraSnis=j.settings&&j.settings.extraSnis||cur;if(j.settings&&j.settings.sniCountries)CFG.settings.sniCountries=j.settings.sniCountries}var ta=$('#fSpoof')&&$('#fSpoof').elements.extraSnis;if(ta)ta.value=cur.join(String.fromCharCode(10));toast('✓ '+cur.length+' 🧬 SNI');return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
+if($('#swCombineIpSni'))$('#swCombineIpSni').addEventListener('click',function(){var on=$('#swCombineIpSni').classList.contains('on');api('/api/settings',{method:'PUT',body:{combineIpSni:on}}).then(function(j){if(j&&j.ok&&CFG&&CFG.settings)CFG.settings.combineIpSni=on;toast(on?tx('کانفیگ 🔗 IP×SNI روشن شد','🔗 IP×SNI configs on'):tx('کانفیگ ترکیبی خاموش شد','Combo configs off'))}).catch(function(){})});
 if($('#poolAdd'))$('#poolAdd').addEventListener('click',function(){var nm=($('#poolName').value||'').trim(),ips=String($('#poolIps').value||'').split(/[\\s,;]+/).filter(Boolean);if(!nm||!ips.length){toast(tx('نام و حداقل یک آی‌پی لازم است','A name and at least one IP are needed'),true);return}poolsSave(poolUpsert(nm,ips.slice(0,100)),'✓ '+nm).then(function(){$('#poolName').value='';$('#poolIps').value=''})});
 function poolsList(){var box=$('#poolList');if(!box||!CFG||!CFG.settings)return;var P=CFG.settings.ipPools||[];box.innerHTML=P.length?P.map(function(p,i){return '<div><div class="hd">🗂 '+esc(p.name)+' <small>'+p.ips.length+' IP</small></div><div class="mono small dim" style="max-height:60px;overflow:hidden" dir="ltr">'+esc(p.ips.slice(0,4).join(' · '))+(p.ips.length>4?' …':'')+'</div><div class="row"><button class="btn sm" type="button" data-copy="'+esc(p.ips.join(String.fromCharCode(10)))+'">📋 '+esc(tx('کپی','Copy'))+'</button><button class="btn sm" type="button" data-pooldel="'+i+'">🗑 '+esc(tx('حذف','Delete'))+'</button></div></div>'}).join(''):'<div class="small dim">'+esc(tx('هنوز استخری نداری. بعد از اسکن، «ذخیره در استخر» را بزن یا از «افزودن استخر با آدرس» بساز.','No pools yet. After a scan press «Save as pool», or use «Add a pool by addresses».'))+'</div>'}
 document.addEventListener('click',async function(e){var b=e.target.closest('[data-pooldel]');if(!b)return;var P=(CFG.settings.ipPools||[]).slice(),i=+b.getAttribute('data-pooldel'),p=P[i];if(!p)return;if(!(await ask(tx('استخر «'+p.name+'» حذف شود؟','Delete pool «'+p.name+'»?'),{ok:tx('حذف','Delete')})))return;P.splice(i,1);poolsSave(P,'✓')});

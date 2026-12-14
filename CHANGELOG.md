@@ -4,6 +4,17 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta338] — 2026-12-13 (Panel 6.98.0)
+
+Owner: in-app app update never appeared; scanner country flags; optional Clean IP × SNI.
+
+### Fixed
+- **In-app app update:** `GitHubReleaseClient.latest()` used to trust the GitHub `/releases` list whenever it succeeded, so a newer `docs/latest-release.json` (beta337) was ignored while Latest was still beta336. The app now picks the **newer** of the list and the pointer.
+
+### Added
+- **Panel 6.98.0 scanner flags:** each scanned IP and SNI row shows the country flag and name (via `/api/geo`).
+- **Opt-in 🔗 IP×SNI configs:** address = clean IP, SNI and Host = scanned domain. Off unless the owner turns the switch on. Named apart from 💦 Clean IP, 🎯 ProxyIP, and 🧬 SNI.
+
 ## [1.10.0-beta337] — 2026-12-13 (Panel 6.97.0)
 
 Owner: users vanished after update; usage hidden without a quota; SNI scanner like the IP scanner.
