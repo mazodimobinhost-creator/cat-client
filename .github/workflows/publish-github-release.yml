@@ -1,0 +1,99 @@
+# Ship a GitHub Release from an Android build that already packaged APKs
+# but whose «Create GitHub Release» step failed (uploads / glob / size).
+name: Publish GitHub Release from artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Android workflow run that uploaded catclient-release-* artifacts
+        required: true
+      tag:
+        description: Release tag (v1.10.0-beta338)
+        required: true
+        default: v1.10.0-beta338
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download packaged release APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RUN_ID="${{ inputs.run_id }}"
+          TAG="${{ inputs.tag }}"
+          mkdir -p release
+          names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[].name')"
+          echo "artifacts:"
+          echo "$names"
+          rel="$(printf '%s\n' "$names" | grep -E '^catclient-release-' | head -n 1)"
+          dbg="$(printf '%s\n' "$names" | grep -E '^catclient-debug-' | head -n 1 || true)"
+          test -n "$rel"
+          gh run download "$RUN_ID" -n "$rel" -D release
+          if [[ -n "$dbg" ]]; then
+            mkdir -p debug-apks
+            gh run download "$RUN_ID" -n "$dbg" -D debug-apks || true
+          fi
+          ls -lh release debug-apks 2>/dev/null || ls -lh release
+          test -f release/SHA256SUMS
+          shopt -s nullglob
+          apks=(release/CatClient-V*.apk)
+          test "${#apks[@]}" -ge 3
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Attach panel worker + extras from this commit
+        run: |
+          set -euo pipefail
+          test -f dist-panel/catpanel.min.js
+          cp dist-panel/catpanel.min.js release/catclient.worker.js
+          cp app/src/main/assets/panels/catclient.wizard.js release/ || true
+          cp deploy-bot/worker.js release/cat-deploy-bot.worker.js || true
+          cp app/src/main/assets/vercel/panel-adapter.mjs release/cat-panel-adapter.mjs || true
+          if [[ -f release/SHA256SUMS ]]; then
+            grep -v '  catclient.worker.js$' release/SHA256SUMS > release/SHA256SUMS.tmp || true
+            sha256sum release/catclient.worker.js | awk '{print $1"  catclient.worker.js"}' >> release/SHA256SUMS.tmp
+            mv release/SHA256SUMS.tmp release/SHA256SUMS
+          fi
+          cat release/SHA256SUMS
+
+      - name: Create or update GitHub Release as Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          VERSION="${TAG#v}"
+          shopt -s nullglob
+          assets=(
+            release/CatClient-V*.apk
+            release/SHA256SUMS
+            release/catclient.worker.js
+          )
+          for extra in release/catclient.wizard.js release/cat-deploy-bot.worker.js release/cat-panel-adapter.mjs debug-apks/*.apk; do
+            [[ -f "$extra" ]] && assets+=("$extra")
+          done
+          notes="Cat Client **${TAG}** — signed APKs + panel ${VERSION}. SHA-256 in SHA256SUMS.
+
+**Install (most phones)**
+- CatClient-V${VERSION}-arm64-v8a.apk (64-bit)
+- CatClient-V${VERSION}-universal.apk if unsure
+
+Built from run ${{ inputs.run_id }} / ${GITHUB_SHA}."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+            rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true -f body="$notes" >/dev/null
+          else
+            gh release create "$TAG" "${assets[@]}" --latest --title "Cat Client ${TAG}" --notes "$notes"
+          fi
+          gh release view "$TAG"
+          echo "published $TAG as Latest"
