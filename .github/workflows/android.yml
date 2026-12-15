@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.ref }}
@@ -22,6 +23,54 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
+
+      - name: Publish beta338 from packaged artifacts
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RUN_ID="49424174487"
+          TAG="v1.10.0-beta338"
+          VERSION="${TAG#v}"
+          mkdir -p release
+          names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[].name')"
+          echo "$names"
+          rel="$(printf '%s\n' "$names" | grep -E '^catclient-release-' | head -n 1)"
+          test -n "$rel"
+          gh run download "$RUN_ID" -n "$rel" -D release
+          ls -lh release
+          test -f release/SHA256SUMS
+          shopt -s nullglob
+          apks=(release/CatClient-V*.apk)
+          test "${#apks[@]}" -ge 3
+          cp dist-panel/catpanel.min.js release/catclient.worker.js
+          grep -v '  catclient.worker.js$' release/SHA256SUMS > release/SHA256SUMS.tmp || true
+          sha256sum release/catclient.worker.js | awk '{print $1"  catclient.worker.js"}' >> release/SHA256SUMS.tmp
+          mv release/SHA256SUMS.tmp release/SHA256SUMS
+          assets=()
+          for f in release/CatClient-V*.apk release/SHA256SUMS release/catclient.worker.js; do
+            [[ -f "$f" ]] && assets+=("$f")
+          done
+          notes="Cat Client ${TAG} signed APKs plus panel 6.98.0."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --latest --title "Cat Client ${TAG}" --notes "$notes"
+          fi
+          batch=()
+          for f in "${assets[@]}"; do
+            batch+=("$f")
+            if [[ ${#batch[@]} -ge 3 ]]; then
+              gh release upload "$TAG" "${batch[@]}" --clobber
+              batch=()
+            fi
+          done
+          if [[ ${#batch[@]} -gt 0 ]]; then
+            gh release upload "$TAG" "${batch[@]}" --clobber
+          fi
+          rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true >/dev/null
+          gh release view "$TAG"
+          echo "published $TAG as Latest"
 
       - uses: actions/setup-java@v5
         with:
