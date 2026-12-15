@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.98.0', T.CAT_PANEL_VERSION === '6.98.0');
+  check('panel version is 6.98.1', T.CAT_PANEL_VERSION === '6.98.1');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
@@ -849,7 +849,27 @@ let user;
     check('combo uses clean IP as address and domain as SNI/Host',
       !!(one && one.addr === '104.16.1.1' && one.sni === 'time.is' && one.link.includes('sni=time.is') && one.link.includes('host=time.is')),
       one && one.link);
+    const stEmpty = T.normalizeSettings({
+      extraSnis: [], proxyIps: ['203.0.113.9:443'], ips: ['104.16.1.1'],
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false,
+      combineIpSni: true,
+    });
+    const comboEmpty = T.buildConfigEntries('h.example.workers.dev', ENV, stEmpty, MASTER, null, {}).entries
+      .filter((e) => String(e.name).includes('IP×SNI'));
+    check('empty 🧬 extraSnis still emits 🔗 from the default SNI pool',
+      comboEmpty.length > 0 && comboEmpty.every((e) => e.addr === '104.16.1.1' && T.DEFAULT_SNI_POOL.includes(e.sni)),
+      JSON.stringify(comboEmpty.map((e) => e.name + '@' + e.sni).slice(0, 8)));
+    const stLim = T.normalizeSettings({
+      extraSnis: ['time.is'], proxyIps: ['203.0.113.9:443'], ips: ['104.16.1.1'],
+      useDefaults: false, includeHost: true, tlsPorts: [443], plainEnabled: false,
+    });
+    const namesLim = T.buildConfigEntries('h.example.workers.dev', ENV, Object.assign({}, stLim, { combineIpSni: true }), MASTER, null, { limit: 24 }).entries.map((e) => e.name);
+    check('builder ?limit=24 still emits 🔗, not 🧬',
+      namesLim.some((n) => n.includes('IP×SNI')) && !namesLim.some((n) => n.includes('🧬')),
+      JSON.stringify(namesLim.slice(0, 12)));
   }
+  check('SNI scanner Start hunts an empty list like Cloudflare ranges',
+    html.includes('function ssPool') && html.includes('if(!out.length){out=ssPool()') && html.includes('id="ssStart"'));
   check('6.87.0 compiles panelPage at isolate startup so a cold GET is not Error 1102',
     readFileSync(workerPath, 'utf8').includes('warmup.workers.dev'));
   check('6.90.0 keeps a compiled panelPage shell and fills only host/uuid',

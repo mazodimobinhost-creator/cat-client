@@ -4,6 +4,15 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta339] — 2026-12-14 (Panel 6.98.1)
+
+Owner: empty SNI scanner refused to start; Clean-IP × SNI needed a typed 🧬 list.
+
+### Fixed
+- **SNI scanner hunts like the IP scanner:** Start with an empty list fills Cloudflare-fronted hosts and tests them. No typing.
+- **🔗 IP×SNI without extraSnis:** the combo switch uses the built-in SNI pool when the 🧬 list is still empty.
+- **Builder `?limit=24`:** 🔗 IP×SNI rides the builder limit (only a real pin of 1–2 leaves it out). 🧬 still stays off limited links (SNI ≠ Host on the worker name).
+
 ## [1.10.0-beta338] — 2026-12-13 (Panel 6.98.0)
 
 Owner: in-app app update never appeared; scanner country flags; optional Clean IP × SNI.

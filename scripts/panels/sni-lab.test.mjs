@@ -170,6 +170,9 @@ console.log('\nSNI Lab — live SNI testing (panel 6.67.4)\n');
   ok('the scan page carries an SNI scanner like the IP scanner (ping / select / inject)',
     page.includes('id="sniScanCard"') && page.includes('id="ssStart"') && page.includes('id="ssToPanel"'),
     'sni scanner markup missing');
+  ok('empty SNI list hunts the pool on Start (no typing)',
+    page.includes('function ssPool') && page.includes('if(!out.length){out=ssPool()') && page.includes('id="ssStart"'),
+    'ssPool auto-hunt missing');
   ok('…with both button labels and the hint in the panel language',
     page.includes('آزمایشگاه SNI') && page.includes('تست از شبکهٔ من') && page.includes('بررسی لبه'),
     'persian labels missing');

@@ -1185,13 +1185,13 @@
     <string name="multi_location_applied">%1$s فعال شد: %2$d IP، بهترین اول</string>
     <string name="multi_location_empty">در این کشور IP سالمی نیست</string>
     <string name="sni_scanner_title">اسکنر SNI</string>
-    <string name="sni_scanner_desc">هر SNI را با handshake واقعی TLS روی یک IP تست می‌کند و بر اساس تأخیر مرتب می‌کند. روی نتیجه بزن تا SNI اسکنر شود.</string>
+    <string name="sni_scanner_desc">مثل اسکنر آی‌پی: «اسکن» را بزن — خودش SNIهای کلادفلری را می‌آورد و با TLS واقعی تست می‌کند. چیزی ننویس. روی نتیجه بزن تا استفاده شود.</string>
     <string name="sni_scanner_target">IP هدف</string>
-    <string name="sni_scanner_target_hint">IP برای تست</string>
-    <string name="sni_scanner_list">SNIها (هر خط یکی)</string>
-    <string name="sni_scanner_list_hint">example.com</string>
+    <string name="sni_scanner_target_hint">خالی = آخرین آی‌پی تمیز</string>
+    <string name="sni_scanner_list">SNIها (خالی = استخر خودکار)</string>
+    <string name="sni_scanner_list_hint">خالی بگذار تا خودش بگردد</string>
     <string name="sni_scanner_run">اسکن SNIها</string>
-    <string name="sni_scanner_no_target">IP هدف را وارد کن</string>
+    <string name="sni_scanner_no_target">هنوز آی‌پی هدف نیست — اول اسکنر آی‌پی را بزن</string>
     <string name="sni_scanner_progress">در حال تست %1$d / %2$d…</string>
     <string name="sni_scanner_done">%1$d از %2$d SNI کار می‌کند</string>
     <string name="sni_scanner_applied">SNI روی %1$s تنظیم شد</string>

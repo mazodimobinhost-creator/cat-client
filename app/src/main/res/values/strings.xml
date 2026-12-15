@@ -1186,13 +1186,13 @@
     <string name="multi_location_applied">%1$s active: %2$d IPs, best first</string>
     <string name="multi_location_empty">No healthy IPs in that country</string>
     <string name="sni_scanner_title">SNI scanner</string>
-    <string name="sni_scanner_desc">Tests every SNI against one IP with a real TLS handshake and ranks them by latency. Tap a result to make it the scanner SNI.</string>
+    <string name="sni_scanner_desc">Like the IP scanner: press Scan — it fills Cloudflare-fronted SNIs and tests each with a real TLS handshake. Do not type hosts. Tap a result to use it.</string>
     <string name="sni_scanner_target">Target IP</string>
-    <string name="sni_scanner_target_hint">IP to test against</string>
-    <string name="sni_scanner_list">SNIs (one per line)</string>
-    <string name="sni_scanner_list_hint">example.com</string>
+    <string name="sni_scanner_target_hint">Empty = last clean IP</string>
+    <string name="sni_scanner_list">SNIs (empty = auto pool)</string>
+    <string name="sni_scanner_list_hint">Leave empty — it hunts SNIs itself</string>
     <string name="sni_scanner_run">Scan SNIs</string>
-    <string name="sni_scanner_no_target">Enter a target IP</string>
+    <string name="sni_scanner_no_target">No target IP yet — run the IP scanner first</string>
     <string name="sni_scanner_progress">Testing %1$d / %2$d…</string>
     <string name="sni_scanner_done">%1$d of %2$d SNIs work</string>
     <string name="sni_scanner_applied">SNI set to %1$s</string>

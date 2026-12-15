@@ -1851,7 +1851,7 @@ internal fun MainActivity.buildSniScannerCard(): View {
         setPaddingRelative(dp(16), dp(12), dp(16), dp(12))
         setTextColor(TEXT_PRIMARY); setHintTextColor(TEXT_SECONDARY)
         setHint(getString(R.string.sni_scanner_list_hint))
-        setText((detectPanelSnisFromSubscriptions() + IpScanner.RECOMMENDED_SNIS).distinct().joinToString("\n"))
+        setText(huntedScannerSnis().joinToString("\n"))
     }
     card.addView(scannerFieldLayout(getString(R.string.sni_scanner_list), listInput), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
     val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_LOCALE; setPadding(dp(8), dp(6), dp(8), 0) }
@@ -1868,9 +1868,17 @@ internal fun MainActivity.buildSniScannerCard(): View {
     }
     run.setOnClickListener {
         if (running) return@setOnClickListener
-        val target = targetInput.text?.toString()?.trim().orEmpty()
+        var target = targetInput.text?.toString()?.trim().orEmpty()
+        if (target.isBlank()) {
+            target = sniScannerFallbackTarget()
+            if (target.isNotBlank()) targetInput.setText(target)
+        }
         if (target.isBlank()) { Toast.makeText(this, R.string.sni_scanner_no_target, Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-        val snis = listInput.text?.toString().orEmpty().split('\n', ',', ' ', ';').map { it.trim().lowercase().removePrefix("https://").trimEnd('/') }.filter { it.contains('.') }.distinct()
+        var snis = listInput.text?.toString().orEmpty().split('\n', ',', ' ', ';').map { it.trim().lowercase().removePrefix("https://").trimEnd('/') }.filter { it.contains('.') && '/' !in it }.distinct()
+        if (snis.isEmpty()) {
+            snis = huntedScannerSnis()
+            if (snis.isNotEmpty()) listInput.setText(snis.joinToString("\n"))
+        }
         if (snis.isEmpty()) return@setOnClickListener
         running = true; run.isEnabled = false; results.removeAllViews()
         val port = scannerPortPreference()
@@ -2545,10 +2553,24 @@ internal fun MainActivity.scannerFieldLayout(hint: String, input: TextInputEditT
         addView(input)
     }
 
-internal fun MainActivity.recommendedScannerSnis(): List<String> = buildList {
+internal fun MainActivity.recommendedScannerSnis(): List<String> = huntedScannerSnis().take(8)
+
+/** Full hunt pool for the SNI scanner — same idea as Cloudflare ranges on Start. */
+internal fun MainActivity.huntedScannerSnis(): List<String> = buildList {
     addAll(detectPanelSnisFromSubscriptions())
-    addAll(IpScanner.RECOMMENDED_SNIS)
-}.map(String::lowercase).filter { it.isNotBlank() }.distinct().take(8)
+    addAll(IpScanner.RECOMMENDED_SNIS.filter { it.contains('.') && '/' !in it })
+}.map(String::lowercase).filter { it.isNotBlank() }.distinct().take(40)
+
+internal fun MainActivity.sniScannerFallbackTarget(): String {
+    val candidates = buildList {
+        addAll(frontingIps)
+        addAll(IpHealthStore(this@sniScannerFallbackTarget).entries().map { it.authority })
+        addAll(scannerResults.filter { it.tlsOk }.map { it.ip })
+    }
+    return candidates.firstNotNullOfOrNull { raw ->
+        IpScanner.parseManualTarget(raw).first.trim().takeIf { it.isNotBlank() }
+    }.orEmpty()
+}
 
 internal fun MainActivity.scannerSniPreference(): String {
     val saved = getSharedPreferences(SCANNER_PREFERENCES, Context.MODE_PRIVATE)
