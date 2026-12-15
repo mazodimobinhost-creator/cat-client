@@ -1,18 +1,11 @@
-# Ship a GitHub Release from an Android build that already packaged APKs
-# but whose Create GitHub Release step failed (uploads / glob / size).
-# GitHub only registers workflow_dispatch when the file also has a push trigger
-# (a dispatch-only file was listed by path and rejected 422).
+# Ship GitHub Latest from an Android run that already packaged APKs.
 name: Publish GitHub Release from artifacts
 
 on:
-  push:
-    branches: [arena/c5b36768-cat-client]
-    paths:
-      - '.github/workflows/publish-github-release.yml'
   workflow_dispatch:
     inputs:
       run_id:
-        description: Android workflow run that uploaded catclient-release artifacts
+        description: Android run id
         required: true
         type: string
       tag:
@@ -20,6 +13,10 @@ on:
         required: true
         type: string
         default: v1.10.0-beta338
+  push:
+    branches: [arena/c5b36768-cat-client]
+    paths:
+      - '.github/workflows/publish-github-release.yml'
 
 permissions:
   contents: write
@@ -27,7 +24,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          RUN_ID="${{ inputs.run_id }}"
+          RUN_ID="${{ github.event.inputs.run_id }}"
           mkdir -p release
           names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[].name')"
           echo "artifacts:"
@@ -57,7 +54,7 @@ jobs:
           apks=(release/CatClient-V*.apk)
           test "${#apks[@]}" -ge 3
 
-      - name: Attach panel worker + extras from this commit
+      - name: Attach panel worker from this commit
         run: |
           set -euo pipefail
           test -f dist-panel/catpanel.min.js
@@ -72,37 +69,31 @@ jobs:
           fi
           cat release/SHA256SUMS
 
-      - name: Create or update GitHub Release as Latest
+      - name: Create GitHub Release as Latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="${{ inputs.tag }}"
+          TAG="${{ github.event.inputs.tag }}"
+          test -n "$TAG"
           VERSION="${TAG#v}"
           shopt -s nullglob
-          assets=(
-            release/CatClient-V*.apk
-            release/SHA256SUMS
-            release/catclient.worker.js
-          )
-          for extra in release/catclient.wizard.js release/cat-deploy-bot.worker.js release/cat-panel-adapter.mjs debug-apks/*.apk; do
-            [[ -f "$extra" ]] && assets+=("$extra")
+          assets=()
+          for f in release/CatClient-V*.apk release/SHA256SUMS release/catclient.worker.js release/catclient.wizard.js release/cat-deploy-bot.worker.js release/cat-panel-adapter.mjs debug-apks/*.apk; do
+            [[ -f "$f" ]] && assets+=("$f")
           done
-          notes="Cat Client **${TAG}** — signed APKs + panel ${VERSION}. SHA-256 in SHA256SUMS.
+          test "${#assets[@]}" -ge 4
+          notes="Cat Client ${TAG} signed APKs plus panel. SHA-256 in SHA256SUMS.
 
-**Install (most phones)**
+Install (most phones)
 - CatClient-V${VERSION}-arm64-v8a.apk (64-bit)
 - CatClient-V${VERSION}-universal.apk if unsure
 
-Built from run ${{ inputs.run_id }} / ${GITHUB_SHA}."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[@]}" --clobber
-            rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true -f body="$notes" >/dev/null
-          else
+Built from run ${{ github.event.inputs.run_id }} / ${GITHUB_SHA}."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
             ok=0
             for attempt in 1 2 3; do
-              if gh release create "$TAG" "${assets[@]}" --latest --title "Cat Client ${TAG}" --notes "$notes"; then
+              if gh release create "$TAG" --latest --title "Cat Client ${TAG}" --notes "$notes"; then
                 ok=1
                 break
               fi
@@ -111,5 +102,18 @@ Built from run ${{ inputs.run_id }} / ${GITHUB_SHA}."
             done
             test "$ok" -eq 1
           fi
+          batch=()
+          for f in "${assets[@]}"; do
+            batch+=("$f")
+            if [[ ${#batch[@]} -ge 3 ]]; then
+              gh release upload "$TAG" "${batch[@]}" --clobber
+              batch=()
+            fi
+          done
+          if [[ ${#batch[@]} -gt 0 ]]; then
+            gh release upload "$TAG" "${batch[@]}" --clobber
+          fi
+          rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true >/dev/null
           gh release view "$TAG"
           echo "published $TAG as Latest"

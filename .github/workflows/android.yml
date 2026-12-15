@@ -957,10 +957,18 @@ jobs:
           )
           # Google-Doc bundle(s), if present in this branch's docs/
           for d in docs/CatPanel-*-GoogleDoc.docx; do [[ -e "$d" ]] && release_assets+=("$d"); done
-          echo "release assets (${#release_assets[@]}):"
-          ls -lh "${release_assets[@]}"
-          test "${#release_assets[@]}" -ge 8
-          notes="Cat Client **v${APP_VERSION}** (versionCode ${APP_CODE}) — every APK passes apksigner verify + zipalign before publish; SHA-256 in SHA256SUMS.\n\n**Install (most phones)**\n- CatClient-V${APP_VERSION}-arm64-v8a.apk (64-bit)\n- CatClient-V${APP_VERSION}-universal.apk if unsure (large file)\n- Wrong file for your device? Android shows 'app not installed' — take universal.\n- 'package conflicts'? Uninstall the old build from ALL profiles, then retry.\n- Corrupted download? Re-fetch via a mirror: prefix the download URL with https://ghproxy.net/\n\nBuilt from ${GITHUB_SHA}."
+          existing=()
+          for f in "${release_assets[@]}"; do
+            if [[ -f "$f" ]]; then
+              existing+=("$f")
+            else
+              echo "skip missing $f"
+            fi
+          done
+          echo "release assets (${#existing[@]}):"
+          ls -lh "${existing[@]}"
+          test "${#existing[@]}" -ge 8
+          notes="Cat Client **v${APP_VERSION}** (versionCode ${APP_CODE}) — every APK passes apksigner verify + zipalign before publish; SHA-256 in SHA256SUMS.\\n\\n**Install (most phones)**\\n- CatClient-V${APP_VERSION}-arm64-v8a.apk (64-bit)\\n- CatClient-V${APP_VERSION}-universal.apk if unsure (large file)\\n- Wrong file for your device? Android shows 'app not installed' — take universal.\\n- 'package conflicts'? Uninstall the old build from ALL profiles, then retry.\\n- Corrupted download? Re-fetch via a mirror: prefix the download URL with https://ghproxy.net/\\n\\nBuilt from ${GITHUB_SHA}."
           if [[ -f "$release_dir/SHA256SUMS" ]]; then
             {
               echo "### Release SHA256SUMS (${TAG} @ ${GITHUB_SHA:0:7})"
@@ -969,25 +977,15 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${release_assets[@]}" --clobber
-            rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '.id' || true)"
-            if [[ -n "$rel_id" ]]; then
-              if [[ "$APP_VERSION" == *-beta* && "$BETA113_DEVICE_SIGNOFF" != "true" ]]; then
-                notes="⚠️ PRE-RELEASE CANDIDATE — physical-device and live Cloudflare E2E sign-off pending.\n\n${notes}"
-              fi
-              # Never mark Cat betas as GitHub pre-releases: /releases/latest 404s
-              # when every tag is prerelease, so the in-app updater cannot see them.
-              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true -f body="$(printf '%b' "$notes")" >/dev/null || true
-            fi
-          else
-            release_flags=(--latest)
-            if [[ "$APP_VERSION" == *-beta* && "$BETA113_DEVICE_SIGNOFF" != "true" ]]; then
-              notes="⚠️ PRE-RELEASE CANDIDATE — physical-device and live Cloudflare E2E sign-off pending.\n\n${notes}"
-            fi
+          if [[ "$APP_VERSION" == *-beta* && "$BETA113_DEVICE_SIGNOFF" != "true" ]]; then
+            notes="PRE-RELEASE CANDIDATE — physical-device and live Cloudflare E2E sign-off pending.\\n\\n${notes}"
+          fi
+          # Create the tag/release with no binaries first. One 1GB argv to
+          # `gh release create` is what failed beta338 (runs 49420860162, 49421561709).
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
             ok=0
             for attempt in 1 2 3; do
-              if gh release create "$TAG" "${release_assets[@]}" "${release_flags[@]}" --title "Cat Client v${APP_VERSION} ($TAG)" --notes "$notes"; then
+              if gh release create "$TAG" --latest --title "Cat Client v${APP_VERSION} ($TAG)" --notes "$notes"; then
                 ok=1
                 break
               fi
@@ -995,4 +993,21 @@ jobs:
               sleep $((attempt * 8))
             done
             test "$ok" -eq 1
+          fi
+          batch=()
+          for f in "${existing[@]}"; do
+            batch+=("$f")
+            if [[ ${#batch[@]} -ge 3 ]]; then
+              gh release upload "$TAG" "${batch[@]}" --clobber
+              batch=()
+            fi
+          done
+          if [[ ${#batch[@]} -gt 0 ]]; then
+            gh release upload "$TAG" "${batch[@]}" --clobber
+          fi
+          rel_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '.id' || true)"
+          if [[ -n "$rel_id" ]]; then
+            # Never mark Cat betas as GitHub pre-releases: /releases/latest 404s
+            # when every tag is prerelease, so the in-app updater cannot see them.
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${rel_id}" -F prerelease=false -F make_latest=true -f body="$(printf '%b' "$notes")" >/dev/null || true
           fi
