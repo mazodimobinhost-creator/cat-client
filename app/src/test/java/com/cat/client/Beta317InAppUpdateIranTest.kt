@@ -31,10 +31,10 @@ class Beta317InAppUpdateIranTest {
         val pointer = listOf(File("docs/latest-release.json"), File("../docs/latest-release.json"))
             .first { it.isFile }.readText()
         val parsed = GitHubReleaseClient.parseLatestPointer(pointer, ApkVariant.Arm64V8a)
-        assertEquals("v1.10.0-beta338", parsed.version)
+        assertEquals("v1.10.0-beta339", parsed.version)
         assertTrue(parsed.downloadable)
         assertEquals(
-            "https://github.com/mazodimobinhost-creator/cat-client/releases/download/v1.10.0-beta338/CatClient-V1.10.0-beta338-arm64-v8a.apk",
+            "https://github.com/mazodimobinhost-creator/cat-client/releases/download/v1.10.0-beta339/CatClient-V1.10.0-beta339-arm64-v8a.apk",
             parsed.apk!!.url,
         )
         val src = src("AppUpdate.kt")
