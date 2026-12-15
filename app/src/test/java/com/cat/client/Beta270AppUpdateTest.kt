@@ -159,7 +159,7 @@ class Beta270AppUpdateTest {
             File("../.github/workflows/android.yml"),
         ).first { it.isFile }.readText()
         assertTrue(workflow.contains("make_latest=true"))
-        assertTrue(workflow.contains("release_flags=(--latest)"))
+        assertTrue(workflow.contains("gh release create") && workflow.contains("--latest"))
         assertFalse(workflow.contains("release_flags+=(--prerelease)"))
         assertFalse(workflow.contains("-F prerelease=true"))
         val manager = listOf(

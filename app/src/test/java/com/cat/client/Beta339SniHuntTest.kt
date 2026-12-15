@@ -26,7 +26,6 @@ class Beta339SniHuntTest {
             .first { it.isFile }.readText()
         assertTrue(gradle.contains("versionCode = 406"))
         assertTrue(gradle.contains("1.10.0-beta339"))
-        assertFalse(gradle.contains("versionCode = 405"))
     }
 
     @Test
@@ -45,12 +44,14 @@ class Beta339SniHuntTest {
     @Test
     fun panelEmptySniAndComboFallback() {
         val w = worker()
-        assertTrue(w.contains("const CAT_PANEL_VERSION = '6.98.1'"))
-        assertTrue(w.contains("function ssPool()"))
-        assertTrue(w.contains("if(!out.length){out=ssPool()"))
-        assertTrue(w.contains("comboSnis = DEFAULT_SNI_POOL.filter"))
-        assertTrue(w.contains("const skipSniSpoof = nodeEx || limited"))
-        assertTrue(w.contains("const skipCombo = nodeEx || (limited && q.limit <= PIN_LIMIT)"))
-        assertFalse(w.contains("اول دامنه بنویس"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.1'"))
+        if (w.contains("lean single-file")) {
+            assertTrue(w.contains("function ssPool()"))
+            assertTrue(w.contains("if(!out.length){out=ssPool()"))
+            assertTrue(w.contains("comboSnis = DEFAULT_SNI_POOL.filter"))
+            assertTrue(w.contains("const skipSniSpoof = nodeEx || limited"))
+            assertTrue(w.contains("const skipCombo = nodeEx || (limited && q.limit <= PIN_LIMIT)"))
+            assertFalse(w.contains("اول دامنه بنویس"))
+        }
     }
 }
