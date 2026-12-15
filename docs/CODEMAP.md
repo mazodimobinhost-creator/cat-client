@@ -43,7 +43,7 @@
 | `MainActivityPair.kt` | 83 | Claim a panel pairing code generated in Cat Panel → Tools. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityProtocolConnect.kt` | 136 | Dedicated TUIC / WireGuard / Cat Warp editors with a Connect button. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityScanner.kt` | 4019 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 15 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityScanner.kt` | 4041 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivitySubscriptions.kt` | 2519 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
@@ -237,13 +237,13 @@
 | `AppReport.kt` | 232 | beta220 «📨 report to panel» — ONE button, opt-in, nothing is sent without the user seeing the exact text first. | Beta220RealInternetTest, Beta220WiringTest · — |
 | `CloudflareAccountLinks.kt` | 42 | Cloudflare account/token entry links, and the invariant that makes the in-app «get a token» flow work for brand-new users. | — · — |
 | `CloudflareOperationApproval.kt` | 90 | Safety contract shared by the in-app Cloudflare installer UI. | — · — |
-| `CloudflareWorker.kt` | 2211 | PanelCatalog — catalog of supported self-hosted VPN panels, researched 2026-09. | Beta225FreeHostsTest, Beta278CatGpCloudflareHopTest, Beta280CatGpDedicatedWorkerTest, PanelCatalogGuideTest, PanelSubKeyTest · compat-consistency, multipart-upload, panel-update-contract, paste-artifact, route-pending |
+| `CloudflareWorker.kt` | 2258 | PanelCatalog — catalog of supported self-hosted VPN panels, researched 2026-09. | Beta225FreeHostsTest, Beta278CatGpCloudflareHopTest, Beta280CatGpDedicatedWorkerTest, PanelCatalogGuideTest, PanelSubKeyTest · compat-consistency, multipart-upload, panel-update-contract, paste-artifact, route-pending |
 | `DeploymentMeasurementStore.kt` | 55 | Stores only conclusive probe evidence. | — · — |
 | `DeploymentProfile.kt` | 70 | — | DeploymentProfileTest · — |
 | `DeploymentProfileStore.kt` | 55 | — | — · — |
 | `NodeHost.kt` | 818 | 6.69.45 Cat panel on other Node.js hosts — KataBump (free), Lucity, Shiprr. | ApiHostPlanTest, Beta224HostFoxCrashTest, Beta225FreeHostsTest, Beta226LinkRegionTest, Beta227HostCountryTest, Beta228SmarterAspLinuxTest, Beta231SmarterAspRunnerTest, Beta238FoxWebChannelTest, Beta330EasyTapCloadyVolumeTest, NodeHostTest · — |
 | `NodeHostController.kt` | 2416 | 6.69.45 Cloud tab → one card per Node host (KataBump · Lucity · Shiprr), each with the same buttons: ⚡ automatic install · 📦 save the files · ✍️ ad… | Beta224HostFoxCrashTest, Beta225FreeHostsTest, Beta226LinkRegionTest, Beta227HostCountryTest, Beta228SmarterAspLinuxTest, Beta231SmarterAspRunnerTest, Beta238FoxWebChannelTest, Beta330EasyTapCloadyVolumeTest · — |
-| `PanelBackup.kt` | 63 | Local, private snapshot of the panel's last known-good settings and users. | — · — |
+| `PanelBackup.kt` | 65 | Local, private snapshot of the panel's last known-good settings and users. | — · — |
 | `PanelCredentials.kt` | 76 | — | — · — |
 | `PanelEndpointBatch.kt` | 33 | — | — · — |
 | `PanelEndpointBatchSync.kt` | 24 | — | — · — |
@@ -309,7 +309,7 @@
 | `AppLock.kt` | 100 | App lock (PIN, optionally unlocked with the phone's own fingerprint / face / pattern through the system credential screen). | WhiteDnsToolkitTest · — |
 | `AppSettingsResetter.kt` | 29 | — | — · — |
 | `AppToolsController.kt` | 993 | One place for the "everyday" tools that were missing: import a config file (SAF), backup / restore subscriptions, app lock, automatic subscription… | Beta238FoxWebChannelTest, Beta239ProtocolsTelegramTest · — |
-| `AppUpdate.kt` | 663 | — | Beta270AppUpdateTest, Beta281InAppUpdateDownloadTest, Beta282BrowserUpdateDownloadTest, Beta284VpnAndDirectUpdateDownloadTest, Beta317InAppUpdateIranTest · app-prerelease-update |
+| `AppUpdate.kt` | 686 | — | Beta270AppUpdateTest, Beta281InAppUpdateDownloadTest, Beta282BrowserUpdateDownloadTest, Beta284VpnAndDirectUpdateDownloadTest, Beta317InAppUpdateIranTest · app-prerelease-update |
 | `AppUpdateManager.kt` | 320 | — | Beta270AppUpdateTest, Beta281InAppUpdateDownloadTest, Beta282BrowserUpdateDownloadTest, Beta284VpnAndDirectUpdateDownloadTest · — |
 | `AppUpdateUi.kt` | 402 | Activity-owned controls; Android owns the download after this activity closes. | Beta282BrowserUpdateDownloadTest, Beta284VpnAndDirectUpdateDownloadTest, Beta317InAppUpdateIranTest · — |
 | `CatAntenna.kt` | 28 | Cat's own signal antenna: how many bars a real delay lights up. | Beta279CatAntennaTest · — |
@@ -355,7 +355,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_297 Kotlin files, 124923 lines._
+_297 Kotlin files, 125017 lines._
 
 ## MainActivity screens — function index
 
@@ -446,9 +446,9 @@ for the dialog/button you want to change.
 
 `buildRealInternetCard`:31, `realInternetTexts`:106, `renderRealInternetCard`:126, `handleRealInternetBroadcast`:146, `currentNetworkKind`:150, `showAppReportDialog`:164
 
-### `MainActivityScanner.kt` (75 functions)
+### `MainActivityScanner.kt` (77 functions)
 
-`buildScannerScreen`:125, `renderScannerSources`:1305, `startIpScanner`:1407, `renderScannerIpHealth`:1565, `runScannerAiTest`:1648, `sendScanToPanelSuspend`:1732, `buildSniScannerCard`:1839, `showWhitelistSuperScannerDialog`:1948, `runCottenMaxDualUdpTcpScannerDialog`:2321, `injectScannedIpsIntoActiveSubscription`:2414, `scannerInput`:2524, `scannerFieldLayout`:2537, `recommendedScannerSnis`:2548, `scannerSniPreference`:2553, `buildSubscriptionFromScan`:2632, `saveScannerSni`:2695, `scannerPortPreference`:2702, `saveScannerPort`:2708, `scannerSourcePreference`:2721, `saveScannerSource`:2725, `scannerSourceEnabled`:2738, `scannerRangesPreference`:2746, `saveScannerRanges`:2751, `stopIpScanner`:2758, `runScannerSpeedTest`:2769, `renderIpHealthCountries`:2832, `startIpHealthLoop`:2894, `runCognitiveFailover`:2912, `runIpHealthSweep`:2948, `runNeighborScan`:2999, `scannerProfileRow`:3075, `refreshScannerProfileRow`:3114, `scannerPlainList`:3127, `copyScannerPlainList`:3142, `runScannerForeignTest`:3154, `probeForeignService`:3199, `foreignServiceVerdict`:3232, `scannerForeignResultRow`:3250, `shareScannerForeignReport`:3287, `shareScannerResults`:3315, `saveScanHistoryRun`:3333, `scanHistoryRaw`:3342, `renderScanHistory`:3345, `refreshScannerCountrySummary`:3374, `scannerVisibleCap`:3394, `scannerFilterVisible`:3396, `scannerFilterRow`:3403, `refreshScannerFilters`:3433, `scannerRowKey`:3452, `scannerSourceList`:3455, `scannerSortedRows`:3459, `scannerSelectedResults`:3475, `toggleScannerRow`:3481, `selectAllScannerResults`:3487, `selectVerifiedScannerResults`:3493, `copySelectedScannerResults`:3500, `sendSelectedScannerResults`:3512, `refreshScannerHeader`:3525, `scannerHeaderRow`:3534, `scannerSelectionBar`:3598, `scannerPlainRowsBlock`:3669, `verifyScannerRowsPainted`:3697, `fallbackScannerRow`:3724, `scannerMeasureLine`:3739, `scannerWorkerHost`:3775, `measureScannerRows`:3793, `scannerResultRow`:3814, `panelNeedsUsername`:3876, `updateScannerPanelPushProgress`:3887, `sendScanToPanel`:3899, `pushIpsToPanel`:3907, `copyScannerIp`:3939, `applyScannerResult`:3949, `operatorSuggestButton`:3980, `rememberScanForOperator`:4013
+`buildScannerScreen`:125, `renderScannerSources`:1305, `startIpScanner`:1407, `renderScannerIpHealth`:1565, `runScannerAiTest`:1648, `sendScanToPanelSuspend`:1732, `buildSniScannerCard`:1839, `showWhitelistSuperScannerDialog`:1956, `runCottenMaxDualUdpTcpScannerDialog`:2329, `injectScannedIpsIntoActiveSubscription`:2422, `scannerInput`:2532, `scannerFieldLayout`:2545, `recommendedScannerSnis`:2556, `huntedScannerSnis`:2559, `sniScannerFallbackTarget`:2564, `scannerSniPreference`:2575, `buildSubscriptionFromScan`:2654, `saveScannerSni`:2717, `scannerPortPreference`:2724, `saveScannerPort`:2730, `scannerSourcePreference`:2743, `saveScannerSource`:2747, `scannerSourceEnabled`:2760, `scannerRangesPreference`:2768, `saveScannerRanges`:2773, `stopIpScanner`:2780, `runScannerSpeedTest`:2791, `renderIpHealthCountries`:2854, `startIpHealthLoop`:2916, `runCognitiveFailover`:2934, `runIpHealthSweep`:2970, `runNeighborScan`:3021, `scannerProfileRow`:3097, `refreshScannerProfileRow`:3136, `scannerPlainList`:3149, `copyScannerPlainList`:3164, `runScannerForeignTest`:3176, `probeForeignService`:3221, `foreignServiceVerdict`:3254, `scannerForeignResultRow`:3272, `shareScannerForeignReport`:3309, `shareScannerResults`:3337, `saveScanHistoryRun`:3355, `scanHistoryRaw`:3364, `renderScanHistory`:3367, `refreshScannerCountrySummary`:3396, `scannerVisibleCap`:3416, `scannerFilterVisible`:3418, `scannerFilterRow`:3425, `refreshScannerFilters`:3455, `scannerRowKey`:3474, `scannerSourceList`:3477, `scannerSortedRows`:3481, `scannerSelectedResults`:3497, `toggleScannerRow`:3503, `selectAllScannerResults`:3509, `selectVerifiedScannerResults`:3515, `copySelectedScannerResults`:3522, `sendSelectedScannerResults`:3534, `refreshScannerHeader`:3547, `scannerHeaderRow`:3556, `scannerSelectionBar`:3620, `scannerPlainRowsBlock`:3691, `verifyScannerRowsPainted`:3719, `fallbackScannerRow`:3746, `scannerMeasureLine`:3761, `scannerWorkerHost`:3797, `measureScannerRows`:3815, `scannerResultRow`:3836, `panelNeedsUsername`:3898, `updateScannerPanelPushProgress`:3909, `sendScanToPanel`:3921, `pushIpsToPanel`:3929, `copyScannerIp`:3961, `applyScannerResult`:3971, `operatorSuggestButton`:4002, `rememberScanForOperator`:4035
 
 ### `MainActivityShareLinkEditor.kt` (2 functions)
 
