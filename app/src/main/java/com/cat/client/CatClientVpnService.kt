@@ -3285,6 +3285,13 @@ class CatClientVpnService : VpnService() {
             }
 
             // 4. Local Anti-DPI SNI Record Splitter forwarder (for "🪄 تعمیرشده خودکار" configs)
+            // 4b. DialMode: wrap remaining *.pages.dev TLS proxies that were not rewritten at import.
+            PagesDialModeYaml.rewrite(yaml).let { next ->
+                if (next != yaml) {
+                    yaml = next
+                    modified = true
+                }
+            }
             val sniFwdRegex = Regex("""sni-fwd-target\s*:\s*['"]?([^'"\r\n]+)['"]?""")
             sniFwdRegex.findAll(yaml).toList().forEach { match ->
                 val rawTarget = match.groupValues[1].trim()

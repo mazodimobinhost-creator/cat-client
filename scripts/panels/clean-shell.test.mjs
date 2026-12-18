@@ -67,6 +67,7 @@ check('status shows the user name + active pill', sh.includes('mina') && sh.incl
 check('status shows 4 formats (Base64 / sing-box / Xray JSON / Clash Meta)', (sh.match(/class="lc"/g) || []).length >= 4 && ['Base64', 'sing-box', 'Xray JSON', 'Clash Meta'].every((x) => sh.includes(x)));
 check('status keeps carrier links (MCI IPv6 / Irancell F&F)', sh.includes('fw=mci-ipv6') && sh.includes('fw=irancell-ff'));
 check('status has separate MCI/Irancell IP-pool links', sh.includes('op=mci') && sh.includes('op=irancell'));
+check('status has DialMode and dual-stack links', sh.includes('dial=1') && sh.includes('fam=dual'));
 check('panel has Custom CDN and operator pool fields', page.includes('id="cdn_fastly_host"') && page.includes('id="opMciIps"') && page.includes('id="opIrIps"'));
 check('status has stats: quota 5 GB, devices 2, days', sh.includes('5.00 GB') && sh.includes('>2<') && /10 روز مانده|10 days left|9 روز مانده/.test(sh));
 check('status has per-config list + copy all + dark toggle', sh.includes('id="cfgs"') && sh.includes('id="cpAll"') && sh.includes('id="dk"'));

@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta341] — 2026-12-18 (Panel 6.98.4)
+
+Owner: DialMode for pages.dev without a custom domain; dual-stack IPv4+IPv6 subs.
+
+### Added
+- **Panel 6.98.4 DialMode:** `?dial=1` emits TLS-only configs tagged `🎭 Dial` with SNI = Host. Cat Client sends a decoy ClientHello (`chatgpt.com`) then the real pages.dev handshake, so `*.pages.dev` works without a custom domain (not applied to Shadowsocks or plain ports).
+- **Dual-stack IPv4+IPv6:** default mixed and `?fam=dual` inject IPv6 when missing and interleave families so v6 is not dropped by the entry limit. Builder has an IPv4+IPv6 dual button.
+
 ## [1.10.0-beta340] — 2026-12-19 (Panel 6.98.3)
 
 Owner: Custom CDN (Fastly/Gcore/Akamai) with Host+SNI, separate MCI/Irancell IP pools, scanner WebSocket 101.

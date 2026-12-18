@@ -194,7 +194,9 @@ object SubConvConverter {
             if (naiveHits > 0) throw IllegalArgumentException(NAIVE_UNSUPPORTED)
         }
         require(proxies.isNotEmpty()) { "No valid proxies found" }
-        return proxies.map(::normalizeMihomoTransport)
+        return proxies.map { proxy ->
+            PagesDialMode.applyToMihomoProxy(normalizeMihomoTransport(proxy))
+        }
     }
 
     /**

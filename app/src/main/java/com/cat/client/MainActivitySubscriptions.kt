@@ -1225,8 +1225,8 @@ internal fun MainActivity.optimizeUserSubscription(item: UserSubscription) {
                 }
         }
         val pagesWarn = if (plan.pagesDevDomains.isNotEmpty()) {
-            if (isFarsi) "\n⚠️ هشدار: دامنه ${plan.pagesDevDomains.joinToString()} از نوع pages.dev است که روی فایروال به طور کلی فیلتر است (از workers.dev یا دامنه شخصی استفاده کنید)."
-            else "\n⚠️ Warning: ${plan.pagesDevDomains.joinToString()} uses *.pages.dev which is blocked."
+            if (isFarsi) "\n⚠️ دامنه ${plan.pagesDevDomains.joinToString()} از نوع pages.dev است. Cat Client با DialMode (SNI-spoof) وصلش می‌کند؛ اگر وصل نشد لینک ?dial=1 پنل را بگیر یا دامنه شخصی بگذار."
+            else "\n⚠️ ${plan.pagesDevDomains.joinToString()} is *.pages.dev. Cat Client applies DialMode SNI-spoof automatically; if it still fails use the panel ?dial=1 link or a custom domain."
         } else ""
         val diffLines = plan.items.filter { it.changed }.take(4).joinToString("\n") { row ->
             val changes = row.changes.joinToString(", ") { "${it.field}: ${it.before ?: "—"} → ${it.after ?: "—"}" }

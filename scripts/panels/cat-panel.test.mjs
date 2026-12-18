@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.98.3', T.CAT_PANEL_VERSION === '6.98.3');
+  check('panel version is 6.98.4', T.CAT_PANEL_VERSION === '6.98.4');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('settings has Custom CDN Fastly/Gcore/Akamai fields', html.includes('id="cdn_fastly_host"') && html.includes('id="cdn_gcore_host"') && html.includes('id="cdn_akamai_host"') && html.includes('id="cdnSave"'));
   check('scan tab has MCI/Irancell pool boxes', html.includes('id="opMciIps"') && html.includes('id="opIrIps"'));
@@ -827,6 +827,25 @@ let user;
     check('?op=mci uses the MCI pool only', mciEntries.some((e) => String(e.addr).includes('104.17.9.9')) && !mciEntries.some((e) => String(e.addr).includes('188.114.98.8')) && mciEntries.some((e) => /MCI/.test(e.name)), JSON.stringify(mciEntries.map((e) => e.addr + ' ' + e.name).slice(0, 4)));
     check('?op=irancell uses the Irancell pool only', irEntries.some((e) => String(e.addr).includes('188.114.98.8')) && !irEntries.some((e) => String(e.addr).includes('104.17.9.9')), JSON.stringify(irEntries.map((e) => e.addr).slice(0, 4)));
     check('normalizeCustomCdns drops junk and keeps host+addrs', T.normalizeCustomCdns([{ id: 'fastly', host: 'cdn.example.com', addrs: ['151.101.1.140', 'nope'] }, { id: 'x' }]).length === 1);
+    const stDial = T.normalizeSettings({
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: true, plainPorts: [8080],
+      ips: ['104.16.1.1'], protocols: { vless: true, trojan: false },
+    });
+    const { entries: dialEntries } = T.buildConfigEntries('my-sub.pages.dev', ENV, stDial, MASTER, null, T.subQuery(new URL('https://x/sub/u?dial=1')));
+    check('?dial=1 is TLS-only and tagged Dial',
+      dialEntries.length > 0 && dialEntries.every((e) => e.tls) && dialEntries.some((e) => /Dial/.test(e.name) && /sni=my-sub.pages.dev/.test(e.link)),
+      JSON.stringify(dialEntries.slice(0, 3).map((e) => ({ tls: e.tls, name: e.name, sni: e.sni }))));
+    const stDual = T.normalizeSettings({
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false,
+      ips: ['104.16.1.1', '104.17.2.2'], protocols: { vless: true, trojan: false },
+    });
+    const { entries: dualEntries } = T.buildConfigEntries(HOST, ENV, stDual, MASTER, null, T.subQuery(new URL('https://x/sub/u?fam=dual')));
+    const dualAddrs = dualEntries.map((e) => String(e.addr));
+    check('?fam=dual injects IPv6 and interleaves with IPv4',
+      dualAddrs.some((a) => a.includes(':') && !/^\d+\.\d+\.\d+\.\d+$/.test(a)) && dualAddrs.some((a) => /^\d+\.\d+\.\d+\.\d+$/.test(a)),
+      JSON.stringify(dualAddrs.slice(0, 8)));
+    check('interleaveFamilies zips v4/v6', JSON.stringify(T.interleaveFamilies(['1.1.1.1', '2.2.2.2', '2606:4700::1', '2606:4700::2'])) === JSON.stringify(['1.1.1.1', '2606:4700::1', '2.2.2.2', '2606:4700::2']));
+    check('panel has DialMode help', html.includes('id="dialModeHelp"') && html.includes('?dial=1'));
   }
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
