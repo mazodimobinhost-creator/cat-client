@@ -4,6 +4,13 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta342] — 2026-12-18 (Panel 6.98.5)
+
+Owner: see what actually connects on this line, then deliver one matching sub.
+
+### Added
+- **Panel 6.98.5 line → sub:** from the user portal and admin Tools, the browser measures TLS ports and a few edges on this line (VPN off). One subscription is built with the existing flags (`?dial=` `?fam=` `?op=` `?fw=` `ports=` `addr=`). Empty `fam` does not inject v6. The worker does not invent a SIM from `/api/self` / colo / scan-ops ASN. No extra CDN/carrier chooser.
+
 ## [1.10.0-beta341] — 2026-12-18 (Panel 6.98.4)
 
 Owner: DialMode for pages.dev without a custom domain; dual-stack IPv4+IPv6 subs.

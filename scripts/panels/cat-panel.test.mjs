@@ -802,7 +802,7 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.98.4', T.CAT_PANEL_VERSION === '6.98.4');
+  check('panel version is 6.98.5', T.CAT_PANEL_VERSION === '6.98.5');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
   check('settings has Custom CDN Fastly/Gcore/Akamai fields', html.includes('id="cdn_fastly_host"') && html.includes('id="cdn_gcore_host"') && html.includes('id="cdn_akamai_host"') && html.includes('id="cdnSave"'));
   check('scan tab has MCI/Irancell pool boxes', html.includes('id="opMciIps"') && html.includes('id="opIrIps"'));

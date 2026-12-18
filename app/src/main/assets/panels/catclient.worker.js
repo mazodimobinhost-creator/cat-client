@@ -64,7 +64,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.98.4';
+const CAT_PANEL_VERSION = '6.98.5';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -6814,6 +6814,135 @@ function subQuery(url) {
   };
 }
 
+/** Small dual-stack set the browser probes when the owner has not scanned yet. Not a CDN chooser. */
+const LINE_PROBE_ADDRS = Object.freeze(['188.114.97.6', '188.114.98.0', '104.16.132.229', '2a06:98c1:3101::6812:202f', '2606:4700:3030::6815:30c9']);
+
+/**
+ * Map what THIS browser reached into one existing-sub query (?dial ?fam ?op ?fw ports= addr=).
+ * Never invents a SIM/operator from Worker colo/ASN. Empty fam does not inject v6.
+ * No backticks — toString() is inlined into panel/user HTML scripts.
+ */
+function lineSubClient(probe) {
+  probe = probe && typeof probe === 'object' ? probe : {};
+  var TLS = [443, 8443, 2053, 2083, 2087, 2096];
+  var PLAIN = { 80: 1, 8080: 1, 8880: 1, 2052: 1, 2082: 1, 2086: 1, 2095: 1 };
+  var FW = {
+    '188.114.97.6': 'mci-ech',
+    '2a06:98c1:3101::6812:202f': 'mci-ipv6',
+    '2a06:98c1:3121::7': 'mci-ipv6-ff',
+    '188.114.98.0': 'irancell-ff',
+  };
+  function bare(a) {
+    var s = String(a || '').split('#')[0].trim();
+    if (!s) return '';
+    if (s.charAt(0) === '[') {
+      var e = s.indexOf(']');
+      return e > 0 ? s.slice(1, e) : s.replace(/^\[/, '').replace(/\]$/, '');
+    }
+    var m = /^(.+):(\d{1,5})$/.exec(s);
+    if (m && !/^[0-9a-fA-F:]+$/.test(s)) return m[1];
+    return s;
+  }
+  function famOf(a) {
+    var b = bare(a);
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(b)) return 'v4';
+    if (/^[0-9a-f:]+$/i.test(b) && b.indexOf(':') > -1) return 'v6';
+    return '';
+  }
+  function pinPort(a) {
+    var s = String(a || '').split('#')[0];
+    if (s.charAt(0) === '[') {
+      var br = s.indexOf(']:');
+      return br > 0 ? +s.slice(br + 2) : 443;
+    }
+    var m = /^(.+):(\d{1,5})$/.exec(s);
+    if (m && !/^[0-9a-fA-F:]+$/.test(s)) return +m[2];
+    return 443;
+  }
+  function normOp(op) {
+    op = String(op || '').toLowerCase();
+    if (op === 'mtn') return 'irancell';
+    if (op === 'mci' || op === 'irancell') return op;
+    return '';
+  }
+  var out = { dial: false, fam: '', op: '', fw: '', ports: [], addr: [], query: '', href: '', notes: [] };
+  var host = String(probe.host || '').toLowerCase().replace(/\.$/, '');
+  var pages = /(^|\.)pages\.dev$/.test(host);
+  var portMap = probe.ports && typeof probe.ports === 'object' && !Array.isArray(probe.ports) ? probe.ports : {};
+  var open = [];
+  if (Array.isArray(probe.ports)) {
+    probe.ports.forEach(function (p) { var n = +p; if (TLS.indexOf(n) > -1) open.push(n); });
+  } else {
+    TLS.forEach(function (p) {
+      var r = portMap[p] || portMap[String(p)];
+      if (r && r.ok) open.push(p);
+    });
+  }
+  open.sort(function (a, b) { return a - b; });
+  out.ports = open;
+  var hits = [];
+  var seen = {};
+  function addHit(raw, ms) {
+    var a = String(raw || '').split('#')[0].trim();
+    if (!a || seen[a]) return;
+    var port = pinPort(a);
+    if (PLAIN[port]) return;
+    seen[a] = 1;
+    hits.push({ a: a, host: bare(a), port: port, ms: typeof ms === 'number' ? ms : 0, fam: famOf(a) });
+  }
+  var list = Array.isArray(probe.hits) ? probe.hits : [];
+  list.forEach(function (h) {
+    if (!h) return;
+    if (typeof h === 'string') addHit(h, 0);
+    else if (h.ok !== false) addHit(h.a || h.addr || h.host, h.ms);
+  });
+  var scan = probe.scan && typeof probe.scan === 'object' ? probe.scan : {};
+  Object.keys(scan).forEach(function (k) {
+    var r = scan[k];
+    if (r && r.ok && !r.skip) addHit(k, r.ms);
+  });
+  hits.sort(function (a, b) { return a.ms - b.ms; });
+  var saw4 = false, saw6 = false, i;
+  for (i = 0; i < hits.length; i++) {
+    if (hits[i].fam === 'v4') saw4 = true;
+    if (hits[i].fam === 'v6') saw6 = true;
+  }
+  if (saw4 && saw6) out.fam = 'dual';
+  else if (saw6 && !saw4) out.fam = 'v6';
+  else out.fam = '';
+  var tlsOk = open.length > 0 || hits.some(function (h) { return TLS.indexOf(h.port) > -1; });
+  if (probe.dial === true) out.dial = true;
+  else if (pages && tlsOk) out.dial = true;
+  var op = probe.opFromScan ? normOp(probe.op) : '';
+  if (op && hits.length) {
+    for (i = 0; i < hits.length; i++) {
+      var fw = FW[String(hits[i].host || '').toLowerCase()];
+      if (!fw) continue;
+      if (op === 'mci' && fw.indexOf('mci') === 0) { out.fw = fw; out.addr = [hits[i].a]; break; }
+      if (op === 'irancell' && fw.indexOf('irancell') === 0) { out.fw = fw; out.addr = [hits[i].a]; break; }
+    }
+  }
+  if (!out.addr.length && hits.length) out.addr = hits.slice(0, 8).map(function (h) { return h.a; });
+  if (op && !out.addr.length) out.op = op;
+  var q = [];
+  if (out.dial) q.push('dial=1');
+  if (out.fam) q.push('fam=' + encodeURIComponent(out.fam));
+  if (out.op) q.push('op=' + encodeURIComponent(out.op));
+  if (out.fw) q.push('fw=' + encodeURIComponent(out.fw));
+  if (out.ports.length) q.push('ports=' + out.ports.join(','));
+  if (out.addr.length) q.push('addr=' + encodeURIComponent(out.addr.join(',')));
+  out.query = q.join('&');
+  if (probe.base) {
+    var b = String(probe.base);
+    out.href = out.query ? b + (b.indexOf('?') >= 0 ? '&' : '?') + out.query : b;
+  }
+  if (out.dial) out.notes.push('dial');
+  if (out.fam) out.notes.push(out.fam);
+  if (out.fw) out.notes.push(out.fw);
+  if (out.ports.length) out.notes.push('ports');
+  return out;
+}
+
 /** Country groups shared by Clash + sing-box: [{ cc, name, entries }], preferred first. */
 function countryGroups(entries, preferredCc) {
   const by = new Map();
@@ -10121,6 +10250,10 @@ ${stat('⏳', L('اعتبار', 'Validity'), expires ? (daysLeft > 0 ? daysLeft 
 ${stat('📱', L('دستگاه هم‌زمان', 'Devices'), user && user.maxIps > 0 ? String(user.maxIps) : L('نامحدود', 'Unlimited'), '')}
 ${stat('🛡️', L('پروتکل', 'Protocols'), '<span style="font-size:15px">' + escapeHtml(protos) + '</span>', 'WS · TLS')}
 </div>
+<div class="card" id="lineSubCard"><h2>📶 ${L('تست همین خط → سابِ مطابق', 'Test this line → matching sub')}</h2>
+<p class="mute small">${L('VPN را خاموش کن. از همین مرورگر پورت و لبه را می‌سنجیم و یک ساب از همان نتیجه می‌سازیم — پنل سیم‌کارت را نمی‌بیند.', 'Turn the VPN off. This browser measures ports and edges, then one sub is built from those results — the panel cannot see your SIM.')}</p>
+<div class="row"><button class="btn p" type="button" id="btnLineSub">📶 ${L('تست خط و ساخت ساب', 'Test line and build sub')}</button></div>
+<div id="lineSubOut" class="mute small" style="margin-top:8px"></div></div>
 <div class="card"><h2>🔗 ${L('لینک اشتراک — ۴ فرمت', 'Subscription — 4 formats')}</h2><div class="lc4">${sub4.map(linkCard).join('')}</div>
 <details style="margin-top:12px"><summary>📶 ${L('لینک مخصوص اپراتور (اگر لینک اصلی وصل نشد)', 'Carrier-specific link (if the main link fails)')}</summary><div class="lc4" style="margin-top:10px">${linkCard(['🎭', L('DialMode — pages بدون دامنه', 'DialMode — pages without a domain'), L('SNI-spoof در Cat Client؛ فقط TLS. روی شدوساکس و پورت بدون TLS اعمال نمی‌شود.', 'SNI-spoof in Cat Client; TLS only. Not applied to Shadowsocks or plain ports.'), links.sub + '?dial=1'])}${linkCard(['🟦', L('ترکیبی IPv4+IPv6', 'Dual-stack IPv4+IPv6'), L('هر دو خانواده در ابتدای ساب', 'Both families at the front of the sub'), links.sub + '?fam=dual'])}${linkCard(['🟡', L('همراه اول — استخر آی‌پی', 'MCI — IP pool'), L('فقط آی‌پی‌های همراه اول', 'MCI clean IPs only'), links.sub + '?op=mci'])}${linkCard(['🟠', L('ایرانسل — استخر آی‌پی', 'Irancell — IP pool'), L('فقط آی‌پی‌های ایرانسل', 'Irancell clean IPs only'), links.sub + '?op=irancell'])}${linkCard(['🟡', L('همراه اول — IPv6', 'MCI — IPv6'), L('شبکهٔ همراه اول', 'MCI network'), links.sub + '?fw=mci-ipv6'])}${linkCard(['🟠', L('ایرانسل — F&F', 'Irancell — F&F'), L('شبکهٔ ایرانسل', 'Irancell network'), links.sub + '?fw=irancell-ff'])}${(settings.customCdns || []).filter((c) => c.host && c.addrs && c.addrs.length).map((c) => linkCard(['☁️', c.name, 'Custom CDN · ' + c.host, links.sub + '?cdn=' + encodeURIComponent(c.id)])).join('')}</div></details></div>
 <div class="card"><h2>📲 ${t.apps}</h2><div class="apps">
@@ -10144,6 +10277,8 @@ ${stat('🛡️', L('پروتکل', 'Protocols'), '<span style="font-size:15px">
 <div class="toast" id="toast"></div>
 <script>
 var SUBP=${JSON.stringify(subPath)},ALL=[];
+${lineSubClient.toString()}
+var LINE_PROBE_ADDRS=${JSON.stringify(LINE_PROBE_ADDRS)};
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},1800)}
 function copy(v){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){toast('✓')},function(){fallback(v)})}else fallback(v)}
 function fallback(v){var i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();try{document.execCommand('copy');toast('✓')}catch(e){}document.body.removeChild(i)}
@@ -10158,6 +10293,22 @@ if(SUBP)fetch(SUBP,{cache:'no-store',credentials:'omit'}).then(function(r){if(!r
  if(!ALL.length){box.textContent=${JSON.stringify(L('کانفیگی برای نمایش نیست.', 'No configs to show.'))};return}
  box.className='';box.innerHTML=ALL.map(function(c,i){var h=c.indexOf('#'),n=h>=0?c.slice(h+1):c.split('://')[0];try{n=decodeURIComponent(n)}catch(e){}return '<div class="cfg"><span class="ix">'+(i+1)+'</span><span class="n" dir="auto">'+esc(n)+'</span><button class="btn" type="button" data-qr="'+esc(c)+'" aria-label="QR" title="QR">▦</button><button class="btn" type="button" data-copy="'+esc(c)+'" aria-label="${L('کپی', 'Copy')}" title="${L('کپی', 'Copy')}">📋</button></div>'}).join('');
  var b=document.getElementById('cpAll');b.disabled=false;b.onclick=function(){copy(ALL.join(String.fromCharCode(10)))}}).catch(function(e){box.textContent=${JSON.stringify(L('بارگذاری کانفیگ‌ها نشد: ', 'Could not load configs: '))}+(e&&e.message||e)});
+function loadCfgs(path){var box=document.getElementById('cfgs'),b=document.getElementById('cpAll');if(b)b.disabled=true;if(!path){box.textContent=${JSON.stringify(L('کانفیگی برای نمایش نیست.', 'No configs to show.'))};return}box.className='mute small';box.textContent=${JSON.stringify(L('در حال بارگذاری…', 'Loading…'))};fetch(path,{cache:'no-store',credentials:'omit'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(txt){var s=txt.trim();if(s.indexOf('://')<0){try{s=decodeURIComponent(escape(atob(s.replace(/\\s+/g,''))))}catch(e){}}
+ ALL=s.split(/\\r?\\n/).map(function(x){return x.trim()}).filter(function(x){return /^[a-z0-9+.-]+:\\/\\//i.test(x)});
+ if(!ALL.length){box.textContent=${JSON.stringify(L('کانفیگی برای نمایش نیست.', 'No configs to show.'))};return}
+ box.className='';box.innerHTML=ALL.map(function(c,i){var h=c.indexOf('#'),n=h>=0?c.slice(h+1):c.split('://')[0];try{n=decodeURIComponent(n)}catch(e){}return '<div class="cfg"><span class="ix">'+(i+1)+'</span><span class="n" dir="auto">'+esc(n)+'</span><button class="btn" type="button" data-qr="'+esc(c)+'" aria-label="QR" title="QR">▦</button><button class="btn" type="button" data-copy="'+esc(c)+'">📋</button></div>'}).join('');
+ if(b){b.disabled=false;b.onclick=function(){copy(ALL.join(String.fromCharCode(10)))}}}).catch(function(e){box.textContent=${JSON.stringify(L('بارگذاری کانفیگ‌ها نشد: ', 'Could not load configs: '))}+(e&&e.message||e)})}
+function lineFetch(url,ms){return new Promise(function(res){var t0=performance.now(),ctl=new AbortController(),to=false,tm=setTimeout(function(){to=true;ctl.abort()},ms||4000);fetch(url,{mode:'no-cors',cache:'no-store',signal:ctl.signal}).then(function(){},function(){}).then(function(){clearTimeout(tm);res({ok:!to,ms:Math.round(performance.now()-t0)})})})}
+var btnLS=document.getElementById('btnLineSub');
+if(btnLS)btnLS.addEventListener('click',function(){
+ var out=document.getElementById('lineSubOut');btnLS.disabled=true;out.textContent=${JSON.stringify(L('در حال سنجش از مرورگر تو…', 'Measuring from your browser…'))};
+ var host=location.hostname,ports=[443,8443,2053,2083,2087,2096],left=ports.length,portMap={},scan={},ai=0,aleft=0,addrs=LINE_PROBE_ADDRS.slice();
+ var hb=host.indexOf(':')>=0&&host.charAt(0)!=='['?'['+host+']':host;
+ function finish(){if(finish.d)return;finish.d=1;var flags=lineSubClient({host:host,ports:portMap,scan:scan,base:SUBP});window.__lineSub=flags;var href=flags.href||SUBP;var empty=${JSON.stringify(L('روی این خط چیزی باز نبود — لینک اصلی مانده است.', 'Nothing opened on this line — the main link stays.'))};out.innerHTML=flags.query?('<input class="mono" dir="ltr" readonly value="'+esc(href)+'"><div class="row"><button class="btn p" type="button" data-copy="'+esc(href)+'">📋</button><button class="btn" type="button" data-qr="'+esc(href)+'">▦ QR</button></div><div class="mute small">'+esc(flags.query)+'</div>'):('<div>'+empty+'</div>');loadCfgs(href);btnLS.disabled=false}
+ function nextAddr(){if(ai>=addrs.length){if(!aleft)finish();return}var ip=addrs[ai++];aleft++;var k=(ip.indexOf(':')>=0?'['+ip+']:443':ip+':443');lineFetch('https://'+(ip.indexOf(':')>=0?'['+ip+']':ip)+':443/',3000).then(function(r){scan[k]=r;aleft--;nextAddr();if(!aleft&&ai>=addrs.length)finish()})}
+ function portsDone(){for(var p=0;p<4;p++)nextAddr()}
+ ports.forEach(function(p){lineFetch('https://'+hb+':'+p+'/cdn-cgi/trace?pt='+Date.now(),4000).then(function(r){portMap[p]=r;if(!--left)portsDone()})});
+});
 </script></body></html>`;
 }
 
@@ -11183,6 +11334,13 @@ ${vNote}${nNote}
  <div class="vhead"><span class="vicon" style="background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(16,185,129,.30))">🧰</span><div><h1>${tr2('ابزارها', 'Tools')}</h1><p>${tr2('تست پینگ، مسیر، پورت، دیتاسنتر و دسترسی دامنه — هر کارت یک «📖 آموزش» دارد', 'Ping, route, port, datacenter and domain checks — every card has a «📖 How-to»')}</p></div></div>
  <div class="note i small" style="margin-bottom:14px">${tr2('نکته: تست‌هایی که «از اینترنت تو» هستند را با <b>VPN خاموش</b> بزن؛ وگرنه نتیجهٔ VPN را می‌بینی نه اینترنت خودت را. تست‌های «سرور» از خودِ پنل انجام می‌شوند و به VPN تو ربطی ندارند.', 'Tip: run the «from your internet» tests with the <b>VPN off</b>, otherwise you measure the VPN, not your line. «Server» tests run on the panel itself and do not depend on your VPN.')}</div>
  <div class="tgrid">
+  <div class="card sec" id="tlLine">
+   <h2><span class="ic">${uiIcon('bolt')}</span><span>${tr2('تست همین خط → سابِ مطابق', 'Test this line → matching sub')}</span></h2>
+   <p class="tsub">${tr2('VPN خاموش. از همین مرورگر پورت و لبه را می‌سنجیم و یک ساب از همان نتیجه می‌سازیم — پنل سیم‌کارت را نمی‌بیند.', 'VPN off. This browser measures ports and edges, then one sub is built from those results — the panel cannot see your SIM.')}</p>
+   <button class="btn sm p" type="button" id="btnLineSub">📶 ${tr2('تست خط و ساخت ساب', 'Test line and build sub')}</button>
+   <div class="tres" id="tlLineOut"></div>
+   <details class="how"><summary>📖 ${tr2('آموزش', 'How-to')}</summary><div>${tr2('دکمه را بزنی: پورت‌های TLS کلودفلر و چند لبه از اینترنت خودت تست می‌شوند (اگر اسکنر آی‌پی تمیز نتیجه داشته باشد همان‌ها اولویت دارند). بعد یک لینک ساب با فلگ‌های موجود (?dial ?fam ?op ?fw ports addr) ساخته می‌شود — انتخابگر CDN/اپراتور اضافه نیست.', 'Press it: Cloudflare TLS ports and a few edges are tested from your internet (a clean-IP scan’s live hits win if present). Then one subscription is built with the existing flags (?dial ?fam ?op ?fw ports addr) — no extra CDN/carrier chooser.')}</div></details>
+  </div>
   <div class="card sec" id="tlPing">
    <h2><span class="ic">${uiIcon('pulse')}</span><span>${tr2('تست پینگ', 'Ping test')}</span></h2>
    <p class="tsub">${tr2('دو اندازه‌گیری جدا: از سرور تا اینترنت، و از اینترنت تو تا سرور.', 'Two separate measurements: server to internet, and your internet to the server.')}</p>
@@ -11232,6 +11390,7 @@ x.com</textarea>
    <h2><span class="ic">${uiIcon('tools')}</span><span>${tr2('ابزارهای دیگر پنل', 'More panel tools')}</span></h2>
    <p class="tsub">${tr2('ابزارهایی که کنار دادهٔ خودشان مانده‌اند؛ با یک کلیک به همان‌جا می‌روی.', 'Tools that live next to their own data; one tap takes you there.')}</p>
    <div class="qa">
+    <button type="button" data-goto="tools#tlLine">📶<span>${tr2('تست خط و ساخت ساب', 'Test line and build sub')}</span><small>${tr2('از اینترنت تو، یک ساب مطابق', 'From your line, one matching sub')}</small></button>
     <button type="button" data-goto="scan#btnWsTest">🔌<span>${tr2('تست وب‌سوکت', 'WebSocket test')}</span><small>${tr2('دست‌دادن واقعی کانفیگ', 'A real config handshake')}</small></button>
     <button type="button" data-goto="scan#btnPortTest">🚪<span>${tr2('پورت‌های همین پنل', 'This panel’s ports')}</span><small>${tr2('۶ پورت TLS کلودفلر', 'Six Cloudflare TLS ports')}</small></button>
     <button type="button" data-goto="scan#survCard">🛡<span>${tr2('بستهٔ بقا', 'Survival pack')}</span><small>${tr2('تنظیمات امن یک‌کلیکی', 'One-tap safe settings')}</small></button>
@@ -12167,6 +12326,8 @@ sync_hint:'Opens the master subscription in Cat Client',restore_ok:'Restored',re
 var lang=document.documentElement.lang==='en'?'en':'fa';
 function t(k){return (I18N[lang][k]!==undefined?I18N[lang][k]:I18N.fa[k])||k}
 function $(s,r){return (r||document).querySelector(s)}
+${lineSubClient.toString()}
+var LINE_PROBE_ADDRS=${JSON.stringify(LINE_PROBE_ADDRS)};
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m,bad){var el=$('#toast');el.textContent=m;el.style.borderColor=bad?'var(--red)':'var(--violet)';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show')},bad?4600:2000)}
@@ -13129,7 +13290,7 @@ function famOf(a){var st=String(a);var c=st.lastIndexOf(':');
  if(/^[0-9a-f:]+$/i.test(st)&&st.indexOf(':')>-1)return 'v6';
  return ''}
 /* builder state */
-var B={proto:'',fam:'',ports:{},cc:'',strict:0,limit:24,ech:0,fw:'',addr:''},bText='',bLive=false,bT=null;
+var B={proto:'',fam:'',ports:{},cc:'',strict:0,limit:24,ech:0,fw:'',addr:'',dial:0,op:''},bText='',bLive=false,bT=null;
 var ISP={mtn:{p:['443','8443'],fam:'',frag:'tlshello,10-50,5-10',fp:'chrome',n:'b_isp_mtn_n'},mci:{p:['443','2053'],fam:'',frag:'tlshello,100-200,5-10',fp:'chrome',n:'b_isp_mci_n'},low:{p:['443'],fam:'',frag:'tlshello,3-10,1-3',fp:'chrome',n:'b_isp_low_n'},rtl:{p:['80','8080','443'],fam:'',frag:'tlshello,10-30,3-8',fp:'chrome',n:'b_isp_rtl_n'},tdsl:{p:['443'],fam:'',frag:'tlshello,50-150,4-8',fp:'ios',n:'b_isp_tdsl_n'},direct:{p:[],fam:'',frag:'',fp:'',n:'b_isp_direct_n'}};
 // Every exit country the panel can jump to in one tap, with or without a tag on
 // the owner's own IPs — «where do I want to come out», not «what do I own».
@@ -13148,6 +13309,7 @@ function renderB(){var pb=$('#bPorts');if(!pb)return;
 function bUrl(kind){var u=new URL(CFG.links[kind]||CFG.links.sub);var q=new URLSearchParams();
  if(B.src&&B.src!=='mixed')q.set('src',B.src);
  if(B.proto)q.set('proto',B.proto);if(B.fam)q.set('fam',B.fam);
+ if(B.dial)q.set('dial','1');if(B.op)q.set('op',B.op);
  if(B.fw){q.set('fw',B.fw);q.set('ech',B.ech?'1':'0')}else if(B.ech)q.set('ech','1');
  if(B.addr&&B.addr.trim())q.set('addr',B.addr.trim());
  var ps=Object.keys(B.ports).filter(function(k){return B.ports[k]});if(ps.length)q.set('ports',ps.join(','));
@@ -13794,7 +13956,7 @@ document.addEventListener('click',function(e){var q=e.target.closest('[data-qa]'
 /* quick search (⌘ / Ctrl+K): every page + the real actions, nothing new to learn */
 var CMDK_SEL=0;
 function cmdkItems(){var out=[],seen={};$$('#sideNav [data-view]').forEach(function(b){var v=b.getAttribute('data-view');if(seen[v])return;seen[v]=1;out.push({label:(b.textContent||'').trim(),hint:tx('صفحه','page'),svg:(b.querySelector('svg')||{}).outerHTML||'',run:function(){show(v)}})});
- [[tx('کاربر جدید','New user'),function(){openDrawer(null)}],[tx('ساخت سریع کاربر','Quick-create user'),function(){var b=$('#btnQuick');if(b)b.click()}],[tx('لینک‌های ساب اصلی','Master subscription links'),function(){var b=$('#btnMasterLinks');if(b)b.click()}],[tx('تست پینگ','Ping test'),function(){gotoTarget('tools#tlPing')}],[tx('تستر پورت','Port tester'),function(){gotoTarget('tools#tlPort')}],[tx('بررسی دسترسی دامنه','Domain access check'),function(){gotoTarget('tools#tlDom')}],[tx('انتخاب پوسته','Choose a skin'),function(){openThemePick()}],[tx('حالت روشن / تیره','Light / dark mode'),function(){var b=$('#btnDark');if(b)b.click()}],[tx('بررسی آپدیت','Check for update'),function(){var b=$('#btnOvUpdate');if(b)b.click()}],[tx('تغییر زبان','Switch language'),function(){var b=$('#btnLang');if(b)b.click()}],[tx('خروج از پنل','Log out'),function(){location.href='/logout'}]].forEach(function(x){out.push({label:x[0],hint:tx('عملیات','action'),svg:'',run:x[1]})});return out}
+ [[tx('کاربر جدید','New user'),function(){openDrawer(null)}],[tx('ساخت سریع کاربر','Quick-create user'),function(){var b=$('#btnQuick');if(b)b.click()}],[tx('لینک‌های ساب اصلی','Master subscription links'),function(){var b=$('#btnMasterLinks');if(b)b.click()}],[tx('تست پینگ','Ping test'),function(){gotoTarget('tools#tlPing')}],[tx('تست خط و ساخت ساب','Test line and build sub'),function(){gotoTarget('tools#tlLine')}],[tx('تستر پورت','Port tester'),function(){gotoTarget('tools#tlPort')}],[tx('بررسی دسترسی دامنه','Domain access check'),function(){gotoTarget('tools#tlDom')}],[tx('انتخاب پوسته','Choose a skin'),function(){openThemePick()}],[tx('حالت روشن / تیره','Light / dark mode'),function(){var b=$('#btnDark');if(b)b.click()}],[tx('بررسی آپدیت','Check for update'),function(){var b=$('#btnOvUpdate');if(b)b.click()}],[tx('تغییر زبان','Switch language'),function(){var b=$('#btnLang');if(b)b.click()}],[tx('خروج از پنل','Log out'),function(){location.href='/logout'}]].forEach(function(x){out.push({label:x[0],hint:tx('عملیات','action'),svg:'',run:x[1]})});return out}
 function cmdkRender(){var q=($('#cmdkIn').value||'').trim().toLowerCase();var items=cmdkItems().filter(function(x){return !q||x.label.toLowerCase().indexOf(q)>=0});window.__cmdk=items;if(CMDK_SEL>=items.length)CMDK_SEL=Math.max(0,items.length-1);
  $('#cmdkList').innerHTML=items.length?items.map(function(x,i){return '<li data-ci="'+i+'" class="'+(i===CMDK_SEL?'on':'')+'">'+x.svg+'<span>'+esc(x.label)+'</span><small>'+esc(x.hint)+'</small></li>'}).join(''):'<li>'+esc(tx('چیزی پیدا نشد','Nothing found'))+'</li>'}
 function cmdkOpen(){var m=$('#cmdk');if(!m)return;CMDK_SEL=0;$('#cmdkIn').value='';cmdkRender();m.classList.add('show');setTimeout(function(){$('#cmdkIn').focus()},30)}
@@ -13826,6 +13988,7 @@ if($('#tlPingMe'))$('#tlPingMe').addEventListener('click',function(){var b=this,
  function one(){var t0=performance.now();fetch('/api/self?p='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.text()}).then(function(){res.push(Math.round(performance.now()-t0))},function(){res.push(-1)}).then(function(){if(++n<6)one();else done()})}
  function done(){b.disabled=false;var ok=res.filter(function(x){return x>=0});if(!ok.length){out.innerHTML=tRow('✗',tx('پنل از این مرورگر جواب نداد','The panel did not answer this browser'),'bad');return}var mn=Math.min.apply(null,ok),avg=Math.round(ok.reduce(function(a,c){return a+c},0)/ok.length),jit=0;for(var i=1;i<ok.length;i++)jit+=Math.abs(ok[i]-ok[i-1]);jit=ok.length>1?Math.round(jit/(ok.length-1)):0;
   var tune=ok.length<3?tx('خط به پنل پایدار نیست — اول وصلی صفحه را درست کن','The line to the panel is unstable — fix the page connection first'):(jit>=120||mn>=700)?tx('روی خط تو نوسان/تأخیر بالاست — Fragment را در تنظیمات روشن کن (TLS ClientHello تکه‌تکه می‌شود).','High jitter/delay on your line — turn Fragment on in settings (splits the TLS ClientHello).'):(jit>=40||mn>=250)?tx('خط متوسط است — اگر ایرانسل قطع می‌کند Fragment را تست کن؛ وگرنه خاموش بماند تا سریع‌تر باشد.','Medium line — if Irancell drops you, try Fragment; otherwise leave it off for speed.'):tx('خط تمیز است — Fragment لازم نیست؛ خاموش بماند تا دست‌دادن سریع‌تر باشد.','Clean line — Fragment not needed; leave it off so the handshake stays fast.');
+  window.__linePing={min:mn,avg:avg,jitter:jit,ok:ok.length,n:res.length};
   out.innerHTML=tRow(tx('کمترین','Minimum'),mn+' ms',msCls(mn))+tRow(tx('میانگین','Average'),avg+' ms',msCls(avg))+tRow(tx('نوسان (جیتر)','Jitter'),jit+' ms',jit<40?'ok':jit<120?'warn':'bad')+tRow(tx('موفق','Succeeded'),ok.length+' / '+res.length,ok.length===res.length?'ok':'warn')+tRow('🐈‍⬛ '+tx('پیشنهاد کت برای همین خط','Cat suggestion for this line'),tune,jit>=120||mn>=700?'warn':'ok')}
  one()});
 if($('#tlRouteGo'))$('#tlRouteGo').addEventListener('click',function(){var b=this,out=$('#tlRouteOut');b.disabled=true;out.innerHTML=tRow('⏳','…');
@@ -13840,8 +14003,35 @@ if($('#tlPortGo'))$('#tlPortGo').addEventListener('click',function(){var out=$('
  ports.forEach(function(p){var http=TL_HTTP.indexOf(p)>=0,d=document.createElement('div');d.innerHTML='<span class="mono">'+esc(host)+':'+p+(http?' (HTTP)':' (TLS)')+'</span><span class="dim">…</span>';out.appendChild(d);var c=d.lastChild;
   if(http&&location.protocol==='https:'){c.className='warn';c.textContent=tx('از صفحهٔ HTTPS قابل تست نیست — اسکنر اپ','Not testable from an HTTPS page — use the app scanner');return}
   var best=1e9,n=0,fail=0;function one(){var t0=performance.now(),ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},4000);
-   fetch((http?'http://':'https://')+hb+':'+p+'/cdn-cgi/trace?pt='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal}).then(function(){best=Math.min(best,Math.round(performance.now()-t0))},function(){var el=Math.round(performance.now()-t0);if(el<3900&&host!==location.hostname)best=Math.min(best,el);else fail++}).then(function(){clearTimeout(tm);if(++n<3&&fail<2)one();else{c.className=best<1e9?msCls(best):'bad';c.textContent=best<1e9?('✅ '+best+' ms'):('✗ '+tx('بسته یا بی‌جواب','closed or silent'))}})}
+   fetch((http?'http://':'https://')+hb+':'+p+'/cdn-cgi/trace?pt='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal}).then(function(){best=Math.min(best,Math.round(performance.now()-t0))},function(){var el=Math.round(performance.now()-t0);if(el<3900&&host!==location.hostname)best=Math.min(best,el);else fail++}).then(function(){clearTimeout(tm);if(++n<3&&fail<2)one();else{window.__linePorts=window.__linePorts||{};window.__linePorts[p]={ok:best<1e9,ms:best<1e9?best:0};c.className=best<1e9?msCls(best):'bad';c.textContent=best<1e9?('✅ '+best+' ms'):('✗ '+tx('بسته یا بی‌جواب','closed or silent'))}})}
   one()})});
+function lineFetch(url,ms){return new Promise(function(res){var t0=performance.now(),ctl=new AbortController(),to=false,tm=setTimeout(function(){to=true;ctl.abort()},ms||4000);fetch(url,{mode:'no-cors',cache:'no-store',signal:ctl.signal}).then(function(){},function(){}).then(function(){clearTimeout(tm);res({ok:!to,ms:Math.round(performance.now()-t0)})})})}
+function lineKey(ip,port){port=port||443;ip=String(ip||'');return (ip.indexOf(':')>=0?'['+ip+']':ip)+':'+port}
+function lineSubApply(flags){B.dial=flags.dial?1:0;B.fam=flags.fam||'';B.op=flags.op||'';B.fw=flags.fw||'';B.addr=(flags.addr||[]).join(',');B.ports={};(flags.ports||[]).forEach(function(p){B.ports[String(p)]=true});if($('#bAddr'))$('#bAddr').value=B.addr;try{renderB()}catch(e){}}
+function lineSubBase(){try{return (CFG&&CFG.links&&CFG.links.sub)||(location.origin+'/sub/'+(CFG&&CFG.uuid||UUID||''))}catch(e){return location.origin+'/sub/'+(UUID||'')}}
+if($('#btnLineSub'))$('#btnLineSub').addEventListener('click',function(){
+ var btn=this,out=$('#tlLineOut');if(!out)return;btn.disabled=true;out.innerHTML=tRow('⏳',tx('در حال سنجش از مرورگر تو…','Measuring from your browser…'));
+ var host=location.hostname,ports=[443,8443,2053,2083,2087,2096],left=ports.length,portMap=window.__linePorts&&Object.keys(window.__linePorts).length?Object.assign({},window.__linePorts):{},needPorts=!Object.keys(portMap).length;
+ var scan=window.__browserScan?Object.assign({},window.__browserScan):{};
+ if(typeof RS!=='undefined'&&RS.res){Object.keys(RS.res).forEach(function(k){if(RS.res[k]&&RS.res[k].ok)scan[k]={ok:true,ms:RS.res[k].ms||0}})}
+ var haveScan=Object.keys(scan).some(function(k){return scan[k]&&scan[k].ok});
+ var op='',opFromScan=false;
+ if(typeof RS!=='undefined'&&RS.order&&RS.order.some(function(k){return RS.res[k]&&RS.res[k].ok})){opFromScan=true;op=($('#rsOp')&&$('#rsOp').value)||''}
+ function showFlags(flags){window.__lineSub=flags;lineSubApply(flags);var href=flags.href||lineSubBase();var ping=window.__linePing;var extra=ping?tRow(tx('پینگ (فقط راهنما)','Ping (advisory only)'),ping.min+' / '+ping.avg+' / '+ping.jitter+' ms',msCls(ping.min)):'';
+  out.innerHTML=tRow(tx('ساب مطابق این خط','Matching sub for this line'),flags.query?esc(flags.query):tx('چیزی باز نبود — لینک اصلی','nothing opened — main link'),flags.query?'ok':'warn')+extra+'<div style="margin-top:8px"><input class="mono" dir="ltr" readonly style="width:100%" value="'+esc(href)+'"></div><div class="row" style="margin-top:8px"><button class="btn sm p" type="button" data-copy="'+esc(href)+'">📋 '+esc(tx('کپی','Copy'))+'</button><button class="btn sm" type="button" data-qr="'+esc(href)+'" data-qrl="line">▦ QR</button><a class="btn sm p" href="catclient://add-sub?url='+encodeURIComponent(href)+'">🐱 Cat</a></div>';
+  btn.disabled=false}
+ function runAddrs(){
+  if(haveScan){showFlags(lineSubClient({host:host,ports:portMap,scan:scan,op:op,opFromScan:opFromScan,base:lineSubBase()}));return}
+  var addrs=LINE_PROBE_ADDRS.slice(),ai=0,aleft=0;
+  function fin(){if(fin.d)return;fin.d=1;showFlags(lineSubClient({host:host,ports:portMap,scan:scan,op:op,opFromScan:opFromScan,base:lineSubBase()}))}
+  function next(){if(ai>=addrs.length){if(!aleft)fin();return}var ip=addrs[ai++];aleft++;lineFetch('https://'+(ip.indexOf(':')>=0?'['+ip+']':ip)+':443/',3000).then(function(r){scan[lineKey(ip,443)]=r;if(r.ok)haveScan=true;aleft--;next();if(!aleft&&ai>=addrs.length)fin()})}
+  for(var p=0;p<4;p++)next();
+ }
+ function afterPorts(){window.__linePorts=portMap;runAddrs()}
+ if(!needPorts){afterPorts();return}
+ var hb=host.indexOf(':')>=0&&host.charAt(0)!=='['?'['+host+']':host;
+ ports.forEach(function(p){lineFetch('https://'+hb+':'+p+'/cdn-cgi/trace?pt='+Date.now(),4000).then(function(r){portMap[p]=r;if(!--left)afterPorts()})});
+});
 if($('#tlDcGo'))$('#tlDcGo').addEventListener('click',function(){var b=this,out=$('#tlDcOut'),rows=[],colos={};b.disabled=true;out.innerHTML='';var n=0;
  function one(){var t0=performance.now();fetch('/api/self?dc='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){var ms=Math.round(performance.now()-t0);colos[j.colo||'?']=1;rows.push(tRow('#'+(n+1)+' · '+esc(j.colo||'?'),esc((j.httpProtocol||'?')+' · '+(j.tlsVersion||'?')+' · '+ms+' ms'),msCls(ms)))},function(){rows.push(tRow('#'+(n+1),'✗','bad'))}).then(function(){out.innerHTML=rows.join('');if(++n<6)one();else{var k=Object.keys(colos);out.innerHTML+=tRow(tx('نتیجه','Result'),k.length<=1?tx('ثابت: ','Stable: ')+esc(k[0]||'?'):tx('متغیر: ','Changing: ')+esc(k.join(' ، ')),k.length<=1?'ok':'warn');b.disabled=false}})}
  one()});
@@ -14358,7 +14548,7 @@ export const _testing = {
   qrEncode, qrSvg,
   decodeEarlyData, websocketReadable, safeCloseWs, parseSocksAddress, parseVlessHeader, trojanPassword, parseTrojanRequest,
   sha224Hex, trojanHash, CF_CIDR_RANGES,
-  __setSockets, loadSockets, splitHostPort, proxyIpList, parseChain, dialViaChain, socks5Handshake, httpConnectHandshake, vlessHeader, trojanRequest, wsClientLayer, openChainTransport, chainProbe, cronSelfCheck, cronCountryQuality, CF_V6_POOL, subQuery, DEFAULT_PROXY_IPS, buildXrayConfigs, tgCommand, tgSecret, tgConfig, deployCfg, ghApi, normalizeCountry, splitAddrTag, pinnedPortOf, flagOf, countryLabel, countrySummary, countryGroups, countryOfAddr, dialTarget, pumpTunnel, tunnelAuth, handleTunnelConnection, tunnelPaths, isTunnelPath, dataPlaneEnabled,
+  __setSockets, loadSockets, splitHostPort, proxyIpList, parseChain, dialViaChain, socks5Handshake, httpConnectHandshake, vlessHeader, trojanRequest, wsClientLayer, openChainTransport, chainProbe, cronSelfCheck, cronCountryQuality, CF_V6_POOL, subQuery, lineSubClient, LINE_PROBE_ADDRS, DEFAULT_PROXY_IPS, buildXrayConfigs, tgCommand, tgSecret, tgConfig, deployCfg, ghApi, normalizeCountry, splitAddrTag, pinnedPortOf, flagOf, countryLabel, countrySummary, countryGroups, countryOfAddr, dialTarget, pumpTunnel, tunnelAuth, handleTunnelConnection, tunnelPaths, isTunnelPath, dataPlaneEnabled,
   PLACEMENT_REGIONS, normalizePlacement, placementMeta, placementFromCf, parseCfPlacementHeader,
   pxTraceProbe, pxTraceProve, pxMetaProbe, tlsClientHello, parseCfMeta, upgradeTls, pxHelloGeoProbe, geoIpCountry,
   __resetPxMeta() { PX_OWN_META_IP = undefined; },

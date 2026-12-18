@@ -14,13 +14,13 @@ class Beta267CatConnectKitTest {
     fun versionIsBeta267() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 408"))
-        assertTrue(gradle.contains("1.10.0-beta341"))
+        assertTrue(gradle.contains("versionCode = 409"))
+        assertTrue(gradle.contains("1.10.0-beta342"))
         val worker = listOf(
             File("app/src/main/assets/panels/catclient.worker.js"),
             File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(worker.contains("CAT_PANEL_VERSION = '6.98.4'"))
+        assertTrue(worker.contains("CAT_PANEL_VERSION = '6.98.5'"))
         assertFalse(worker.contains("CAT_PANEL_VERSION = '6.88.0'"))
     }
 

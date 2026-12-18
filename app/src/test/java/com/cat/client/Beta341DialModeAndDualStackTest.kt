@@ -84,13 +84,13 @@ class Beta341DialModeAndDualStackTest {
         val gradle = java.io.File("app/build.gradle.kts").takeIf { it.isFile }
             ?: java.io.File("build.gradle.kts")
         val g = gradle.readText()
-        assertTrue(g.contains("versionCode = 408"))
-        assertTrue(g.contains("1.10.0-beta341"))
+        assertTrue(g.contains("versionCode = 409"))
+        assertTrue(g.contains("1.10.0-beta342"))
         val w = listOf(
             java.io.File("app/src/main/assets/panels/catclient.worker.js"),
             java.io.File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.4'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.5'"))
         if (w.contains("lean single-file")) {
             assertTrue(w.contains("function interleaveFamilies"))
             assertTrue(w.contains("DEFAULT_V6_FALLBACK"))

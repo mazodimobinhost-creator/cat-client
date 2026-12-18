@@ -151,7 +151,9 @@ const source = readFileSync(sourcePath, 'utf8');
   // Raised 290 000 → 295 000 for 6.89.0 (beta267, pairing + WARP/MASQUE studio + line test + Hiddify/Amnezia) — measured 292 207 B.
   // Raised 295 000 → 305 000 for 6.94.0 (ISO location library + giant scan + placement catalog) — measured 299 854 B.
   // Raised 305 000 → 310 000 for 6.98.1 (SNI hunt pool + empty-list Start + 🔗 fallback) — CI gzip 305 009 B.
-  ok('gzip stays under the 310 KB regression budget', gz < 310_000, gz);
+  // Raised 310 000 → 316 000 for 6.98.5 (browser line probe → one matching sub on the
+  // user portal and Tools, lineSubClient + bilingual how-to) — measured 313 513 B.
+  ok('gzip stays under the 316 KB regression budget', gz < 316_000, gz);
   // The panel UI is Persian, so the file is UTF-8 and NOT ASCII: what matters is
   // that it survives the Android asset → String → clipboard round-trip byte for
   // byte (bufferedReader() decodes UTF-8, ClipData stores UTF-16).
