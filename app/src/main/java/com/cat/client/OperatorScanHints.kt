@@ -21,8 +21,8 @@ internal object OperatorScanHints {
 
     /** The same starting ranges the panel's browser scanner offers (keep both in sync). */
     fun startRanges(op: String): List<String> = when (op) {
-        MobileCarrier.MCI.id -> listOf("104.16.0.0/16", "104.17.0.0/16", "172.64.0.0/16", "162.159.0.0/16", "2a06:98c1:3101::6812:202f")
-        MobileCarrier.IRANCELL.id -> listOf("188.114.96.0/22", "162.159.192.0/24", "162.159.195.0/24", "104.18.0.0/16")
+        MobileCarrier.MCI.id -> listOf("104.16.0.0/16", "104.17.0.0/16", "104.18.0.0/16", "172.64.0.0/16", "172.67.0.0/16", "162.159.0.0/16", "2a06:98c1:3101::6812:202f", "188.114.96.0/22")
+        MobileCarrier.IRANCELL.id -> listOf("188.114.96.0/22", "188.114.98.0", "162.159.192.0/24", "162.159.195.0/24", "104.17.0.0/16", "104.18.0.0/16", "172.64.0.0/16")
         MobileCarrier.RIGHTEL.id -> listOf("104.21.0.0/16", "172.67.0.0/16", "188.114.96.0/22")
         MobileCarrier.TCI.id -> listOf("104.16.0.0/14", "172.64.0.0/14", "162.159.0.0/16", "141.101.64.0/18")
         else -> listOf("104.16.0.0/13", "172.64.0.0/13", "162.159.0.0/16", "188.114.96.0/20")

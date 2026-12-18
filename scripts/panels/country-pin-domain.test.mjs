@@ -40,7 +40,7 @@ const req = (p, { method = 'GET', headers = {}, body } = {}) => {
   return worker.fetch(new Request('https://' + HOST + p, init), ENV, { waitUntil() {} });
 };
 
-check('panel version is 6.98.1', T.CAT_PANEL_VERSION === '6.98.1');
+check('panel version is 6.98.2', T.CAT_PANEL_VERSION === '6.98.2');
 
 {
   const st = T.normalizeSettings({
@@ -99,6 +99,28 @@ check('panel version is 6.98.1', T.CAT_PANEL_VERSION === '6.98.1');
   const sni = dec(((/[?&]sni=([^&#]*)/.exec(links[0] || '') || [])[1]));
   const host = dec(((/[?&]host=([^&#]*)/.exec(links[0] || '') || [])[1]));
   check('sub Host/SNI are the manual domain', sni === 'vpn.example.com' && host === 'vpn.example.com' && sni === host, JSON.stringify({ sni, host, line: links[0] && links[0].slice(0, 120) }));
+}
+
+check('normalizeAttachHost strips URL and rejects platform names', T.normalizeAttachHost('https://VPN.Example.com/x') === 'vpn.example.com' && T.normalizeAttachHost('a.workers.dev') === '' && T.normalizeAttachHost('x.pages.dev') === '');
+check('zoneNameCandidates walks parents', T.zoneNameCandidates('vpn.example.com').join(',') === 'vpn.example.com,example.com');
+
+{
+  const html = T.panelPage({}, T.defaultSettings(), HOST, UUID);
+  check('domain card has attach + use buttons', html.includes('id="btnDomAttach"') && html.includes('id="btnDomUse"') && html.includes('id="btnDomCheck"'));
+}
+
+{
+  T.kvCacheClear();
+  const login = await req('/api/login', { method: 'POST', body: { username: 'admin', password: 'admin' } });
+  const auth = { cookie: (login.headers.get('set-cookie') || '').split(';')[0] };
+  const badHost = await (await req('/api/domain-attach', { method: 'POST', headers: auth, body: { host: 'catpanel.workers.dev' } })).json();
+  check('platform host rejected', badHost.ok === false && badHost.error === 'bad host', JSON.stringify(badHost));
+  const noTok = await (await req('/api/domain-attach', { method: 'POST', headers: auth, body: { host: 'vpn.example.com', attach: true, use: true } })).json();
+  check('attach without CF token still saves Host/SNI', noTok.error === 'cf-token-missing' && noTok.used === true && noTok.host === 'vpn.example.com', JSON.stringify(noTok));
+  const st = await (await req('/api/settings', { headers: auth })).json();
+  check('settings.fallbackHost is the attached name', st.settings.fallbackHost === 'vpn.example.com' || st.fallbackHost === 'vpn.example.com', JSON.stringify({ fb: st.settings && st.settings.fallbackHost, top: st.fallbackHost }).slice(0, 200));
+  const useOnly = await (await req('/api/domain-attach', { method: 'POST', headers: auth, body: { host: 'cdn.example.com', attach: false, use: true } })).json();
+  check('use-only writes Host/SNI without calling CF', useOnly.ok === true && useOnly.attached === false && useOnly.used === true && useOnly.host === 'cdn.example.com', JSON.stringify(useOnly));
 }
 
 if (failures) { console.error(failures + ' failed'); process.exit(1); }

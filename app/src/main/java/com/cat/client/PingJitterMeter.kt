@@ -222,6 +222,11 @@ object PingJitterMeter {
         val line = report.line
         val w = report.worker
         val wOk = w != null && w.stats.answered > 0
+        val pageOk = when (w?.state) {
+            WorkerState.OK -> true
+            WorkerState.BLOCKED, WorkerState.TLS, WorkerState.HTTP, WorkerState.CONNECT -> false
+            else -> row.pageOk
+        }
         return row.copy(
             lineMs = line.medianMs ?: row.lineMs,
             jitterMs = if (line.answered >= 2) line.jitterMs ?: row.jitterMs else row.jitterMs,
@@ -232,6 +237,8 @@ object PingJitterMeter {
             workerLossPct = if (wOk) w!!.stats.lossPct else null,
             workerColo = w?.colo ?: row.workerColo,
             workerState = w?.state?.name,
+            pageOk = pageOk,
+            pageStatus = w?.status ?: row.pageStatus,
         )
     }
 

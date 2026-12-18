@@ -44,7 +44,7 @@ class Beta339SniHuntTest {
     @Test
     fun panelEmptySniAndComboFallback() {
         val w = worker()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.1'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.2'"))
         if (w.contains("lean single-file")) {
             assertTrue(w.contains("function ssPool()"))
             assertTrue(w.contains("if(!out.length){out=ssPool()"))

@@ -121,7 +121,7 @@ object CloudflareWorker {
             displayName = "Z-E-U-S",
             displayNameFa = "پنل Z-E-U-S",
             scope = PanelScope.CF_WORKER,
-            description = "Feature-rich worker: chain proxy, clean-IP scanner, private DoH, fragment, Warp+ and full routing.",
+            description = "Feature-rich worker (v2.4.5): chain proxy, clean-IP scanner, private DoH, fragment, Warp+ and full routing.",
             descriptionFa = "پنل پیشرفتهٔ Worker با chain proxy، اسکنر IP تمیز، DoH اختصاصی، فرگمنت، Warp Pro و تنظیمات کامل مسیریابی.",
             deployKind = DeployKind.GUIDE,
             url = "https://github.com/panel-zeus/Z-E-U-S",

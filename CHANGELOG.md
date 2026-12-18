@@ -4,6 +4,11 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Panel 6.98.2
+- **Custom domain attach:** panel card can put the hostname on this Worker (Cloudflare API token already bound at deploy) and save it as Host/SNI. workers.dev stays a fallback.
+- **Scanner page-load:** IPs that only handshake or show speed.cloudflare.com upload/download no longer outrank IPs that actually serve the worker. Panel push skips them when any page-ok row exists.
+- **MCI / Irancell:** scanner SNI prefers a custom domain over workers.dev; operator start ranges expanded.
+
 ## [1.10.0-beta339] — 2026-12-14 (Panel 6.98.1)
 
 Owner: empty SNI scanner refused to start; Clean-IP × SNI needed a typed 🧬 list.

@@ -689,19 +689,27 @@ object IpScanner {
         val workerColo: String? = null,
         /** [PingJitterMeter.WorkerState] name, null = not measured yet. */
         val workerState: String? = null,
+        /** True when a real worker/page GET succeeded — TLS + speed.cloudflare.com is not enough. */
+        val pageOk: Boolean = false,
+        val pageStatus: Int? = null,
     ) {
         val flag: String get() = countryCode?.toFlagEmoji() ?: "🌐"
 
         /** 0..100 composite of latency (50%), loss (30%) and jitter (20%). A
          *  candidate whose TLS/trace check failed can never score above 40 —
-         *  reachable-but-unusable must not outrank a working edge. */
+         *  reachable-but-unusable must not outrank a working edge. Handshake
+         *  + upload/download without a page load is capped at 48. */
         val score: Int
             get() {
                 val latency = ((600.0 - pingMs.coerceAtMost(600)) / (600.0 - 50.0) * 100.0).coerceIn(0.0, 100.0)
                 val steady = ((150.0 - jitterMs.coerceAtMost(150)) / (150.0 - 10.0) * 100.0).coerceIn(0.0, 100.0)
                 val reliable = (100.0 - lossPct.coerceAtMost(50f) * 2f).coerceIn(0.0, 100.0)
                 val raw = latency * 0.5 + reliable * 0.3 + steady * 0.2
-                val capped = if (verifyTls && !tlsOk) raw.coerceAtMost(40.0) else raw
+                val capped = when {
+                    verifyTls && !tlsOk -> raw.coerceAtMost(40.0)
+                    verifyTls && tlsOk && !pageOk -> raw.coerceAtMost(48.0)
+                    else -> raw
+                }
                 return capped.toInt()
             }
 
@@ -900,6 +908,13 @@ object IpScanner {
             )
         }
         val edge = EdgeLocationCatalog.fromColo(tls?.colo)
+        var pageOk = false
+        var pageStatus: Int? = null
+        if (tls != null && isPanelLikeSni(options.sni) && !options.limitedNetworkMode) {
+            val page = probePageLoad(ip, port, options.sni, options.tlsTimeoutMs)
+            pageOk = page?.ok == true
+            pageStatus = page?.status
+        }
         return ScanResult(
             ip = ip,
             // The trace round trip is the number a client actually feels; fall
@@ -919,8 +934,33 @@ object IpScanner {
             sampleCount = stats.answered,
             verifyTls = verifyTls,
             lineMs = stats.medianMs,
+            pageOk = pageOk,
+            pageStatus = pageStatus,
         )
     }
+
+    /**
+     * SNI that names OUR panel (workers.dev / pages.dev / a custom domain), not a
+     * generic Cloudflare marketing host. speed.cloudflare.com and the whitelist
+     * SNIs prove the edge, not that the worker will serve pages.
+     */
+    fun isPanelLikeSni(sni: String): Boolean {
+        val h = sni.trim().lowercase()
+        if (h.length < 4 || '.' !in h) return false
+        if (h == SPEED_TEST_SNI.lowercase()) return false
+        if (h.all { it.isDigit() || it == '.' || it == ':' }) return false
+        if (RECOMMENDED_SNIS.any { it.equals(h, ignoreCase = true) }) return false
+        return h.any { it.isLetter() }
+    }
+
+    /** Rows that actually served a page, else TLS-ok (generic SNI scans have no page proof). */
+    fun verifiedForPanel(rows: List<ScanResult>): List<ScanResult> {
+        val pages = rows.filter { it.pageOk }
+        return if (pages.isNotEmpty()) pages else rows.filter { it.tlsOk }
+    }
+
+    fun qualityComparator(): Comparator<ScanResult> =
+        compareBy({ if (it.pageOk) 0 else 1 }, { if (it.tlsOk) 0 else 1 }, { it.pingMs }, { it.ip })
 
     /** Returns the connect time in ms, or null when the socket never opened. */
     internal fun tcpConnect(ip: String, port: Int, timeoutMs: Int): Long? {
@@ -1046,6 +1086,85 @@ object IpScanner {
             Pair(colo.orEmpty(), status ?: 0)
         } catch (e: Exception) {
             null
+        }
+    }
+
+    internal data class PageProbe(val ms: Long, val status: Int, val ok: Boolean)
+
+    /**
+     * GET /robots.txt with the panel Host/SNI. Proves this IP can serve the worker,
+     * unlike TLS + speed.cloudflare.com which only proves the edge transfers bytes.
+     */
+    internal fun probePageLoad(
+        ip: String,
+        port: Int,
+        host: String,
+        timeoutMs: Int = 4000,
+        path: String = "/robots.txt",
+    ): PageProbe? {
+        val h = host.trim()
+        if (h.isEmpty() || !isPanelLikeSni(h)) return null
+        val started = System.nanoTime()
+        val tls = !PLAIN_HTTP_PORTS.contains(port)
+        var socket: Socket? = null
+        return try {
+            val connected: Socket = if (tls) {
+                (SSLSocketFactory.getDefault().createSocket() as SSLSocket).apply {
+                    soTimeout = timeoutMs
+                    tcpNoDelay = true
+                    protectOutboundSocket(this)
+                    connect(InetSocketAddress(ip, port), timeoutMs)
+                    val params = sslParameters
+                    params.serverNames = listOf(SNIHostName(h))
+                    params.endpointIdentificationAlgorithm = null
+                    sslParameters = params
+                    startHandshake()
+                }
+            } else {
+                Socket().apply {
+                    soTimeout = timeoutMs
+                    tcpNoDelay = true
+                    protectOutboundSocket(this)
+                    connect(InetSocketAddress(ip, port), timeoutMs)
+                }
+            }
+            socket = connected
+            val request = buildString {
+                append("GET ").append(path).append(" HTTP/1.1\r\n")
+                append("Host: ").append(h).append("\r\n")
+                append("User-Agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\r\n")
+                append("Accept: */*\r\n")
+                append("Connection: close\r\n\r\n")
+            }
+            connected.getOutputStream().apply { write(request.toByteArray()); flush() }
+            val reader = BufferedReader(InputStreamReader(connected.getInputStream()))
+            val statusLine = reader.readLine() ?: return null
+            val status = statusLine.split(' ').getOrNull(1)?.toIntOrNull() ?: 0
+            val body = StringBuilder()
+            var line: String?
+            var inBody = false
+            var guard = 0
+            while (guard++ < 200) {
+                line = reader.readLine() ?: break
+                if (inBody) {
+                    body.append(line).append('\n')
+                    if (body.length > 4096) break
+                } else if (line.isEmpty()) {
+                    inBody = true
+                }
+            }
+            val bodyText = body.toString()
+            val ms = (System.nanoTime() - started) / 1_000_000
+            if (isHardRejectedBody(bodyText)) return PageProbe(ms, status, false)
+            if (Regex("error code:\\s*1\\d{3}", RegexOption.IGNORE_CASE).containsMatchIn(bodyText)) {
+                return PageProbe(ms, status, false)
+            }
+            val ok = status in 200..499 && bodyText.isNotBlank()
+            PageProbe(ms, status, ok)
+        } catch (e: Exception) {
+            null
+        } finally {
+            runCatching { socket?.close() }
         }
     }
 

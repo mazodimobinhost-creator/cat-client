@@ -767,7 +767,7 @@ internal fun MainActivity.buildScannerScreen(): View {
                                     sourceRange = "manual",
                                 )
                                 if (scannerResults.none { r -> r.authority == tcpOnly.authority }) {
-                                    scannerResults = (scannerResults + tcpOnly).sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                                    scannerResults = (scannerResults + tcpOnly).sortedWith(IpScanner.qualityComparator())
                                 }
                                 manualIpInput.setText("")
                                 scannerFilter = "all"
@@ -780,7 +780,7 @@ internal fun MainActivity.buildScannerScreen(): View {
                             }
                             else -> {
                                 if (scannerResults.none { r -> r.authority == result.authority }) {
-                                    scannerResults = (scannerResults + result).sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                                    scannerResults = (scannerResults + result).sortedWith(IpScanner.qualityComparator())
                                 }
                                 manualIpInput.setText("")
                                 scannerFilter = "all"
@@ -1497,9 +1497,10 @@ internal fun MainActivity.startIpScanner() {
                         scannerLiveResults += result
                     }
                     val best = scannerLiveResults
-                        .filter { it.tlsOk }
+                        .filter { it.pageOk }
                         .minByOrNull { it.pingMs }
                         ?.pingMs
+                        ?: scannerLiveResults.filter { it.tlsOk }.minByOrNull { it.pingMs }?.pingMs
                         ?: scannerLiveResults.minByOrNull { it.pingMs }?.pingMs
                     scannerStatusText.text = if (best == null) {
                         getString(R.string.scanner_progress_empty, done, total, percent)
@@ -1507,7 +1508,7 @@ internal fun MainActivity.startIpScanner() {
                         getString(R.string.scanner_progress, done, total, percent, best)
                     }
                     if (done % SCANNER_LIVE_REFRESH_EVERY == 0 || done == total) {
-                        scannerLiveResults.sortWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                        scannerLiveResults.sortWith(IpScanner.qualityComparator())
                         renderScannerResults()
                     }
                 }
@@ -1518,7 +1519,7 @@ internal fun MainActivity.startIpScanner() {
         scannerStartButton.isEnabled = true
         scannerStopButton.isEnabled = false
         scannerProgressBar.visibility = View.GONE
-        scannerResults = found.sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+        scannerResults = found.sortedWith(IpScanner.qualityComparator())
         // Drop ticks left over from an earlier run (rows this scan did not produce).
         scannerSelected.removeAll { key -> scannerResults.none { scannerRowKey(it) == key } }
         IpHealthMonitor.seed(
@@ -1736,7 +1737,7 @@ internal suspend fun MainActivity.sendScanToPanelSuspend(override: List<IpScanne
     // (checked → then → panel). No unchecked fallback: an unverified IP in
     // the panel produces dead 💦 configs, which is exactly what the user
     // complained about («پروکسی آی‌پیا کار نمی‌کنن»).
-    val verified = source.filter { it.tlsOk }
+    val verified = IpScanner.verifiedForPanel(source)
     if (verified.isEmpty()) {
         Toast.makeText(this, R.string.scanner_unverified_only, Toast.LENGTH_LONG).show()
         return
@@ -2064,7 +2065,7 @@ internal fun MainActivity.showWhitelistSuperScannerDialog() {
                 discoveredWhitelistResults.addAll(mapped)
                 if (mapped.isNotEmpty()) {
                     val merged = (mapped + scannerResults).distinctBy { it.authority }
-                        .sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                        .sortedWith(IpScanner.qualityComparator())
                     scannerResults = merged
                     runCatching { renderScannerResults() }
                     runCatching {
@@ -2153,7 +2154,7 @@ internal fun MainActivity.showWhitelistSuperScannerDialog() {
                 if (verifiedNeighbors.isNotEmpty()) {
                     discoveredWhitelistResults.addAll(verifiedNeighbors)
                     val merged = (verifiedNeighbors + scannerResults).distinctBy { it.authority }
-                        .sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                        .sortedWith(IpScanner.qualityComparator())
                     scannerResults = merged
                     runCatching { renderScannerResults() }
                     runCatching {
@@ -2215,7 +2216,7 @@ internal fun MainActivity.showWhitelistSuperScannerDialog() {
                 if (mappedCf.isNotEmpty()) {
                     discoveredWhitelistResults.addAll(mappedCf)
                     val merged = (mappedCf + scannerResults).distinctBy { it.authority }
-                        .sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+                        .sortedWith(IpScanner.qualityComparator())
                     scannerResults = merged
                     runCatching { renderScannerResults() }
                 }
@@ -2594,10 +2595,8 @@ internal fun MainActivity.scannerSniPreference(): String {
         val pattern = Regex("""(?:servername|sni|Host):\s*['"]?([a-z0-9.-]+\.[a-z]{2,})['"]?""", RegexOption.IGNORE_CASE)
         ids.forEach { id ->
             val yaml = runCatching { store.readUserSubscriptionYaml(id) }.getOrNull().orEmpty()
-            pattern.findAll(yaml).map { it.groupValues[1].lowercase(Locale.US) }
-                .firstOrNull { it.endsWith(".workers.dev") || it.endsWith(".pages.dev") }
-                ?.let { return it }
-            pattern.find(yaml)?.groupValues?.get(1)?.lowercase(Locale.US)?.let { return it }
+            val found = pattern.findAll(yaml).map { it.groupValues[1].lowercase(Locale.US) }.toList()
+            PanelSniPick.preferred(found)?.let { return it }
         }
         return null
     }
@@ -2606,7 +2605,7 @@ internal fun MainActivity.scannerSniPreference(): String {
      * Every distinct SNI baked into the user's subscriptions — the panel writes
      * its operator-verified winners (verifiedByOp) into each config, so this is
      * the operator-verified SNI pool surfaced in scanner suggestions + health
-     * sweeps. Panel-host names (workers.dev/pages.dev) sort first.
+     * sweeps. Custom domains sort first — workers.dev is often blocked on MCI/Irancell.
      */
     internal fun MainActivity.detectPanelSnisFromSubscriptions(): List<String> {
         val store = SubscriptionStore(this)
@@ -2620,9 +2619,7 @@ internal fun MainActivity.scannerSniPreference(): String {
             val yaml = runCatching { store.readUserSubscriptionYaml(id) }.getOrNull().orEmpty()
             pattern.findAll(yaml).forEach { out.add(it.groupValues[1].lowercase(Locale.US)) }
         }
-        return out
-            .sortedByDescending { it.endsWith(".workers.dev") || it.endsWith(".pages.dev") }
-            .toList()
+        return PanelSniPick.ranked(out)
     }
 
     internal fun MainActivity.detectPanelIdentity(sni: String): PanelIdentity? {
@@ -2664,7 +2661,7 @@ internal fun MainActivity.buildSubscriptionFromScan(results: List<IpScanner.Scan
             .showCatClientDialog()
         return
     }
-    val verified = results.filter { it.tlsOk }
+    val verified = IpScanner.verifiedForPanel(results)
     if (verified.isEmpty()) {
         Toast.makeText(this, R.string.scanner_no_verified, Toast.LENGTH_LONG).show()
         return
@@ -2829,6 +2826,7 @@ internal fun MainActivity.runScannerSpeedTest() {
         mainHandler.post {
             scannerResults = scannerResults.sortedWith(
                 compareBy(
+                    { if (it.pageOk) 0 else 1 },
                     { if (it.tlsOk) 0 else 1 },
                     { it.speedBps?.let { s -> -s } ?: Long.MAX_VALUE },
                     { it.pingMs },
@@ -3084,7 +3082,7 @@ internal fun MainActivity.runNeighborScan() {
         }.getOrDefault(emptyList())
         val added = found.filter { it.tlsOk }.distinctBy { it.ip to it.port }.filter { base -> scannerResults.none { it.ip == base.ip && it.port == base.port } }
         scannerNeighborIps.addAll(added.map { it.ip })
-        scannerResults = (scannerResults + added).sortedWith(compareBy({ if (it.tlsOk) 0 else 1 }, { it.pingMs }))
+        scannerResults = (scannerResults + added).sortedWith(IpScanner.qualityComparator())
         scannerFilter = "all"
         scannerNeighborRunning = false
         renderScannerResults()
@@ -3489,7 +3487,15 @@ internal fun MainActivity.scannerSortedRows(list: List<IpScanner.ScanResult>): L
         // 🏠 line: the measured median when there is one, the scan ping otherwise.
         else -> compareBy<IpScanner.ScanResult> { it.lineMs ?: it.pingMs }
     }
-    val ordered = list.sortedWith(cmp.thenBy { it.pingMs }.thenBy { it.ip })
+    // Page-load proof always beats TLS/speed: an IP that transfers bytes to
+    // speed.cloudflare.com but never serves the worker must not win the table.
+    val ordered = list.sortedWith(
+        compareBy<IpScanner.ScanResult> { if (it.pageOk) 0 else 1 }
+            .thenBy { if (it.tlsOk) 0 else 1 }
+            .then(cmp)
+            .thenBy { it.pingMs }
+            .thenBy { it.ip },
+    )
     return if (scannerSortAsc) ordered else ordered.reversed()
 }
 
@@ -3514,7 +3520,7 @@ internal fun MainActivity.selectAllScannerResults(selected: Boolean) {
 
 internal fun MainActivity.selectVerifiedScannerResults() {
     scannerSelected.clear()
-    scannerFilterVisible(scannerSourceList()).filter { it.tlsOk }.forEach { scannerSelected += scannerRowKey(it) }
+    IpScanner.verifiedForPanel(scannerFilterVisible(scannerSourceList())).forEach { scannerSelected += scannerRowKey(it) }
     renderScannerResults()
 }
 
@@ -3969,7 +3975,11 @@ internal fun MainActivity.copyScannerIp(result: IpScanner.ScanResult) {
  * endpoint while the profile's SNI/Host (the panel domain) stays untouched.
  */
 internal fun MainActivity.applyScannerResult(result: IpScanner.ScanResult? = null) {
-    val target = result ?: scannerResults.firstOrNull()
+    val pool = if (scannerResults.isNotEmpty()) scannerResults else scannerLiveResults.toList()
+    val target = result
+        ?: pool.firstOrNull { it.pageOk }
+        ?: pool.firstOrNull { it.tlsOk }
+        ?: pool.firstOrNull()
     if (target == null) {
         Toast.makeText(this, R.string.scanner_no_results, Toast.LENGTH_SHORT).show()
         return
@@ -3981,7 +3991,7 @@ internal fun MainActivity.applyScannerResult(result: IpScanner.ScanResult? = nul
     // Dual-stack apply: when nothing specific was tapped, take the best v4 AND
     // the best v6 so the tunnel survives either family dropping.
     val companions = if (result == null) {
-        val pool = (if (scannerResults.isNotEmpty()) scannerResults else scannerLiveResults.toList()).filter { it.tlsOk }
+        val pool = IpScanner.verifiedForPanel(if (scannerResults.isNotEmpty()) scannerResults else scannerLiveResults.toList())
         val otherFamily = pool.firstOrNull { IpScanner.isIpv6(it.ip) != IpScanner.isIpv6(target.ip) }
         listOfNotNull(otherFamily?.authority)
     } else {
@@ -4033,7 +4043,7 @@ internal fun MainActivity.operatorSuggestButton(): View {
 
 /** After a scan: verified rows are remembered for the network they were found on (mobile operator or Wi-Fi). */
 internal fun MainActivity.rememberScanForOperator(found: List<IpScanner.ScanResult>) {
-    if (found.none { it.tlsOk }) return
+    if (IpScanner.verifiedForPanel(found).isEmpty()) return
     runCatching {
         val memory = OperatorScanMemory(this)
         memory.record(memory.currentBucket(), found)

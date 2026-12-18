@@ -1,5 +1,19 @@
 # Panel & service research (2026-09-21)
 
+## Upstream check (2026-12-18)
+
+| Panel | Latest | Folded into Cat 6.98.2 |
+| --- | --- | --- |
+| **Z-E-U-S** [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | **v2.4.5** (pushed 2026-12-18; proprietary, ideas only) | Custom-domain attach + Host/SNI; ISP fragment presets already in Cat; scanner must prove a page, not only TLS/speed |
+| BPB Worker Panel | v5.1.1 (2026-07-19) | already folded (formats, fragment, Best Ping) |
+| Nova Proxy | v5.0.0 (2026-10-21) | already folded (clean-IP radar ideas) |
+| Blue-Knight | v5.2.7 (2026-10-06) | already folded (DoH, QR, themes) |
+| Apex | 1.0.2 (2026-09-22) | already folded (quotas / path) |
+| BUB | v0.2.4 (2026-10-21) | catalog only |
+| Epeius | no release | already folded (multi-format sub) |
+
+Zeus 2.4.5 still matches Cat: VLESS/Trojan/SS, ECH, ISP fragment presets, Patterniha `fm`/`cs`, clean-IP scanner. New product gap on Cat was **Workers custom domain attach** (Zeus documents Host/SNI masking; Cat only had a DNS check + a text field). Not copied: Zeus D1 quotas, Telegram mini-app, Three.js waves, GOST relay script (Cat already has SOCKS5 VIP + build command).
+
 Research pass over the panel list requested for Cat Client. For every open
 project we captured the canonical repository and, where it fits the app, added
 it to the **Cloud tab catalog** (`CloudflareWorker.kt`). Commercial/closed
@@ -12,7 +26,7 @@ services are listed for reference only.
 | Name | Repo | Notes |
 | --- | --- | --- |
 | **Cat Panel (built-in)** | this repo | VLESS-WS/Trojan-WS/WARP, SNI whitelist, clean CF IPs, REMOTE full-TCP mode |
-| Z-E-U-S | [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | chain proxy, clean-IP scanner, DoH, fragment, Warp+ |
+| Z-E-U-S | [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | v2.4.5 — chain proxy, clean-IP scanner, DoH, fragment, Warp+ |
 | BPB Worker Panel | [bia-pain-bache/BPB-Worker-Panel](https://github.com/bia-pain-bache/BPB-Worker-Panel) | VLESS/Trojan/Warp, fragment, clean-IP, full format output |
 | BUB Panel | [hoabba3i-dev/BUB-Panel](https://github.com/hoabba3i-dev/BUB-Panel) | multi-protocol (Warp/VLESS/Chain) |
 | Nova Proxy | [IRNova/Nova-Proxy](https://github.com/IRNova/Nova-Proxy) | free-tier worker, VLESS/Trojan/SS over WS/gRPC/XHTTP, Nova Radar clean-IP scanner, WARP node, backend mode |

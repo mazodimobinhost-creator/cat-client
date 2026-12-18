@@ -43,7 +43,7 @@
 | `MainActivityPair.kt` | 83 | Claim a panel pairing code generated in Cat Panel → Tools. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityProtocolConnect.kt` | 136 | Dedicated TUIC / WireGuard / Cat Warp editors with a Connect button. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 15 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityScanner.kt` | 4041 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityScanner.kt` | 4051 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivitySubscriptions.kt` | 2519 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
@@ -190,15 +190,15 @@
 | `FrontingIp.kt` | 145 | — | FrontingMergeTest, IpHealthEntryAuthorityTest · — |
 | `IpGeolocation.kt` | 283 | IpGeolocation — what's-my-ip and country detection used on the main dashboard. | Beta286CatGpFromToIpTest, Beta300HomeConnectionPathTest, Beta301ConnectionPathHtmlTest · — |
 | `IpHealth.kt` | 363 | One tracked clean IP: last probe state plus the failure streak used for automatic eviction. | IpHealthEntryAuthorityTest · — |
-| `IpScanner.kt` | 1658 | IpScanner — clean-IP scanner that actually finishes on Iranian networks. | AetherSelectionTest, Beta245OperatorScanAndLiveDotTest, IpScannerIpv6Test, IpScannerPanelLineTest, IpScannerSourcesTest, PingJitterMeterTest · scanner-sources |
+| `IpScanner.kt` | 1777 | IpScanner — clean-IP scanner that actually finishes on Iranian networks. | AetherSelectionTest, Beta245OperatorScanAndLiveDotTest, Beta340PageLoadAndDomainTest, IpScannerIpv6Test, IpScannerPanelLineTest, IpScannerSourcesTest, PingJitterMeterTest · scanner-sources |
 | `IspProtocolMatrix.kt` | 623 | 📡 1-Tap ISP Protocol Matrix — answers "which protocol is open on MY line right now?" with REAL network probes only (no simulated pings): • Baseline… | Beta212SstpTest, IspProtocolMatrixTest · — |
 | `LanSharing.kt` | 93 | — | — · — |
-| `MobileCarrier.kt` | 84 | The mobile carrier behind the current connection, as far as Android is willing to say. | Beta245OperatorScanAndLiveDotTest, PanelTuneTest · tune |
+| `MobileCarrier.kt` | 84 | The mobile carrier behind the current connection, as far as Android is willing to say. | Beta245OperatorScanAndLiveDotTest, Beta340PageLoadAndDomainTest, PanelTuneTest · tune |
 | `NetworkGenome.kt` | 327 | CAT Network Cognitive Engine — phase A (on device). | — · — |
 | `OperatorPortRecommendation.kt` | 42 | Recommendations are derived exclusively from fresh runtime evidence measured on the current network and for the requested endpoint role. | — · — |
-| `OperatorScanHints.kt` | 82 | beta245 📶 per-operator scanner suggestions (pure logic, no Android — unit-tested on the JVM). | Beta245OperatorScanAndLiveDotTest · — |
+| `OperatorScanHints.kt` | 82 | beta245 📶 per-operator scanner suggestions (pure logic, no Android — unit-tested on the JVM). | Beta245OperatorScanAndLiveDotTest, Beta340PageLoadAndDomainTest · — |
 | `OperatorScanMemory.kt` | 39 | beta245 📶 the phone-side store for [OperatorScanHints] (SharedPreferences, this phone only). | — · — |
-| `PingJitterMeter.kt` | 472 | Real ping and jitter measured from THIS phone, two ways, for one exact `ip:port`. | PingJitterMeterTest · — |
+| `PingJitterMeter.kt` | 479 | Real ping and jitter measured from THIS phone, two ways, for one exact `ip:port`. | PingJitterMeterTest · — |
 | `PingJitterPage.kt` | 253 | ⏱ Precise ping & jitter for ONE exact ip:port: «my line» (bare TCP round trips) next to «through the worker» (warm TLS, request → first byte), with… | — · — |
 | `ProfileDelaySelector.kt` | 46 | — | — · — |
 | `ProxyEgressCountry.kt` | 203 | Which country a proxy actually exits from — MEASURED through the proxy itself. | — · — |
@@ -260,6 +260,7 @@
 | `VercelPanel.kt` | 631 | "Cat Panel on Vercel": the whole Cat Panel (the same script the app deploys to Cloudflare) runs as a Vercel Node.js Function in the user's own acco… | VercelPanelTest · — |
 | `WorkerArtifactCompatibility.kt` | 41 | — | — · — |
 | `WorkerArtifactManifest.kt` | 65 | Verifies canonical Cat Client Worker artifacts across APK bundle, GitHub release asset, Raw URL, Update and Repair channels using SHA-256 and versi… | — · — |
+| `WorkerCustomDomain.kt` | 53 | Pure helpers for attaching a hostname as a Cloudflare Workers custom domain and using it as Host/SNI. | Beta340PageLoadAndDomainTest · — |
 | `WorkerDeploymentPipeline.kt` | 229 | — | — · — |
 | `WorkerSourceDownloader.kt` | 121 | Bounded Raw-URL downloader for the in-app installer. | — · — |
 | `WorkerSourceInspector.kt` | 25 | — | — · — |
@@ -355,7 +356,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_297 Kotlin files, 125017 lines._
+_298 Kotlin files, 125206 lines._
 
 ## MainActivity screens — function index
 
@@ -448,7 +449,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityScanner.kt` (77 functions)
 
-`buildScannerScreen`:125, `renderScannerSources`:1305, `startIpScanner`:1407, `renderScannerIpHealth`:1565, `runScannerAiTest`:1648, `sendScanToPanelSuspend`:1732, `buildSniScannerCard`:1839, `showWhitelistSuperScannerDialog`:1956, `runCottenMaxDualUdpTcpScannerDialog`:2329, `injectScannedIpsIntoActiveSubscription`:2422, `scannerInput`:2532, `scannerFieldLayout`:2545, `recommendedScannerSnis`:2556, `huntedScannerSnis`:2559, `sniScannerFallbackTarget`:2564, `scannerSniPreference`:2575, `buildSubscriptionFromScan`:2654, `saveScannerSni`:2717, `scannerPortPreference`:2724, `saveScannerPort`:2730, `scannerSourcePreference`:2743, `saveScannerSource`:2747, `scannerSourceEnabled`:2760, `scannerRangesPreference`:2768, `saveScannerRanges`:2773, `stopIpScanner`:2780, `runScannerSpeedTest`:2791, `renderIpHealthCountries`:2854, `startIpHealthLoop`:2916, `runCognitiveFailover`:2934, `runIpHealthSweep`:2970, `runNeighborScan`:3021, `scannerProfileRow`:3097, `refreshScannerProfileRow`:3136, `scannerPlainList`:3149, `copyScannerPlainList`:3164, `runScannerForeignTest`:3176, `probeForeignService`:3221, `foreignServiceVerdict`:3254, `scannerForeignResultRow`:3272, `shareScannerForeignReport`:3309, `shareScannerResults`:3337, `saveScanHistoryRun`:3355, `scanHistoryRaw`:3364, `renderScanHistory`:3367, `refreshScannerCountrySummary`:3396, `scannerVisibleCap`:3416, `scannerFilterVisible`:3418, `scannerFilterRow`:3425, `refreshScannerFilters`:3455, `scannerRowKey`:3474, `scannerSourceList`:3477, `scannerSortedRows`:3481, `scannerSelectedResults`:3497, `toggleScannerRow`:3503, `selectAllScannerResults`:3509, `selectVerifiedScannerResults`:3515, `copySelectedScannerResults`:3522, `sendSelectedScannerResults`:3534, `refreshScannerHeader`:3547, `scannerHeaderRow`:3556, `scannerSelectionBar`:3620, `scannerPlainRowsBlock`:3691, `verifyScannerRowsPainted`:3719, `fallbackScannerRow`:3746, `scannerMeasureLine`:3761, `scannerWorkerHost`:3797, `measureScannerRows`:3815, `scannerResultRow`:3836, `panelNeedsUsername`:3898, `updateScannerPanelPushProgress`:3909, `sendScanToPanel`:3921, `pushIpsToPanel`:3929, `copyScannerIp`:3961, `applyScannerResult`:3971, `operatorSuggestButton`:4002, `rememberScanForOperator`:4035
+`buildScannerScreen`:125, `renderScannerSources`:1305, `startIpScanner`:1407, `renderScannerIpHealth`:1566, `runScannerAiTest`:1649, `sendScanToPanelSuspend`:1733, `buildSniScannerCard`:1840, `showWhitelistSuperScannerDialog`:1957, `runCottenMaxDualUdpTcpScannerDialog`:2330, `injectScannedIpsIntoActiveSubscription`:2423, `scannerInput`:2533, `scannerFieldLayout`:2546, `recommendedScannerSnis`:2557, `huntedScannerSnis`:2560, `sniScannerFallbackTarget`:2565, `scannerSniPreference`:2576, `buildSubscriptionFromScan`:2651, `saveScannerSni`:2714, `scannerPortPreference`:2721, `saveScannerPort`:2727, `scannerSourcePreference`:2740, `saveScannerSource`:2744, `scannerSourceEnabled`:2757, `scannerRangesPreference`:2765, `saveScannerRanges`:2770, `stopIpScanner`:2777, `runScannerSpeedTest`:2788, `renderIpHealthCountries`:2852, `startIpHealthLoop`:2914, `runCognitiveFailover`:2932, `runIpHealthSweep`:2968, `runNeighborScan`:3019, `scannerProfileRow`:3095, `refreshScannerProfileRow`:3134, `scannerPlainList`:3147, `copyScannerPlainList`:3162, `runScannerForeignTest`:3174, `probeForeignService`:3219, `foreignServiceVerdict`:3252, `scannerForeignResultRow`:3270, `shareScannerForeignReport`:3307, `shareScannerResults`:3335, `saveScanHistoryRun`:3353, `scanHistoryRaw`:3362, `renderScanHistory`:3365, `refreshScannerCountrySummary`:3394, `scannerVisibleCap`:3414, `scannerFilterVisible`:3416, `scannerFilterRow`:3423, `refreshScannerFilters`:3453, `scannerRowKey`:3472, `scannerSourceList`:3475, `scannerSortedRows`:3479, `scannerSelectedResults`:3503, `toggleScannerRow`:3509, `selectAllScannerResults`:3515, `selectVerifiedScannerResults`:3521, `copySelectedScannerResults`:3528, `sendSelectedScannerResults`:3540, `refreshScannerHeader`:3553, `scannerHeaderRow`:3562, `scannerSelectionBar`:3626, `scannerPlainRowsBlock`:3697, `verifyScannerRowsPainted`:3725, `fallbackScannerRow`:3752, `scannerMeasureLine`:3767, `scannerWorkerHost`:3803, `measureScannerRows`:3821, `scannerResultRow`:3842, `panelNeedsUsername`:3904, `updateScannerPanelPushProgress`:3915, `sendScanToPanel`:3927, `pushIpsToPanel`:3935, `copyScannerIp`:3967, `applyScannerResult`:3977, `operatorSuggestButton`:4012, `rememberScanForOperator`:4045
 
 ### `MainActivityShareLinkEditor.kt` (2 functions)
 
@@ -902,6 +903,7 @@ for the dialog/button you want to change.
 | `PanelMonitor` | `PanelMonitor.kt` |
 | `PanelSettingsReadBack` | `PanelSettingsReadBack.kt` |
 | `PanelSettingsSnapshot` | `PanelSettingsReadBack.kt` |
+| `PanelSniPick` | `WorkerCustomDomain.kt` |
 | `PanelTune` | `PanelTune.kt` |
 | `PanelTuneClient` | `PanelTune.kt` |
 | `PanelTuneStore` | `PanelTune.kt` |
@@ -1150,6 +1152,7 @@ for the dialog/button you want to change.
 | `WorkerBindingDiff` | `WorkerDeploymentPipeline.kt` |
 | `WorkerBindingSet` | `WorkerDeploymentPipeline.kt` |
 | `WorkerCapability` | `WorkerStaticAnalyzer.kt` |
+| `WorkerCustomDomain` | `WorkerCustomDomain.kt` |
 | `WorkerDeploymentPlanner` | `WorkerDeploymentPipeline.kt` |
 | `WorkerDeploymentPlanResult` | `WorkerDeploymentPipeline.kt` |
 | `WorkerManifestDecision` | `WorkerArtifactManifest.kt` |

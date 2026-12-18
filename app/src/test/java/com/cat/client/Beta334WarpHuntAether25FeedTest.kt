@@ -104,7 +104,7 @@ class Beta334WarpHuntAether25FeedTest {
         assertTrue(worker.contains("tr.diam4.ggff.net:443"))
         assertTrue(worker.contains("turkeycentral|TR|Istanbul"))
         assertTrue(worker.contains("Giant scan · all countries"))
-        assertTrue(worker.contains("6.98.1"))
+        assertTrue(worker.contains("6.98.2"))
         assertTrue(worker.contains("Vatican City"))
         assertTrue(worker.contains("Uzbekistan"))
         val panel = repoFile("cat-panel.html", "../cat-panel.html").readText()
