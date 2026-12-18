@@ -49,6 +49,23 @@ class Beta340PageLoadAndDomainTest {
     }
 
     @Test
+    fun pageOkWithoutWebsocketLosesToARealTunnel() {
+        val pageOnly = IpScanner.ScanResult(
+            ip = "104.16.1.1", pingMs = 40, sni = "vpn.example.com",
+            tlsOk = true, verifyTls = true, pageOk = true, pageStatus = 200, wsOk = false,
+        )
+        val tunnel = IpScanner.ScanResult(
+            ip = "104.16.2.2", pingMs = 90, sni = "vpn.example.com",
+            tlsOk = true, verifyTls = true, pageOk = true, pageStatus = 200, wsOk = true, wsStatus = 101,
+        )
+        val ranked = listOf(pageOnly, tunnel).sortedWith(IpScanner.qualityComparator())
+        assertEquals("104.16.2.2", ranked.first().ip)
+        assertEquals(listOf(tunnel), IpScanner.verifiedForPanel(listOf(pageOnly, tunnel)))
+        assertTrue(pageOnly.score <= 56)
+        assertTrue(tunnel.score >= pageOnly.score)
+    }
+
+    @Test
     fun panelLikeSniIsTheWorkerOrCustomDomainNotSpeedTest() {
         assertTrue(IpScanner.isPanelLikeSni("catpanel.workers.dev"))
         assertTrue(IpScanner.isPanelLikeSni("vpn.example.com"))
@@ -73,10 +90,16 @@ class Beta340PageLoadAndDomainTest {
             java.io.File("app/src/main/assets/panels/catclient.worker.js"),
             java.io.File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.2'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.3'"))
         assertTrue(w.contains("/api/domain-attach"))
         assertTrue(w.contains("function attachWorkerDomain"))
         assertTrue(w.contains("id=\"btnDomAttach\""))
         assertTrue(w.contains("fallbackHost"))
+        assertTrue(w.contains("function normalizeCustomCdns"))
+        assertTrue(w.contains("function operatorPoolIps"))
+        assertTrue(w.contains("id=\"cdn_fastly_host\""))
+        assertTrue(w.contains("id=\"opMciIps\""))
+        assertTrue(w.contains("?op=mci"))
+        assertTrue(w.contains("customCdns"))
     }
 }

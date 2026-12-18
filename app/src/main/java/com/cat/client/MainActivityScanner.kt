@@ -1497,9 +1497,10 @@ internal fun MainActivity.startIpScanner() {
                         scannerLiveResults += result
                     }
                     val best = scannerLiveResults
-                        .filter { it.pageOk }
+                        .filter { it.wsOk }
                         .minByOrNull { it.pingMs }
                         ?.pingMs
+                        ?: scannerLiveResults.filter { it.pageOk }.minByOrNull { it.pingMs }?.pingMs
                         ?: scannerLiveResults.filter { it.tlsOk }.minByOrNull { it.pingMs }?.pingMs
                         ?: scannerLiveResults.minByOrNull { it.pingMs }?.pingMs
                     scannerStatusText.text = if (best == null) {
@@ -2826,6 +2827,7 @@ internal fun MainActivity.runScannerSpeedTest() {
         mainHandler.post {
             scannerResults = scannerResults.sortedWith(
                 compareBy(
+                    { if (it.wsOk) 0 else 1 },
                     { if (it.pageOk) 0 else 1 },
                     { if (it.tlsOk) 0 else 1 },
                     { it.speedBps?.let { s -> -s } ?: Long.MAX_VALUE },
@@ -3490,7 +3492,8 @@ internal fun MainActivity.scannerSortedRows(list: List<IpScanner.ScanResult>): L
     // Page-load proof always beats TLS/speed: an IP that transfers bytes to
     // speed.cloudflare.com but never serves the worker must not win the table.
     val ordered = list.sortedWith(
-        compareBy<IpScanner.ScanResult> { if (it.pageOk) 0 else 1 }
+        compareBy<IpScanner.ScanResult> { if (it.wsOk) 0 else 1 }
+            .thenBy { if (it.pageOk) 0 else 1 }
             .thenBy { if (it.tlsOk) 0 else 1 }
             .then(cmp)
             .thenBy { it.pingMs }
@@ -3977,6 +3980,7 @@ internal fun MainActivity.copyScannerIp(result: IpScanner.ScanResult) {
 internal fun MainActivity.applyScannerResult(result: IpScanner.ScanResult? = null) {
     val pool = if (scannerResults.isNotEmpty()) scannerResults else scannerLiveResults.toList()
     val target = result
+        ?: pool.firstOrNull { it.wsOk }
         ?: pool.firstOrNull { it.pageOk }
         ?: pool.firstOrNull { it.tlsOk }
         ?: pool.firstOrNull()

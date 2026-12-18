@@ -802,8 +802,32 @@ let user;
   const { ctx } = T.buildConfigEntries(HOST, ENV, subSt, MASTER, null, {});
   { const html = T.panelPage({ CAT_PANEL_KV: new Map() }, T.defaultSettings(), 'h.example.workers.dev', 'u123');
   check('hero «in use» card on dashboard', html.includes('heroCard') && html.includes('renderHero') && html.includes('hero_inuse'));
-  check('panel version is 6.98.2', T.CAT_PANEL_VERSION === '6.98.2');
+  check('panel version is 6.98.3', T.CAT_PANEL_VERSION === '6.98.3');
   check('manual Cloudflare domain field is on the settings form', html.includes('name="fallbackHost"') && html.includes('s_cf_domain'));
+  check('settings has Custom CDN Fastly/Gcore/Akamai fields', html.includes('id="cdn_fastly_host"') && html.includes('id="cdn_gcore_host"') && html.includes('id="cdn_akamai_host"') && html.includes('id="cdnSave"'));
+  check('scan tab has MCI/Irancell pool boxes', html.includes('id="opMciIps"') && html.includes('id="opIrIps"'));
+  {
+    const stCdn = T.normalizeSettings({
+      customCdns: [{ id: 'fastly', name: 'Fastly', host: 'cdn.example.com', sni: 'www.example.com', addrs: ['151.101.1.140'] }],
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false, ips: ['104.16.1.1'],
+      protocols: { vless: true, trojan: false },
+    });
+    const qCdn = T.subQuery(new URL('https://x/sub/u?cdn=fastly'));
+    const { entries: cdnEntries } = T.buildConfigEntries(HOST, ENV, stCdn, MASTER, null, qCdn);
+    check('?cdn=fastly emits Custom CDN host/sni on the Fastly address',
+      cdnEntries.some((e) => e.addr === '151.101.1.140' && e.sni === 'www.example.com' && /host=cdn.example.com/.test(e.link) && /fastly/i.test(e.name)),
+      JSON.stringify(cdnEntries.slice(0, 3).map((e) => ({ addr: e.addr, sni: e.sni, name: e.name, link: String(e.link).slice(0, 120) }))));
+    const stOp = T.normalizeSettings({
+      ipPools: [{ name: 'MCI', op: 'mci', ips: ['104.17.9.9:443'] }, { name: 'Irancell', op: 'irancell', ips: ['188.114.98.8:443'] }],
+      useDefaults: false, includeHost: false, tlsPorts: [443], plainEnabled: false, ips: ['1.1.1.1'],
+      protocols: { vless: true, trojan: false },
+    });
+    const { entries: mciEntries } = T.buildConfigEntries(HOST, ENV, stOp, MASTER, null, T.subQuery(new URL('https://x/sub/u?op=mci')));
+    const { entries: irEntries } = T.buildConfigEntries(HOST, ENV, stOp, MASTER, null, T.subQuery(new URL('https://x/sub/u?op=irancell')));
+    check('?op=mci uses the MCI pool only', mciEntries.some((e) => String(e.addr).includes('104.17.9.9')) && !mciEntries.some((e) => String(e.addr).includes('188.114.98.8')) && mciEntries.some((e) => /MCI/.test(e.name)), JSON.stringify(mciEntries.map((e) => e.addr + ' ' + e.name).slice(0, 4)));
+    check('?op=irancell uses the Irancell pool only', irEntries.some((e) => String(e.addr).includes('188.114.98.8')) && !irEntries.some((e) => String(e.addr).includes('104.17.9.9')), JSON.stringify(irEntries.map((e) => e.addr).slice(0, 4)));
+    check('normalizeCustomCdns drops junk and keeps host+addrs', T.normalizeCustomCdns([{ id: 'fastly', host: 'cdn.example.com', addrs: ['151.101.1.140', 'nope'] }, { id: 'x' }]).length === 1);
+  }
   check('clean IPs are grouped by country', html.includes('class="ipgroups"') && html.includes('function ipChip'));
   check('line test recommends Cat fragment from this browser’s jitter',
     html.includes('tlPingMe') && html.includes('tlPingSrv') && html.includes('tlPingOut'));

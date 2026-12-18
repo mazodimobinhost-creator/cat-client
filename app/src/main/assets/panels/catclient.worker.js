@@ -64,7 +64,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.98.2';
+const CAT_PANEL_VERSION = '6.98.3';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -1493,6 +1493,51 @@ async function withDomMap(env, settings, host) {
   return Object.keys(map).length ? Object.assign({}, settings, { domMap: Object.assign({}, settings.domMap || {}, map) }) : settings;
 }
 
+/** MCI / Irancell tag for a named IP pool (`op` wins; name is the fallback). */
+function poolOpKey(p) {
+  const raw = String((p && p.op) || '').trim().toLowerCase();
+  if (raw === 'mtn') return 'irancell';
+  if (raw === 'mci' || raw === 'irancell') return raw;
+  const n = String((p && p.name) || '').trim().toLowerCase();
+  if (/irancell|ایرانسل|\bmtn\b/.test(n)) return 'irancell';
+  if (/mci|hamrah|همراه/.test(n)) return 'mci';
+  return '';
+}
+function operatorPoolIps(settings, op) {
+  const want = String(op || '').toLowerCase() === 'mtn' ? 'irancell' : String(op || '').toLowerCase();
+  if (want !== 'mci' && want !== 'irancell') return [];
+  const out = [];
+  for (const p of (settings && settings.ipPools) || []) {
+    if (poolOpKey(p) === want) for (const a of p.ips || []) out.push(a);
+  }
+  return uniq(out);
+}
+/** BPB-style Custom CDN: addresses on Fastly/Gcore/Akamai + Host on that CDN + SNI with a valid cert. */
+function normalizeCustomCdns(raw) {
+  const list = Array.isArray(raw) ? raw : [];
+  const out = [];
+  const seen = new Set();
+  for (const c of list) {
+    if (!c || typeof c !== 'object') continue;
+    const id = String(c.id || c.name || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+    if (!id || seen.has(id)) continue;
+    const host = sniHostnameOk(c.host) ? String(c.host).trim().toLowerCase() : '';
+    const sni = sniHostnameOk(c.sni) ? String(c.sni).trim().toLowerCase() : host;
+    const addrs = uniq((Array.isArray(c.addrs) ? c.addrs : splitCsv(c.addrs)).map((a) => cleanAddrEntry(a)).filter(Boolean)).slice(0, 32);
+    if (!host || !addrs.length) continue;
+    seen.add(id);
+    out.push({
+      id,
+      name: String(c.name || id).replace(/[<>"']/g, '').trim().slice(0, 40) || id,
+      addrs,
+      host,
+      sni: sni || host,
+      on: c.on !== false,
+    });
+  }
+  return out.slice(0, 8);
+}
+
 function defaultSettings() {
   return {
     title: '',
@@ -1559,6 +1604,7 @@ function defaultSettings() {
     healthOrder: false, // toggle; scanner pings still reorder the sub when present
     includeHost: true,  // also emit the worker hostname itself as an address
     fallbackHost: '',   // optional backup/mirror worker domain for ISP failover
+    customCdns: [],     // 6.98.3 BPB-style Fastly/Gcore/Akamai: [{id,name,addrs,host,sni,on}]
     installedAt: 0,     // first-save timestamp → "panel uptime" on the Overview
     updatedAt: 0,
   };
@@ -1579,7 +1625,9 @@ function normalizeSettings(raw) {
   s.ipPools = (Array.isArray(s.ipPools) ? s.ipPools : []).map((p) => ({
     name: String((p && p.name) || '').replace(/[<>"']/g, '').trim().slice(0, 40),
     ips: uniq((Array.isArray(p && p.ips) ? p.ips : []).map((a) => cleanAddrEntry(a)).filter(Boolean)).slice(0, 100),
+    op: poolOpKey(p),
   })).filter((p) => p.name && p.ips.length).slice(0, 20);
+  s.customCdns = normalizeCustomCdns(s.customCdns);
   s.locPool = normalizeLocPool(s.locPool);
   if (s.uiCleanV !== 1) { if (s.uiTheme === 'aurora') s.uiTheme = 'clean'; s.uiCleanV = 1; }
   // 6.75.0: an `ip#CC` / `ip:port#CC` that reaches settings directly (API, bot, old backup) used to stay inside the
@@ -6225,6 +6273,25 @@ function buildConfigEntries(host, env, settings, uuid, user, q) {
       if (Object.keys(qTags).length) settings = Object.assign({}, settings, { ipCountries: Object.assign({}, settings.ipCountries, qTags) });
     }
   }
+  // 6.98.3: ?op=mci|irancell → that operator's saved IP pool (dedicated sub group).
+  // ?cdn=<id> → Custom CDN addresses with Host/SNI of that CDN (BPB-style).
+  const qOp = String(q.op || '').toLowerCase() === 'mtn' ? 'irancell' : String(q.op || '').toLowerCase();
+  const qCdn = String(q.cdn || '').toLowerCase();
+  const cdnHit = (qCdn && qCdn !== '0' && qCdn !== '1' && qCdn !== 'all')
+    ? ((settings.customCdns || []).find((c) => c.id === qCdn && c.on !== false && c.host && c.addrs && c.addrs.length) || null)
+    : null;
+  if (!(q.addr && q.addr.length)) {
+    if (qOp === 'mci' || qOp === 'irancell') {
+      const opIps = operatorPoolIps(settings, qOp);
+      if (opIps.length) addresses = opIps.slice();
+    }
+    if (cdnHit) {
+      addresses = cdnHit.addrs.slice();
+      ctx.hostHeader = cdnHit.host;
+      ctx.sni = cdnHit.sni || cdnHit.host;
+      sniPool.length = 0; // never rotate SNI on a CDN cert
+    }
+  }
   if (q.fam === 'v6' && !addresses.some((a) => { const p = pinnedPortOf(a); const b = (p ? a.slice(0, a.lastIndexOf(':')) : a).replace(/^\[/, '').replace(/\]$/, ''); return isIpv6(b); })) {
     addresses = addresses.concat(['2a06:98c1:3101::6812:202f', '2606:4700:3030::6815:1', '2606:4700:3031::ac43:1']);
   }
@@ -6552,6 +6619,41 @@ function buildConfigEntries(host, env, settings, uuid, user, q) {
     if (limited) entries.length = Math.min(entries.length, q.limit);
   }
 
+  // 6.98.3 Custom CDN extras on the main sub (dedicated ?cdn=<id> already swapped addresses above).
+  if (qCdn !== '0' && !cdnHit && !isVercelPlatform(env) && !nodeDirect(env) && !(q.addr && q.addr.length) && !(limited && q.limit <= PIN_LIMIT)) {
+    const cdns = (settings.customCdns || []).filter((c) => c.on !== false && c.host && c.addrs && c.addrs.length);
+    const cap = Math.min(Math.max(entries.length, settings.entryLimit || 32) + 12, 200);
+    const tlsPort = (settings.tlsPorts && settings.tlsPorts[0]) || 443;
+    for (const cdn of cdns) {
+      const c2 = Object.assign({}, ctx, { sni: cdn.sni || cdn.host, hostHeader: cdn.host });
+      let n = 0;
+      for (const raw of cdn.addrs) {
+        if (entries.length >= cap || n >= 4) break;
+        const pin = pinnedPortOf(raw);
+        const bare = pin ? raw.slice(0, raw.lastIndexOf(':')).replace(/^\[/, '').replace(/\]$/, '') : String(raw).replace(/^\[/, '').replace(/\]$/, '');
+        const port = pin || tlsPort;
+        const tls = !PLAIN_PORTS.includes(Number(port));
+        n++;
+        if (ctx.protocols[PROTO_VLESS]) {
+          const nm = withCatMark('☁️ ' + cdn.name + ' · ' + bare + ' : ' + port);
+          entries.push({ proto: 'vless', addr: bare, port, tls, cc: '', sni: c2.sni, hostHeader: cdn.host, link: vlessLink(c2, bare, port, tls, '', { name: nm }), name: nm });
+        }
+        if (ctx.protocols[TROJAN_KEY]) {
+          const nm = withCatMark('☁️ ' + cdn.name + ' · ' + bare + ' : ' + port);
+          entries.push({ proto: 'trojan', addr: bare, port, tls, cc: '', sni: c2.sni, hostHeader: cdn.host, link: trojanLink(c2, bare, port, tls, '', { name: nm }), name: nm });
+        }
+      }
+    }
+  }
+  const opTag = qOp === 'mci' ? ' · 🟡 MCI' : qOp === 'irancell' ? ' · 🟠 Irancell' : (cdnHit ? ' · ☁️ ' + cdnHit.name : '');
+  if (opTag) {
+    for (const e of entries) {
+      if (!e.name || String(e.name).indexOf(opTag) >= 0) continue;
+      e.name = e.name + opTag;
+      if (typeof e.link === 'string') e.link = e.link.replace(/#[^#]*$/, '#' + encodeURIComponent(e.name));
+    }
+  }
+
   // ?fam=v4|v6 — strict address-family filter over the FINAL entry list, so the
   // always-on worker-host anchor and domain defaults are dropped too: the link
   // then means exactly "only raw IPs of this family".
@@ -6668,6 +6770,9 @@ function subQuery(url) {
     noext: q.get('noext') === '1' || q.get('noext') === 'true',
     // ?bp=0 → no «🚀 Best Ping» config in this Xray JSON; ?bp=1 forces it even when the setting is off.
     bp: q.get('bp') === '0' ? '0' : (q.get('bp') === '1' ? '1' : ''),
+    // 6.98.3: ?op=mci|irancell uses that operator's IP pool; ?cdn=fastly|gcore|akamai uses Custom CDN Host/SNI.
+    op: String(q.get('op') || '').toLowerCase(),
+    cdn: String(q.get('cdn') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24),
   };
 }
 
@@ -9979,7 +10084,7 @@ ${stat('📱', L('دستگاه هم‌زمان', 'Devices'), user && user.maxIps
 ${stat('🛡️', L('پروتکل', 'Protocols'), '<span style="font-size:15px">' + escapeHtml(protos) + '</span>', 'WS · TLS')}
 </div>
 <div class="card"><h2>🔗 ${L('لینک اشتراک — ۴ فرمت', 'Subscription — 4 formats')}</h2><div class="lc4">${sub4.map(linkCard).join('')}</div>
-<details style="margin-top:12px"><summary>📶 ${L('لینک مخصوص اپراتور (اگر لینک اصلی وصل نشد)', 'Carrier-specific link (if the main link fails)')}</summary><div class="lc4" style="margin-top:10px">${linkCard(['🟡', L('همراه اول — IPv6', 'MCI — IPv6'), L('شبکهٔ همراه اول', 'MCI network'), links.sub + '?fw=mci-ipv6'])}${linkCard(['🟠', L('ایرانسل — F&F', 'Irancell — F&F'), L('شبکهٔ ایرانسل', 'Irancell network'), links.sub + '?fw=irancell-ff'])}</div></details></div>
+<details style="margin-top:12px"><summary>📶 ${L('لینک مخصوص اپراتور (اگر لینک اصلی وصل نشد)', 'Carrier-specific link (if the main link fails)')}</summary><div class="lc4" style="margin-top:10px">${linkCard(['🟡', L('همراه اول — استخر آی‌پی', 'MCI — IP pool'), L('فقط آی‌پی‌های همراه اول', 'MCI clean IPs only'), links.sub + '?op=mci'])}${linkCard(['🟠', L('ایرانسل — استخر آی‌پی', 'Irancell — IP pool'), L('فقط آی‌پی‌های ایرانسل', 'Irancell clean IPs only'), links.sub + '?op=irancell'])}${linkCard(['🟡', L('همراه اول — IPv6', 'MCI — IPv6'), L('شبکهٔ همراه اول', 'MCI network'), links.sub + '?fw=mci-ipv6'])}${linkCard(['🟠', L('ایرانسل — F&F', 'Irancell — F&F'), L('شبکهٔ ایرانسل', 'Irancell network'), links.sub + '?fw=irancell-ff'])}${(settings.customCdns || []).filter((c) => c.host && c.addrs && c.addrs.length).map((c) => linkCard(['☁️', c.name, 'Custom CDN · ' + c.host, links.sub + '?cdn=' + encodeURIComponent(c.id)])).join('')}</div></details></div>
 <div class="card"><h2>📲 ${t.apps}</h2><div class="apps">
 <a class="btn p" href="${escapeHtml(catLink)}">🐱 Cat Client</a>
 <a class="btn p" href="https://testflight.apple.com/join/DRkT6zny" target="_blank" rel="noopener">🍎 CoreForge (iOS)</a>
@@ -11162,7 +11267,13 @@ ${vDoctor}
  </div>
  <div class="card sec" id="poolCard">
   <h2><span class="ic">🗂</span><span>${tr2('استخرهای آی‌پی', 'IP pools')}</span></h2>
-  <p class="tsub">${tr2('فهرست‌های اسم‌دار (مثلاً یکی برای همراه اول، یکی برای ایرانسل). در فرم کاربر، تب «آیپی و لوکیشن» → «از استخر».', 'Named lists (e.g. one for MCI, one for Irancell). In the user form: «IPs & location» tab → «From pool».')}</p>
+  <p class="tsub">${tr2('فهرست‌های اسم‌دار (مثلاً یکی برای همراه اول، یکی برای ایرانسل). در فرم کاربر، تب «آیپی و لوکیشن» → «از استخر». لینک ساب جدا: ?op=mci و ?op=irancell.', 'Named lists (e.g. one for MCI, one for Irancell). In the user form: «IPs & location» tab → «From pool». Separate sub: ?op=mci and ?op=irancell.')}</p>
+  <div class="two" style="margin-top:8px">
+   <div><label>🟡 ${tr2('همراه اول (MCI)', 'MCI')}</label><textarea id="opMciIps" dir="ltr" class="mono" rows="3" spellcheck="false" placeholder="104.16.1.1:443"></textarea>
+    <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><button class="btn sm p" type="button" id="opMciSave">💾 MCI</button><button class="btn sm" type="button" id="opMciLink">🔗 ${tr2('لینک ساب', 'Sub link')}</button></div></div>
+   <div><label>🟠 ${tr2('ایرانسل', 'Irancell')}</label><textarea id="opIrIps" dir="ltr" class="mono" rows="3" spellcheck="false" placeholder="188.114.98.0:443"></textarea>
+    <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><button class="btn sm p" type="button" id="opIrSave">💾 Irancell</button><button class="btn sm" type="button" id="opIrLink">🔗 ${tr2('لینک ساب', 'Sub link')}</button></div></div>
+  </div>
   <div class="lnk4" id="poolList"></div>
   <details class="how"><summary>➕ ${tr2('افزودن استخر با آدرس', 'Add a pool by addresses')}</summary><div>
    <input id="poolName" placeholder="${tr2('نام استخر', 'Pool name')}" style="margin-top:6px">
@@ -11662,6 +11773,15 @@ ${vDoctor}
   <label data-i="s_cf_domain"></label>
   <input name="fallbackHost" id="fallbackHost" class="mono" dir="ltr" spellcheck="false" data-ph="s_cf_domain_ph">
   <div class="small dim" data-i="s_cf_domain_hint"></div>
+  <details style="margin-top:12px"><summary>☁️ ${tr2('CDN سفارشی (Fastly / Gcore / Akamai)', 'Custom CDN (Fastly / Gcore / Akamai)')}</summary>
+  <p class="tsub">${tr2('آدرس‌های همان CDN + Host روی آن CDN + SNI با سرتیفیکیت معتبر. کانفیگ‌ها با همین Host و SNI ساخته می‌شوند — نه فقط شناسهٔ لبه.', 'Addresses on that CDN + Host on that CDN + SNI with a valid cert. Configs use this Host and SNI — not only an edge id.')}</p>
+  ${['fastly','gcore','akamai'].map((id) => `<div class="card" style="padding:10px;margin-top:8px"><b>☁️ ${id === 'fastly' ? 'Fastly' : id === 'gcore' ? 'Gcore' : 'Akamai'}</b>
+   <label>Host</label><input id="cdn_${id}_host" class="mono" dir="ltr" spellcheck="false" placeholder="cdn.example.com">
+   <label>SNI</label><input id="cdn_${id}_sni" class="mono" dir="ltr" spellcheck="false" placeholder="www.example.com">
+   <label>${tr2('آدرس‌ها (هر خط یکی)', 'Addresses (one per line)')}</label>
+   <textarea id="cdn_${id}_addrs" class="mono" dir="ltr" rows="2" spellcheck="false" placeholder="151.101.1.140"></textarea></div>`).join('')}
+  <div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="btn p sm" type="button" id="cdnSave">💾 ${tr2('ذخیره CDN', 'Save CDN')}</button><span class="small mute" id="cdnMsg"></span></div>
+  </details>
   </div>
  <div class="card sec">
   <h2>🧭 <span data-i="g_route"></span></h2>
@@ -12628,7 +12748,7 @@ function renderCfg(){var s=CFG.settings,f=$('#fSettings');f.elements.panelPath.v
 if(srp&&!srp.__w){srp.__w=1;srp.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('#subRotatePick button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')})}
 $('#swIran').classList.toggle('on',s.bypassIran!==false);$('#swAds').classList.toggle('on',!!s.blockAds);$('#swQuic').classList.toggle('on',!!s.blockQuic);$('#swBestPing').classList.toggle('on',s.bestPing!==false);$('#swDom2ip').classList.toggle('on',s.domToIp!==false);$('#swSniRot').classList.toggle('on',s.sniFront===true);$('#swFm').classList.toggle('on',s.fmLinks!==false);$('#sniPoolCsv').value=(s.sniPool||[]).join(',');$('#swFrag').classList.toggle('on',!!(s.fragment&&s.fragment.enabled));f.elements.fragPackets.value=(s.fragment||{}).packets||'tlshello';f.elements.fragLength.value=(s.fragment||{}).length||'';f.elements.fragInterval.value=(s.fragment||{}).interval||'';f.elements.alpn.value=s.alpn||'http/1.1';f.elements.cipherSuites.value=s.cipherSuites||'';f.elements.chainMode.value=s.chainMode||'all';$('#swStrict').classList.toggle('on',!!s.chainStrict);var cs=$('#chainState');cs.textContent=CFG.chain?(CFG.chain.type+' · '+CFG.chain.host):t('chain_off');cs.className='chip '+(CFG.chain?'ok':'');
  f.elements.pv.checked=s.protocols.vless;f.elements.pt.checked=s.protocols.trojan;syncProto('#pVless','#pTrojan');
- $('#swPlain').classList.toggle('on',s.plainEnabled);$('#swDefaults').classList.toggle('on',s.useDefaults);$('#swHost').classList.toggle('on',s.includeHost);if(f.elements.fallbackHost)f.elements.fallbackHost.value=s.fallbackHost||'';if($('#domIn')&&s.fallbackHost)$('#domIn').value=s.fallbackHost;
+ $('#swPlain').classList.toggle('on',s.plainEnabled);$('#swDefaults').classList.toggle('on',s.useDefaults);$('#swHost').classList.toggle('on',s.includeHost);if(f.elements.fallbackHost)f.elements.fallbackHost.value=s.fallbackHost||'';if($('#domIn')&&s.fallbackHost)$('#domIn').value=s.fallbackHost;try{cdnFill();opPoolFill()}catch(e){}
  pick('#pickTls',CFG.defaults.tlsPorts,s.tlsPorts);pick('#pickPlain',CFG.defaults.plainPorts,s.plainPorts);
  if(s.title)$('#brandTitle').textContent=s.title;
  $('#pathsBox').innerHTML='<div class="lk"><span>VLESS</span><code>'+esc(CFG.paths.vlessPath)+'</code></div><div class="lk"><span>Trojan</span><code>'+esc(CFG.paths.trojanPath)+'</code></div><div class="lk"><span>SNI</span><code>'+esc(CFG.sni)+'</code></div><div class="lk"><span>UUID</span><code>'+esc(CFG.uuid)+'</code><button class="btn sm" data-copy="'+esc(CFG.uuid)+'">📋</button></div>'+
@@ -13735,9 +13855,19 @@ if($('#rsClearRes'))$('#rsClearRes').addEventListener('click',function(){RS.res=
 if($('#rsToPanel'))$('#rsToPanel').addEventListener('click',function(){var p=rsPicked();if(!p.length)return;var tagged=p.map(function(k){var r=RS.res[k],cc=r&&r.cc;return (cc&&cc.length===2)?k+'#'+cc:k});api('/api/ips',{method:'POST',body:{ips:tagged,source:'scan'}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');toast('✓ '+(j.count!=null?j.count:p.length)+' '+tx('آی‌پی در پنل','IPs in the panel'));return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
 if($('#rsToUser'))$('#rsToUser').addEventListener('click',function(){var p=rsPicked(),id=$('#rsUser').value,u=USERS.filter(function(x){return x.id===id})[0];if(!p.length||!u){toast(tx('یک کاربر انتخاب کن','Pick a user'),true);return}var merged=p.concat((u.ips||[]).filter(function(x){return p.indexOf(x)<0})).slice(0,20);
  api('/api/users/'+encodeURIComponent(id),{method:'PUT',body:{ips:merged}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');toast('✓ '+u.name+' · '+merged.length+' IP');return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
-function poolsSave(next,msg){return api('/api/settings',{method:'PUT',body:{ipPools:next}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');CFG.settings.ipPools=j.settings.ipPools||next;poolsList();poolsRender();toast(j.persisted?msg:t('saved_nokv'),!j.persisted)}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})}
-function poolUpsert(name,ips){var P=((CFG.settings.ipPools)||[]).filter(function(x){return x.name!==name});P.unshift({name:name,ips:ips});return P.slice(0,20)}
-if($('#rsToPool'))$('#rsToPool').addEventListener('click',function(){var p=rsPicked(),nm=($('#rsPoolName').value||'').trim();if(!p.length)return;if(!nm){toast(tx('برای استخر یک نام بنویس','Give the pool a name'),true);return}poolsSave(poolUpsert(nm,p.slice(0,100)),'✓ '+nm)});
+function poolsSave(next,msg){return api('/api/settings',{method:'PUT',body:{ipPools:next}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');CFG.settings.ipPools=j.settings.ipPools||next;poolsList();poolsRender();try{opPoolFill()}catch(e){}toast(j.persisted?msg:t('saved_nokv'),!j.persisted)}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})}
+function poolUpsert(name,ips,op){var want=String(op||'').toLowerCase();if(want==='mtn')want='irancell';if(want!=='mci'&&want!=='irancell')want='';var P=((CFG.settings.ipPools)||[]).filter(function(x){return x.name!==name});P.unshift({name:name,ips:ips,op:want});return P.slice(0,20)}
+if($('#rsToPool'))$('#rsToPool').addEventListener('click',function(){var p=rsPicked(),nm=($('#rsPoolName').value||'').trim(),op=$('#rsOp')?$('#rsOp').value:'';if(!p.length)return;if(op!=='mci'&&op!=='mtn')op='';if(!nm)nm=op==='mci'?'MCI':(op==='mtn'?'Irancell':'');if(!nm){toast(tx('برای استخر یک نام بنویس','Give the pool a name'),true);return}poolsSave(poolUpsert(nm,p.slice(0,100),op),'✓ '+nm)});
+function opPoolFill(){var P=(CFG&&CFG.settings&&CFG.settings.ipPools)||[];function ipsOf(op){var a=[];P.forEach(function(p){if(p.op===op)a=a.concat(p.ips||[])});return a}if($('#opMciIps'))$('#opMciIps').value=ipsOf('mci').join(String.fromCharCode(10));if($('#opIrIps'))$('#opIrIps').value=ipsOf('irancell').join(String.fromCharCode(10))}
+function opPoolSave(op,name,ta){var ips=String(($(ta)&&$(ta).value)||'').split(/[\s,;]+/).filter(Boolean);var P=((CFG.settings.ipPools)||[]).filter(function(x){return x.op!==op && x.name!==name});if(ips.length)P.unshift({name:name,ips:ips.slice(0,100),op:op});poolsSave(P.slice(0,20),'✓ '+name)}
+if($('#opMciSave'))$('#opMciSave').addEventListener('click',function(){opPoolSave('mci','MCI','#opMciIps')});
+if($('#opIrSave'))$('#opIrSave').addEventListener('click',function(){opPoolSave('irancell','Irancell','#opIrIps')});
+function masterSub(){return (CFG&&CFG.links&&CFG.links.sub)||(location.origin+'/sub/'+(CFG&&CFG.uuid||''))}
+if($('#opMciLink'))$('#opMciLink').addEventListener('click',function(){copy(masterSub()+'?op=mci')});
+if($('#opIrLink'))$('#opIrLink').addEventListener('click',function(){copy(masterSub()+'?op=irancell')});
+function cdnFill(){var L=(CFG&&CFG.settings&&CFG.settings.customCdns)||[];['fastly','gcore','akamai'].forEach(function(id){var c=L.filter(function(x){return x.id===id})[0]||{};if($('#cdn_'+id+'_host'))$('#cdn_'+id+'_host').value=c.host||'';if($('#cdn_'+id+'_sni'))$('#cdn_'+id+'_sni').value=c.sni||'';if($('#cdn_'+id+'_addrs'))$('#cdn_'+id+'_addrs').value=(c.addrs||[]).join(String.fromCharCode(10))})}
+function cdnCollect(){return ['fastly','gcore','akamai'].map(function(id){return {id:id,name:id==='fastly'?'Fastly':id==='gcore'?'Gcore':'Akamai',host:(($('#cdn_'+id+'_host')||{}).value||'').trim(),sni:(($('#cdn_'+id+'_sni')||{}).value||'').trim(),addrs:String((($('#cdn_'+id+'_addrs')||{}).value)||'').split(/[\s,;]+/).filter(Boolean)}})}
+if($('#cdnSave'))$('#cdnSave').addEventListener('click',function(){api('/api/settings',{method:'PUT',body:{customCdns:cdnCollect()}}).then(function(j){if(!j||!j.ok)throw 0;CFG.settings.customCdns=j.settings.customCdns||[];cdnFill();toast(j.persisted?t('saved'):t('saved_nokv'),!j.persisted)}).catch(function(){toast('error',true)})});
 /* ── 6.98.1 🧬 SNI scanner (empty list hunts the pool like the IP scanner) ── */
 var SS={run:false,res:{},order:[]};
 var SS_POOL=['icook.tw','www.speedtest.net','cdnjs.cloudflare.com','www.visa.com','speed.cloudflare.com','www.wto.org','www.shopify.com','time.is','skk.moe','www.cloudflare.com','cdn.jsdelivr.net','www.icook.tw','nodejs.org','gitlab.com','openai.com','www.digitalocean.com','cloudflare-dns.com','dash.cloudflare.com','www.w3.org'];
@@ -13773,7 +13903,7 @@ if($('#ssToPanel'))$('#ssToPanel').addEventListener('click',function(){var p=ssP
  api('/api/settings',{method:'PUT',body:{extraSnis:cur,sniCountries:tags}}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'?');if(CFG&&CFG.settings){CFG.settings.extraSnis=j.settings&&j.settings.extraSnis||cur;if(j.settings&&j.settings.sniCountries)CFG.settings.sniCountries=j.settings.sniCountries}var ta=$('#fSpoof')&&$('#fSpoof').elements.extraSnis;if(ta)ta.value=cur.join(String.fromCharCode(10));toast('✓ '+cur.length+' 🧬 SNI');return load()}).catch(function(e){toast(safeDiag(e&&e.message||e),true)})});
 if($('#swCombineIpSni'))$('#swCombineIpSni').addEventListener('click',function(){var on=$('#swCombineIpSni').classList.contains('on');api('/api/settings',{method:'PUT',body:{combineIpSni:on}}).then(function(j){if(j&&j.ok&&CFG&&CFG.settings)CFG.settings.combineIpSni=on;toast(on?tx('کانفیگ 🔗 IP×SNI روشن شد','🔗 IP×SNI configs on'):tx('کانفیگ ترکیبی خاموش شد','Combo configs off'))}).catch(function(){})});
 if($('#poolAdd'))$('#poolAdd').addEventListener('click',function(){var nm=($('#poolName').value||'').trim(),ips=String($('#poolIps').value||'').split(/[\\s,;]+/).filter(Boolean);if(!nm||!ips.length){toast(tx('نام و حداقل یک آی‌پی لازم است','A name and at least one IP are needed'),true);return}poolsSave(poolUpsert(nm,ips.slice(0,100)),'✓ '+nm).then(function(){$('#poolName').value='';$('#poolIps').value=''})});
-function poolsList(){var box=$('#poolList');if(!box||!CFG||!CFG.settings)return;var P=CFG.settings.ipPools||[];box.innerHTML=P.length?P.map(function(p,i){return '<div><div class="hd">🗂 '+esc(p.name)+' <small>'+p.ips.length+' IP</small></div><div class="mono small dim" style="max-height:60px;overflow:hidden" dir="ltr">'+esc(p.ips.slice(0,4).join(' · '))+(p.ips.length>4?' …':'')+'</div><div class="row"><button class="btn sm" type="button" data-copy="'+esc(p.ips.join(String.fromCharCode(10)))+'">📋 '+esc(tx('کپی','Copy'))+'</button><button class="btn sm" type="button" data-pooldel="'+i+'">🗑 '+esc(tx('حذف','Delete'))+'</button></div></div>'}).join(''):'<div class="small dim">'+esc(tx('هنوز استخری نداری. بعد از اسکن، «ذخیره در استخر» را بزن یا از «افزودن استخر با آدرس» بساز.','No pools yet. After a scan press «Save as pool», or use «Add a pool by addresses».'))+'</div>'}
+function poolsList(){var box=$('#poolList');if(!box||!CFG||!CFG.settings)return;var P=CFG.settings.ipPools||[];box.innerHTML=P.length?P.map(function(p,i){return '<div><div class="hd">🗂 '+esc(p.name)+(p.op?' <span class="chip">'+esc(p.op)+'</span>':'')+' <small>'+p.ips.length+' IP</small></div><div class="mono small dim" style="max-height:60px;overflow:hidden" dir="ltr">'+esc(p.ips.slice(0,4).join(' · '))+(p.ips.length>4?' …':'')+'</div><div class="row"><button class="btn sm" type="button" data-copy="'+esc(p.ips.join(String.fromCharCode(10)))+'">📋 '+esc(tx('کپی','Copy'))+'</button><button class="btn sm" type="button" data-pooldel="'+i+'">🗑 '+esc(tx('حذف','Delete'))+'</button></div></div>'}).join(''):'<div class="small dim">'+esc(tx('هنوز استخری نداری. بعد از اسکن، «ذخیره در استخر» را بزن یا از «افزودن استخر با آدرس» بساز.','No pools yet. After a scan press «Save as pool», or use «Add a pool by addresses».'))+'</div>'}
 document.addEventListener('click',async function(e){var b=e.target.closest('[data-pooldel]');if(!b)return;var P=(CFG.settings.ipPools||[]).slice(),i=+b.getAttribute('data-pooldel'),p=P[i];if(!p)return;if(!(await ask(tx('استخر «'+p.name+'» حذف شود؟','Delete pool «'+p.name+'»?'),{ok:tx('حذف','Delete')})))return;P.splice(i,1);poolsSave(P,'✓')});
 /* ---- beta199 settings accordions + sticky save/restore bar ---- */
 (function(){var V=$('#v-settings');if(!V)return;var cards=$$('#v-settings .card.sec').filter(function(c){return c.id!=='setSaveBar'&&c.querySelector(':scope>h2')}),st={};try{st=JSON.parse(localStorage.getItem('catAcc')||'{}')}catch(e){}
@@ -14196,6 +14326,7 @@ export const _testing = {
   buildWarpOutbounds, parseExtUris, extSubContent,
   effectiveSni, scanSniOf, normalizeProxyList, panelPublicHost, addressList, buildConfigEntries, vlessLink, trojanLink, linkContext, buildClashYaml, buildSingboxConfig, subscriptionHeaders,
   normalizeAttachHost, zoneNameCandidates, attachWorkerDomain,
+  poolOpKey, operatorPoolIps, normalizeCustomCdns,
   TLS_PORTS, PLAIN_PORTS, SCAN_RANGES,
   STUDIO_WARP_ENDS, STUDIO_MASQUE_ENDS, WARP_PEER_PUB,
   handleRequest, handleApi, selfInfo, geoLookup, dnsCacheGet, dnsCachePut, markRelayFailed, relayCool,

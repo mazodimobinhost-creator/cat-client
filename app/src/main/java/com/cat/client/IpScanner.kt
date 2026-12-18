@@ -9,11 +9,15 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.io.InputStreamReader
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.security.SecureRandom
+import java.util.Base64
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
@@ -692,6 +696,9 @@ object IpScanner {
         /** True when a real worker/page GET succeeded — TLS + speed.cloudflare.com is not enough. */
         val pageOk: Boolean = false,
         val pageStatus: Int? = null,
+        /** True when TLS + `Upgrade: websocket` returned HTTP 101 on the tunnel path. */
+        val wsOk: Boolean = false,
+        val wsStatus: Int? = null,
     ) {
         val flag: String get() = countryCode?.toFlagEmoji() ?: "🌐"
 
@@ -707,7 +714,8 @@ object IpScanner {
                 val raw = latency * 0.5 + reliable * 0.3 + steady * 0.2
                 val capped = when {
                     verifyTls && !tlsOk -> raw.coerceAtMost(40.0)
-                    verifyTls && tlsOk && !pageOk -> raw.coerceAtMost(48.0)
+                    verifyTls && tlsOk && !pageOk && !wsOk -> raw.coerceAtMost(48.0)
+                    verifyTls && tlsOk && pageOk && !wsOk -> raw.coerceAtMost(56.0)
                     else -> raw
                 }
                 return capped.toInt()
@@ -915,6 +923,13 @@ object IpScanner {
             pageOk = page?.ok == true
             pageStatus = page?.status
         }
+        var wsOk = false
+        var wsStatus: Int? = null
+        if (tls != null && isPanelLikeSni(options.sni) && !options.limitedNetworkMode && !PLAIN_HTTP_PORTS.contains(port)) {
+            val ws = probeWsUpgrade(ip, port, options.sni, options.tlsTimeoutMs)
+            wsOk = ws?.ok == true
+            wsStatus = ws?.status
+        }
         return ScanResult(
             ip = ip,
             // The trace round trip is the number a client actually feels; fall
@@ -936,6 +951,8 @@ object IpScanner {
             lineMs = stats.medianMs,
             pageOk = pageOk,
             pageStatus = pageStatus,
+            wsOk = wsOk,
+            wsStatus = wsStatus,
         )
     }
 
@@ -953,14 +970,16 @@ object IpScanner {
         return h.any { it.isLetter() }
     }
 
-    /** Rows that actually served a page, else TLS-ok (generic SNI scans have no page proof). */
+    /** Rows that completed a WS 101 tunnel, else page-ok, else TLS-ok. */
     fun verifiedForPanel(rows: List<ScanResult>): List<ScanResult> {
+        val ws = rows.filter { it.wsOk }
+        if (ws.isNotEmpty()) return ws
         val pages = rows.filter { it.pageOk }
         return if (pages.isNotEmpty()) pages else rows.filter { it.tlsOk }
     }
 
     fun qualityComparator(): Comparator<ScanResult> =
-        compareBy({ if (it.pageOk) 0 else 1 }, { if (it.tlsOk) 0 else 1 }, { it.pingMs }, { it.ip })
+        compareBy({ if (it.wsOk) 0 else 1 }, { if (it.pageOk) 0 else 1 }, { if (it.tlsOk) 0 else 1 }, { it.pingMs }, { it.ip })
 
     /** Returns the connect time in ms, or null when the socket never opened. */
     internal fun tcpConnect(ip: String, port: Int, timeoutMs: Int): Long? {
@@ -1166,6 +1185,67 @@ object IpScanner {
         } finally {
             runCatching { socket?.close() }
         }
+    }
+
+    internal data class WsProbe(val ms: Long, val status: Int, val ok: Boolean)
+
+    /**
+     * TLS + `GET /ws` with `Upgrade: websocket`. HTTP 101 means this IP can actually
+     * tunnel — a page-OK edge that refuses the upgrade is dropped from panel push.
+     */
+    internal fun probeWsUpgrade(
+        ip: String,
+        port: Int,
+        host: String,
+        timeoutMs: Int = 4000,
+        path: String = "/ws",
+    ): WsProbe? {
+        val h = host.trim()
+        if (h.isEmpty() || !isPanelLikeSni(h)) return null
+        if (PLAIN_HTTP_PORTS.contains(port)) return null
+        val started = System.nanoTime()
+        var socket: Socket? = null
+        return try {
+            val connected = (SSLSocketFactory.getDefault().createSocket() as SSLSocket).apply {
+                soTimeout = timeoutMs
+                tcpNoDelay = true
+                protectOutboundSocket(this)
+                connect(InetSocketAddress(ip, port), timeoutMs)
+                val params = sslParameters
+                params.serverNames = listOf(SNIHostName(h))
+                params.endpointIdentificationAlgorithm = null
+                sslParameters = params
+                startHandshake()
+            }
+            socket = connected
+            val key = Base64.getEncoder().encodeToString(ByteArray(16).also { SecureRandom().nextBytes(it) })
+            val p = if (path.startsWith("/")) path else "/$path"
+            val request = "GET $p HTTP/1.1\r\nHost: $h\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\nUser-Agent: Mozilla/5.0\r\n\r\n"
+            connected.outputStream.apply { write(request.toByteArray(Charsets.US_ASCII)); flush() }
+            val head = readHttpHead(connected.getInputStream())
+            val statusLine = head.lineSequence().firstOrNull().orEmpty()
+            val status = statusLine.split(' ').getOrNull(1)?.toIntOrNull() ?: 0
+            val ms = (System.nanoTime() - started) / 1_000_000
+            WsProbe(ms, status, status == 101)
+        } catch (e: Exception) {
+            null
+        } finally {
+            runCatching { socket?.close() }
+        }
+    }
+
+    private fun readHttpHead(input: InputStream): String {
+        val out = ByteArrayOutputStream()
+        var last4 = 0
+        while (out.size() < 16 * 1024) {
+            val b = input.read()
+            if (b < 0) break
+            out.write(b)
+            last4 = (last4 shl 8) or b
+            if (last4 == 0x0d0a0d0a) break
+        }
+        return String(out.toByteArray(), Charsets.ISO_8859_1)
     }
 
     /**

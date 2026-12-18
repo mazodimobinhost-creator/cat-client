@@ -4,7 +4,16 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
-### Panel 6.98.2
+## [1.10.0-beta340] — 2026-12-19 (Panel 6.98.3)
+
+Owner: Custom CDN (Fastly/Gcore/Akamai) with Host+SNI, separate MCI/Irancell IP pools, scanner WebSocket 101.
+
+### Added
+- **Panel 6.98.3 Custom CDN:** Settings → Fastly / Gcore / Akamai each take addresses + Host on that CDN + SNI with a valid cert. Configs and `?cdn=fastly|gcore|akamai` links use that Host/SNI, not only a whitelist edge id.
+- **MCI / Irancell IP pools:** dedicated lists (and `?op=mci` / `?op=irancell` subscription groups). Scanner «Save as pool» tags the selected operator.
+- **Scanner WebSocket:** after TLS/page-load, probe `Upgrade: websocket` and require HTTP 101 so page-OK IPs that cannot tunnel are dropped from panel push.
+
+### Panel 6.98.2 (ships in this APK)
 - **Custom domain attach:** panel card can put the hostname on this Worker (Cloudflare API token already bound at deploy) and save it as Host/SNI. workers.dev stays a fallback.
 - **Scanner page-load:** IPs that only handshake or show speed.cloudflare.com upload/download no longer outrank IPs that actually serve the worker. Panel push skips them when any page-ok row exists.
 - **MCI / Irancell:** scanner SNI prefers a custom domain over workers.dev; operator start ranges expanded.
