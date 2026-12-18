@@ -2097,6 +2097,57 @@ internal fun MainActivity.blockPanelDowngrade(deployed: String?, candidate: Stri
     return true
 }
 
+/**
+ * 6.98.6 / beta343: when the app opens, update every known panel without asking
+ * for a Cloudflare token. Bound Worker secret first; phone-stored create token
+ * second (that re-binds CF_API_TOKEN so later in-panel cron works alone).
+ */
+internal fun MainActivity.autoUpdateDeployedPanels() {
+    activityScope.launch(Dispatchers.IO) {
+        val store = PanelDeploymentStore(this@autoUpdateDeployedPanels)
+        val deps = runCatching { store.deployments() }.getOrNull().orEmpty()
+        if (deps.isEmpty()) return@launch
+        val newest = runCatching { PanelUpdate.newestPanel(this@autoUpdateDeployedPanels) }.getOrNull()
+            ?: return@launch
+        var updated = 0
+        for (dep in deps) {
+            val deployed = runCatching { PanelUpdate.deployedVersion(dep.workerUrl) }.getOrNull()
+            if (deployed != null && !AppUpdatePolicy.isNewer(newest.version, deployed)) continue
+            val self = runCatching {
+                CloudflareWorker.triggerPanelSelfUpdate(this@autoUpdateDeployedPanels, dep.workerUrl)
+            }.getOrNull()
+            if (self != null) {
+                updated++
+                continue
+            }
+            val token = store.tokenFor(dep.workerUrl)?.takeIf { it.isNotBlank() } ?: continue
+            val permissions = runCatching { CloudflareWorker.verifyToken(token) }.getOrNull() ?: continue
+            val accountId = permissions.accountId
+            if (!permissions.valid || accountId == null) continue
+            val outcome = runCatching {
+                CloudflareWorker.updateBuiltIn(
+                    this@autoUpdateDeployedPanels,
+                    token,
+                    accountId,
+                    dep.workerUrl,
+                    deployed.orEmpty(),
+                    newest,
+                )
+            }.getOrNull()
+            if (outcome is CloudflareWorker.PanelUpdateOutcome.Success) updated++
+        }
+        if (updated > 0) {
+            mainHandler.post {
+                Toast.makeText(
+                    this@autoUpdateDeployedPanels,
+                    getString(R.string.cloud_update_running),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+}
+
 internal fun MainActivity.showPanelUpdateDialog(deployment: PanelDeploymentRecord) {
     if (panelUpdateInProgress) return
     panelUpdateInProgress = true
@@ -2179,7 +2230,16 @@ internal fun MainActivity.presentTokenlessPanelUpdate(
                     renderCloudDeploymentHistory()
                     showCloudUpdateDialog(selfUpdated)
                 } else {
-                    presentPanelTokenPrompt(deployment, deployed, newest)
+                    // Never ask for a Cloudflare token. Clipboard + dashboard is the
+                    // token-free last resort; auto-update on next app open retries.
+                    panelUpdateInProgress = false
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("cat-panel-worker", newest.text))
+                    Toast.makeText(
+                        this@presentTokenlessPanelUpdate,
+                        R.string.cloud_update_tokenless_go,
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
             }
         }

@@ -137,7 +137,7 @@ check('patcher: double quotes too', (T.vercelPatchPanel('x(' + IMP.replace(/'/g,
   const fs = await import('node:fs');
   const src = fs.readFileSync(workerPath, 'utf8');
   check('update button carries the platform', src.includes('data-plat="\'+esc(j.platform||\'\')+\'"'));
-  check('page asks for a Vercel token on Vercel panels', src.includes("ph:vc?'Vercel Token…':'Cloudflare API Token…'"));
+  check('page asks for a Vercel token on Vercel panels', src.includes("ph:'Vercel Token…'") && src.includes("platform==='vercel'"));
   check('page waits for the new deployment via /api/version', src.includes("fetch('/api/version?r='"));
 }
 

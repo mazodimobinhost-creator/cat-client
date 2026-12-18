@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta343] — 2026-12-18 (Panel 6.98.6)
+
+Owner: panel updates itself. Never ask for a Cloudflare token again.
+
+### Changed
+- **Panel 6.98.6 auto-update:** 12h cron + opening the panel apply GitHub Latest when `CF_API_TOKEN` is already bound. The ⚡ button no longer prompts for a token.
+- **App:** on launch, silently updates known panels using the phone-stored create token (re-binds the Worker secret). No token dialog on failure — clipboard last resort only.
+
 ## [1.10.0-beta342] — 2026-12-18 (Panel 6.98.5)
 
 Owner: see what actually connects on this line, then deliver one matching sub.

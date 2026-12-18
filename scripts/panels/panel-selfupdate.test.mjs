@@ -307,5 +307,54 @@ check('anonymous update-download → 401, no network', b.status === 401 && reque
   }
 }
 
+// 13) 6.98.6: never ask for a token; cron + bound secret auto-applies GitHub Latest
+{
+  const src = await (await import('node:fs/promises')).readFile(workerPath, 'utf8');
+  check('update-apply click does not prompt for a Cloudflare token', !/api\('\/api\/update-apply'[\s\S]{0,400}ask\(vc\?tx/.test(src) && !/update-apply[\s\S]{0,900}t\('update_token_once'\)/.test(src));
+  check('page-open auto-apply uses bound creds only', src.includes("api('/api/update-apply',{method:'POST',body:{}})") && src.includes('j.directReady') && src.includes('window.__autoUp'));
+  check('cronPanelAutoUpdate is on the 12h schedule', src.includes('cronPanelAutoUpdate') && /cronQuotaWarn, cronPanelAutoUpdate/.test(src));
+}
+
+{
+  let uploaded = 0;
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => {
+    const url = String(u);
+    if (url.includes(RELEASE)) return new Response(marked('6.99.9'), { status: 200 });
+    if (url.endsWith('/accounts/acc-direct/workers/scripts/edge-pedre/settings')) {
+      return new Response(JSON.stringify({
+        success: true,
+        result: { bindings: [
+          { type: 'plain_text', name: 'UUID', text: UUID },
+          { type: 'kv_namespace', name: 'CAT_KV', namespace_id: 'kv-123' },
+          { type: 'secret_text', name: 'CF_API_TOKEN' },
+        ] },
+      }), { status: 200 });
+    }
+    if (url.endsWith('/accounts/acc-direct/workers/scripts/edge-pedre') && init.method === 'PUT') {
+      uploaded++;
+      return new Response(JSON.stringify({ success: true, result: { id: 'edge-pedre' } }), { status: 200 });
+    }
+    return new Response('', { status: 404 });
+  };
+  try {
+    const T = (await import(workerPath))._testing;
+    const bound = { CAT_KV: new FakeKV(), UUID, OPEN_PANEL: 'true', CF_API_TOKEN: 'cf-bound-tok', CF_ACCOUNT_ID: 'acc-direct', CF_WORKER_NAME: 'edge-pedre' };
+    await T.cronPanelAutoUpdate(bound);
+    check('cron auto-update uploads when CF_API_TOKEN is bound and Latest is newer', uploaded >= 1, 'uploaded=' + uploaded);
+
+    uploaded = 0;
+    await T.cronPanelAutoUpdate(bound);
+    check('cron does not re-upload the same Latest version', uploaded === 0, 'uploaded=' + uploaded);
+
+    uploaded = 0;
+    T.kvCacheClear();
+    await T.cronPanelAutoUpdate({ CAT_KV: new FakeKV(), UUID, OPEN_PANEL: 'true' });
+    check('cron does not upload without a bound token', uploaded === 0, 'uploaded=' + uploaded);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+}
+
 console.log(failures ? '\nPANEL SELF-UPDATE TESTS FAILED (' + failures + ')' : '\nPANEL SELF-UPDATE TESTS PASSED');
 process.exit(failures ? 1 : 0);

@@ -28,10 +28,10 @@
 | `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCatWarp.kt` | 3442 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCloud.kt` | 2841 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 17 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCloud.kt` | 2901 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 18 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDashboard.kt` | 1471 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 16 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDiagnostics.kt` | 231 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDiagnostics.kt` | 232 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEasyTap.kt` | 260 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEngines.kt` | 3988 | Emergency & anti-censorship tab: engine cards and their dialogs (DNS, paqet, Outline, WG, CF). | 17 JVM · 9 panel (see `affected-tests.py`) |
@@ -357,7 +357,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_299 Kotlin files, 125466 lines._
+_299 Kotlin files, 125527 lines._
 
 ## MainActivity screens — function index
 
@@ -388,9 +388,9 @@ for the dialog/button you want to change.
 
 `buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1285, `showAddAetherDialog`:1395, `showAetherAutoScanAndBuildWizard`:2668, `probeAndShowAetherExitIpDialog`:3057, `subscriptionAetherLines`:3118, `aetherLineTitle`:3128, `editSubscriptionOrAetherConfig`:3134, `openCatWarpEditorForCurrentConfig`:3200, `openCatWarpEditorForLink`:3215, `showDeadLocalRowExplanation`:3260, `saveEditedAetherLine`:3284, `prewarmWarpKeyInBackground`:3342, `exportAetherIdentityToClipboard`:3366, `importAetherIdentityFromClipboard`:3400
 
-### `MainActivityCloud.kt` (46 functions)
+### `MainActivityCloud.kt` (47 functions)
 
-`addDeploymentProfilesSection`:111, `buildCloudScreen`:228, `renderCloudDeploymentHistory`:1103, `showPanelSecretsDialog`:1234, `showOptInGeminiWorkerReviewDialog`:1307, `showTechNamoozInstallDialog`:1405, `buildPanelStatusCard`:1499, `onPanelStatusCheck`:1540, `showPanelManageDialog`:1575, `confirmPanelDelete`:1610, `showPanelActivatingDialog`:1651, `showPanelRecoveryDialog`:1663, `runPanelRecovery`:1706, `showPanelRecoveryDone`:1766, `runTechNamoozDeployment`:1791, `showTechNamoozDeploymentResult`:1834, `newestPanelScript`:1881, `showPanelStatusDialog`:1890, `fetchPanelStatus`:1940, `onAddExistingPanel`:2000, `applyPanelVersionBadge`:2063, `blockPanelDowngrade`:2089, `showPanelUpdateDialog`:2100, `presentPanelUpdateDialog`:2123, `presentTokenlessPanelUpdate`:2147, `presentPanelTokenPrompt`:2191, `presentPanelUpdatePasswordDialog`:2270, `runPanelUpdate`:2298, `panelStatusLine`:2366, `showCloudUpdateDialog`:2404, `openCloudflareTokenPage`:2447, `cloudAccountLinkButton`:2465, `shareDeployButtonLink`:2480, `copyPanelPasteCode`:2506, `showWizardDeployedDialog`:2534, `wizardField`:2557, `wizardBody`:2572, `wizardText`:2579, `showPanelWizard`:2588, `showPanelWizardToken`:2598, `showPanelWizardOptions`:2637, `panelBaseUrl`:2681, `pickPanelBaseInteractive`:2687, `showCloudDeploymentDialog`:2702, `showPanelProbeDialog`:2755, `runPanelProbe`:2787
+`addDeploymentProfilesSection`:111, `buildCloudScreen`:228, `renderCloudDeploymentHistory`:1103, `showPanelSecretsDialog`:1234, `showOptInGeminiWorkerReviewDialog`:1307, `showTechNamoozInstallDialog`:1405, `buildPanelStatusCard`:1499, `onPanelStatusCheck`:1540, `showPanelManageDialog`:1575, `confirmPanelDelete`:1610, `showPanelActivatingDialog`:1651, `showPanelRecoveryDialog`:1663, `runPanelRecovery`:1706, `showPanelRecoveryDone`:1766, `runTechNamoozDeployment`:1791, `showTechNamoozDeploymentResult`:1834, `newestPanelScript`:1881, `showPanelStatusDialog`:1890, `fetchPanelStatus`:1940, `onAddExistingPanel`:2000, `applyPanelVersionBadge`:2063, `blockPanelDowngrade`:2089, `autoUpdateDeployedPanels`:2105, `showPanelUpdateDialog`:2151, `presentPanelUpdateDialog`:2174, `presentTokenlessPanelUpdate`:2198, `presentPanelTokenPrompt`:2251, `presentPanelUpdatePasswordDialog`:2330, `runPanelUpdate`:2358, `panelStatusLine`:2426, `showCloudUpdateDialog`:2464, `openCloudflareTokenPage`:2507, `cloudAccountLinkButton`:2525, `shareDeployButtonLink`:2540, `copyPanelPasteCode`:2566, `showWizardDeployedDialog`:2594, `wizardField`:2617, `wizardBody`:2632, `wizardText`:2639, `showPanelWizard`:2648, `showPanelWizardToken`:2658, `showPanelWizardOptions`:2697, `panelBaseUrl`:2741, `pickPanelBaseInteractive`:2747, `showCloudDeploymentDialog`:2762, `showPanelProbeDialog`:2815, `runPanelProbe`:2847
 
 ### `MainActivityConnectionTesting.kt` (1 functions)
 
@@ -402,7 +402,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityDiagnostics.kt` (9 functions)
 
-`copyDiagnosticsToClipboard`:109, `copyCrashToClipboard`:126, `shareDiagnostics`:145, `checkForUpdates`:177, `openAppUpdatePanel`:181, `openFooterLink`:187, `openExternalUrl`:189, `openAccountEntry`:199, `configureSystemBars`:204
+`copyDiagnosticsToClipboard`:109, `copyCrashToClipboard`:126, `shareDiagnostics`:145, `checkForUpdates`:177, `openAppUpdatePanel`:182, `openFooterLink`:188, `openExternalUrl`:190, `openAccountEntry`:200, `configureSystemBars`:205
 
 ### `MainActivityDpiTester.kt` (5 functions)
 

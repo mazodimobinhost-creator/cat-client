@@ -176,6 +176,7 @@ internal fun MainActivity.shareDiagnostics() {
 
 internal fun MainActivity.checkForUpdates() {
     appUpdateUi.check(manual = false)
+    autoUpdateDeployedPanels()
 }
 
 internal fun MainActivity.openAppUpdatePanel() {

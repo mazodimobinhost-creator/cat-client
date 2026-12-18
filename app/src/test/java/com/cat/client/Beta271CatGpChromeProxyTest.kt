@@ -12,8 +12,8 @@ class Beta271CatGpChromeProxyTest {
     fun versionIsBeta271() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 409"))
-        assertTrue(gradle.contains("1.10.0-beta342"))
+        assertTrue(gradle.contains("versionCode = 410"))
+        assertTrue(gradle.contains("1.10.0-beta343"))
     }
 
     @Test
