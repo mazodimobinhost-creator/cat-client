@@ -32,7 +32,7 @@ internal fun parseCachedMihomoConfig(
 ): MihomoSubscriptionSnapshot {
     return MihomoConfigParser.parse(yaml, fetchedAt).also { snapshot ->
         if (snapshot.catalog.profiles.isEmpty()) {
-            throw IOException("Cached Mihomo subscription did not contain proxies")
+            throw IOException("Cached Cat core subscription did not contain proxies")
         }
     }
 }
@@ -169,6 +169,24 @@ class ConfigRepository(private val context: Context) {
 
     internal fun readCachedMihomoConfigOrNullNow(subscriptionId: String): MihomoSubscriptionSnapshot? {
         return runCatching { subscriptionSnapshots.cached(subscriptionId) }.getOrNull()
+    }
+
+    /**
+     * Connect path for v2rayNG / V2Box / Aras / PatchNG: use the last imported list immediately.
+     * A stale subscription must not block TUN; refresh runs after Connected.
+     */
+    suspend fun snapshotForVpnConnect(subscriptionId: String): MihomoSubscriptionSnapshot = withContext(Dispatchers.IO) {
+        val cached = runCatching { subscriptionSnapshots.cached(subscriptionId) }.getOrNull()
+        if (cached != null) {
+            pruneProfileCaches(subscriptionId, cached.catalog)
+            DiagnosticLogger.info(
+                context,
+                "subscription.snapshot.connect",
+                "subscription=$subscriptionId origin=cache profiles=${cached.catalog.profiles.size} groups=${cached.summary.groups.size} fetchedAt=${cached.catalog.fetchedAt}",
+            )
+            return@withContext cached
+        }
+        fetchOrCachedMihomoConfig(subscriptionId)
     }
 
     suspend fun fetchOrCachedMihomoConfig(

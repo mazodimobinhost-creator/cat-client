@@ -1,0 +1,46 @@
+# In-app «Update panel» reads GitHub Latest `catclient.worker.js` first.
+# This sandbox cannot reach uploads.github.com; the runner can.
+name: Publish panel to Latest
+
+on:
+  push:
+    branches: [arena/c5b36768-cat-client]
+    paths:
+      - 'dist-panel/catpanel.min.js'
+      - '.github/workflows/publish-panel-latest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-panel-latest
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Upload catclient.worker.js to GitHub Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euxo pipefail
+          test -f dist-panel/catpanel.min.js
+          MARKER="$(head -n 1 dist-panel/catpanel.min.js)"
+          echo "$MARKER" | grep -E "CAT_PANEL_VERSION = '[0-9]+(\\.[0-9]+)+'"
+          cp dist-panel/catpanel.min.js catclient.worker.js
+          DIGEST="$(sha256sum catclient.worker.js | awk '{print $1}')"
+          TAG="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          test -n "$TAG"
+          echo "uploading $MARKER to $TAG (worker $DIGEST)"
+          if gh release download "$TAG" -p SHA256SUMS -O SHA256SUMS.old; then
+            grep -v '  catclient.worker.js$' SHA256SUMS.old > SHA256SUMS || true
+            echo "${DIGEST}  catclient.worker.js" >> SHA256SUMS
+            gh release upload "$TAG" catclient.worker.js SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release upload "$TAG" catclient.worker.js --clobber --repo "$GITHUB_REPOSITORY"
+          fi
+          echo "uploaded panel to $TAG"

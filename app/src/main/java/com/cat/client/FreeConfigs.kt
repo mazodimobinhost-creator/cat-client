@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.net.Socket
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Base64
@@ -35,7 +36,7 @@ object FreeConfigs {
     /** Protocol prefixes we know how to turn into Route Profiles. */
     private val SHARE_PREFIXES = listOf(
         "vless://", "vmess://", "trojan://", "ss://", "ssr://",
-        "hysteria2://", "hy2://", "tuic://", "wireguard://", "wg://", "warp://",
+        "hysteria2://", "hy2://", "hysteria://", "tuic://", "wireguard://", "wg://", "warp://",
     )
 
     data class FreeSource(
@@ -61,6 +62,8 @@ object FreeConfigs {
         val entries: List<FreeEntry>,
         val sourcesOk: List<String>,
         val sourcesFailed: List<String>,
+        val healthyCount: Int = -1,
+        val testedCount: Int = 0,
     )
 
     /**
@@ -113,45 +116,225 @@ object FreeConfigs {
         }
         return FreeSource(
             id = "freevlessnode",
-            nameEn = "FreeVlessNode (daily)",
-            nameFa = "FreeVlessNode (روزانه)",
+            nameEn = "🐱 Cat Feed · Daily",
+            nameFa = "🐱 Cat Feed · روزانه",
             urls = urls,
             limit = 400,
         )
     }
 
     /** Sources that were reachable at the time of writing (verified against the GitHub API). */
-    fun sources(baseUrl: String = DEFAULT_FREEVLESSNODE_BASE): List<FreeSource> = listOf(
-        freevlessnodeSource(baseUrl),
-        githubSource(
-            "morpheusadam", "Morpheus measured set", "مورفیوس (تست‌شده)",
-            "morpheusadam", "v2ray-config", "main", "subs/bundles/mini.txt", limit = 200,
-        ),
-        githubSource(
-            "morpheusadam-iran", "Morpheus Iran bundle", "مورفیوس (ویژهٔ ایران)",
-            "morpheusadam", "v2ray-config", "main", "subs/bundles/iran.txt", limit = 300,
-        ),
-        githubSource(
-            "radikal", "0xRadikal VLESS", "رادیکال VLESS",
-            "0xRadikal", "Free-v2ray-Configs", "main", "protocols/vless.txt", limit = 220,
-        ),
-        githubSource(
-            "epodonios", "Epodonios collector", "اپودونیوس",
-            "Epodonios", "v2ray-configs", "main", "All_Configs_Sub.txt", limit = 220,
-        ),
-        githubSource(
-            "aliilapro", "ALIILAPRO v2rayNG", "علی‌ال‌آپرو",
-            "ALIILAPRO", "v2rayNG-Config", "main", "server.txt", limit = 200,
-        ),
-        githubSource(
-            "mahdibland", "MahdiBland Eternity", "مهدی‌بلند",
-            "mahdibland", "ShadowsocksAggregator", "master", "Eternity.txt", limit = 150,
-        ),
-        githubSource(
-            "aras-free-warp", "Aras free WARP", "آراس (وارپ رایگان)",
-            "ArasTey", "ArasClient", "main", "free-sub-list.txt", limit = 20,
-        ),
-    )
+    fun sources(baseUrl: String = DEFAULT_FREEVLESSNODE_BASE): List<FreeSource> = buildList {
+        add(freevlessnodeSource(baseUrl))
+        for ((n, community) in CommunitySourceRegistry.sources.mapNotNull(CommunitySourceRegistry::validate).withIndex()) {
+            add(
+                FreeSource(
+                    id = community.id,
+                    // Only Cat names on screen; the source and its license stay recorded in CommunitySourceRegistry.
+                    nameEn = "🐱 Cat Feed · Community ${n + 1}",
+                    nameFa = "🐱 Cat Feed · جامعه ${n + 1}",
+                    urls = listOf(community.url),
+                    limit = 250,
+                ),
+            )
+        }
+        add(
+            githubSource(
+                "morpheusadam", "🐱 Cat Feed · Measured", "🐱 Cat Feed · تست‌شده",
+                "morpheusadam", "v2ray-config", "main", "subs/bundles/mini.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "morpheusadam-iran", "🐱 Cat Feed · Iran", "🐱 Cat Feed · ویژهٔ ایران",
+                "morpheusadam", "v2ray-config", "main", "subs/bundles/iran.txt", limit = 300,
+            ),
+        )
+        add(
+            githubSource(
+                "radikal", "🐱 Cat Feed · VLESS", "🐱 Cat Feed · VLESS",
+                "0xRadikal", "Free-v2ray-Configs", "main", "protocols/vless.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "epodonios", "🐱 Cat Feed · Collector", "🐱 Cat Feed · مجموعه",
+                "Epodonios", "v2ray-configs", "main", "All_Configs_Sub.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "aliilapro", "🐱 Cat Feed · Mixed", "🐱 Cat Feed · ترکیبی",
+                "ALIILAPRO", "v2rayNG-Config", "main", "server.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "mahdibland", "🐱 Cat Feed · Shadowsocks", "🐱 Cat Feed · شدوساکس",
+                "mahdibland", "ShadowsocksAggregator", "master", "Eternity.txt", limit = 150,
+            ),
+        )
+        add(
+            githubSource(
+                "aras-free-warp", "🐱 Cat Feed · WARP", "🐱 Cat Feed · وارپ رایگان",
+                "ArasTey", "ArasClient", "main", "free-sub-list.txt", limit = 20,
+            ),
+        )
+        add(
+            githubSource(
+                "radikal-top100", "🐱 Cat Feed · Top 100", "🐱 Cat Feed · ۱۰۰تای برتر",
+                "0xRadikal", "Free-v2ray-Configs", "main", "top100.txt", limit = 120,
+            ),
+        )
+        add(
+            githubSource(
+                "mahdibland-v2ray", "🐱 Cat Feed · V2Ray mix", "🐱 Cat Feed · میکس V2Ray",
+                "mahdibland", "V2RayAggregator", "master", "Eternity", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "barry-far", "🐱 Cat Feed · Sub1", "🐱 Cat Feed · ساب ۱",
+                "barry-far", "V2ray-Config", "main", "Sub1.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hiztin-1", "🐱 Cat Feed · PO 1", "🐱 Cat Feed · PO ۱",
+                "hiztin", "VLESS-PO-GRIBI", "main", "deploy/subscriptions/1.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hiztin-2", "🐱 Cat Feed · PO 2", "🐱 Cat Feed · PO ۲",
+                "hiztin", "VLESS-PO-GRIBI", "main", "deploy/subscriptions/2.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "igareck-rus", "🐱 Cat Feed · RU mobile", "🐱 Cat Feed · موبایل روسیه",
+                "igareck", "vpn-configs-for-russia", "main", "BLACK_VLESS_RUS_mobile.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "zieng2", "🐱 Cat Feed · Universal", "🐱 Cat Feed · یونیورسال",
+                "zieng2", "wl", "main", "vless_universal.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "ripaojiedian", "🐱 Cat Feed · Freenode", "🐱 Cat Feed · فرینود",
+                "ripaojiedian", "freenode", "main", "sub", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "pawdroid", "🐱 Cat Feed · Free servers", "🐱 Cat Feed · سرور رایگان",
+                "Pawdroid", "Free-servers", "main", "sub", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "peasoft", "🐱 Cat Feed · NoMoreWalls", "🐱 Cat Feed · بدون دیوار",
+                "peasoft", "NoMoreWalls", "master", "list.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "roosterkid", "🐱 Cat Feed · Open proxy", "🐱 Cat Feed · پراکسی باز",
+                "roosterkid", "openproxylist", "main", "V2RAY_RAW.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "aviamastersgh", "🐱 Cat Feed · RU verified", "🐱 Cat Feed · روسیه تأییدشده",
+                "aviamastersgh", "vpn-free-russia", "main", "verified_configs.txt", limit = 200,
+            ),
+        )
+        add(httpsSource("free-nodes-io", "🐱 Cat Feed · Pages", "🐱 Cat Feed · پیجز", "https://735754647.github.io/Free-Nodes/v2ray.txt"))
+        add(
+            githubSource(
+                "lalatinahub", "🐱 Cat Feed · Mineral", "🐱 Cat Feed · مینرال",
+                "LalatinaHub", "Mineral", "master", "result/nodes", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "alirewa", "🐱 Cat Feed · Sub pack", "🐱 Cat Feed · پک ساب",
+                "Alirewa", "V2ray-Configs", "main", "sub1.txt", limit = 220,
+            ),
+        )
+        add(httpsSource("radarhub", "🐱 Cat Feed · Radar", "🐱 Cat Feed · رادار", "https://radarhub.top/v2ray.txt"))
+        add(
+            githubSource(
+                "configforge-all", "🐱 Cat Feed · ConfigForge", "🐱 Cat Feed · ConfigForge",
+                "ShatakVPN", "ConfigForge-V2Ray", "main", "configs/all.txt", limit = 250,
+            ),
+        )
+        add(
+            githubSource(
+                "configforge-vless", "🐱 Cat Feed · ConfigForge VLESS", "🐱 Cat Feed · ConfigForge VLESS",
+                "ShatakVPN", "ConfigForge-V2Ray", "main", "configs/vless.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "v2raycollector-iran", "🐱 Cat Feed · Iran mix", "🐱 Cat Feed · میکس ایران",
+                "youfoundamin", "V2rayCollector", "main", "mixed_iran.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "multiproxy-fetcher", "🐱 Cat Feed · Multi", "🐱 Cat Feed · چندمنبع",
+                "4n0nymou3", "multi-proxy-config-fetcher", "main", "configs/proxy_configs.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "proxycollector", "🐱 Cat Feed · Collector 2", "🐱 Cat Feed · کالکتور ۲",
+                "Mahdi0024", "ProxyCollector", "master", "sub/proxies.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "solispirit", "🐱 Cat Feed · All configs", "🐱 Cat Feed · همه کانفیگ‌ها",
+                "SoliSpirit", "v2ray-configs", "main", "all_configs.txt", limit = 220,
+            ),
+        )
+        add(
+            githubSource(
+                "hin-vpn", "🐱 Cat Feed · HiN", "🐱 Cat Feed · HiN",
+                "DiDiten", "HiN-VPN", "main", "subscription/hiddify/mix", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "ermaozi", "🐱 Cat Feed · Daily sub", "🐱 Cat Feed · ساب روزانه",
+                "ermaozi", "get_subscribe", "main", "subscribe/v2ray.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "openray", "🐱 Cat Feed · OpenRay", "🐱 Cat Feed · OpenRay",
+                "sakha1370", "OpenRay", "main", "output/all_valid_proxies.txt", limit = 200,
+            ),
+        )
+        add(
+            githubSource(
+                "cidvpn", "🐱 Cat Feed · CID", "🐱 Cat Feed · CID",
+                "CidVpn", "cid-vpn-config", "main", "general.txt", limit = 180,
+            ),
+        )
+    }
+
+    private fun httpsSource(
+        id: String,
+        nameEn: String,
+        nameFa: String,
+        url: String,
+        limit: Int = 250,
+    ): FreeSource = FreeSource(id, nameEn, nameFa, listOf(url), limit)
 
     const val DEFAULT_FREEVLESSNODE_BASE = "https://freevlessnode.github.io"
 
@@ -166,13 +349,28 @@ object FreeConfigs {
         onProgress: ((String, Int, Int) -> Unit)? = null,
     ): FetchReport = withContext(Dispatchers.IO) {
         val list = sources(baseUrl)
+        val communityById = CommunitySourceRegistry.sources.associateBy { it.id }
+        val communityFetcher = CommunitySourceFetcher()
         val done = java.util.concurrent.atomic.AtomicInteger(0)
         onProgress?.invoke(list.firstOrNull()?.nameFa.orEmpty(), 0, list.size)
         // All sources in parallel; inside each source the mirrors race (first body wins).
         val results = list.map { source ->
             async {
-                val text = withTimeoutOrNull(SOURCE_BUDGET_MS) { fetchFirstWorkingRaced(source.urls, useTunnel) }
-                val links = text?.let { extractLinks(it).take(source.limit) }.orEmpty()
+                val communitySource = if (!useTunnel) communityById[source.id] else null
+                val links = if (communitySource != null) {
+                    val fetched = withTimeoutOrNull(SOURCE_BUDGET_MS) {
+                        when (val res = communityFetcher.fetch(communitySource)) {
+                            is CommunityFetchResult.Success -> res.links.take(source.limit)
+                            is CommunityFetchResult.Failure -> null
+                        }
+                    }
+                    fetched ?: withTimeoutOrNull(SOURCE_BUDGET_MS) { fetchFirstWorkingRaced(source.urls, useTunnel) }
+                        ?.let { extractLinks(it).take(source.limit) }
+                        .orEmpty()
+                } else {
+                    val text = withTimeoutOrNull(SOURCE_BUDGET_MS) { fetchFirstWorkingRaced(source.urls, useTunnel) }
+                    text?.let { extractLinks(it).take(source.limit) }.orEmpty()
+                }
                 val finished = done.incrementAndGet()
                 onProgress?.invoke(source.nameFa, finished, list.size)
                 source to links
@@ -255,7 +453,7 @@ object FreeConfigs {
                     host = item.optString("host"),
                 )
             }
-            FetchReport(list.filter { it.link.isNotBlank() }, emptyList(), emptyList())
+            FetchReport(list.filter { it.link.isNotBlank() && isSafePublicLink(it.link) }, emptyList(), emptyList())
         }.getOrNull()
     }
 
@@ -305,10 +503,99 @@ object FreeConfigs {
             .map { it.trim().trimStart('\uFEFF') }
             .filter { line -> SHARE_PREFIXES.any { line.startsWith(it, ignoreCase = true) } }
             .filter { it.length in 12..4096 }
+            .filter(::isSafePublicLink)
             .toList()
+
+    internal fun isSafePublicLink(link: String): Boolean {
+        var host = hostOf(link).trim().removePrefix("[").removeSuffix("]").lowercase(Locale.US)
+        if (host.isBlank() || host == protocolOf(link) || host == "localhost" || host == "::" || host == "::1") return false
+        if (host.startsWith("fc") || host.startsWith("fd") || Regex("^fe[89ab]").containsMatchIn(host)) return false
+        val parts = host.split('.')
+        if (parts.size == 4 && parts.all { it.toIntOrNull() in 0..255 }) {
+            val a = parts[0].toInt(); val b = parts[1].toInt()
+            if (a == 0 || a == 10 || a == 127 || a >= 224 || (a == 100 && b in 64..127) ||
+                (a == 169 && b == 254) || (a == 172 && b in 16..31) || (a == 192 && b == 168) ||
+                (a == 198 && b in 18..19)) return false
+        }
+        return true
+    }
 
     internal fun protocolOf(link: String): String =
         link.substringBefore("://").lowercase(Locale.US)
+
+    internal fun portOf(link: String): Int {
+        if (link.startsWith("vmess://", ignoreCase = true)) {
+            return runCatching {
+                val json = String(Base64.getDecoder().decode(link.removePrefix("vmess://").trim()))
+                org.json.JSONObject(json).optInt("port", 443)
+            }.getOrDefault(443).takeIf { it in 1..65535 } ?: 443
+        }
+        val afterScheme = link.substringAfter("://", "")
+        val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
+        val hostPort = authority.substringAfter('@', authority)
+        val port = if (hostPort.startsWith("[")) {
+            hostPort.substringAfter("]:", "").substringBefore('/').toIntOrNull()
+        } else {
+            hostPort.substringAfter(':', "").substringBefore('/').toIntOrNull()
+        }
+        return port?.takeIf { it in 1..65535 } ?: 443
+    }
+
+    /**
+     * TCP-open probe of share-link host:port. Keeps configs that accept a connection
+     * on this line (or through the mixed SOCKS when a tunnel is up). If every probe
+     * fails (typical when the ISP blocks outbound), the original list is returned
+     * so we never show an empty "healthy" page as a fake result.
+     */
+    suspend fun keepHealthy(
+        entries: List<FreeEntry>,
+        useTunnel: Boolean = false,
+        maxKeep: Int = 80,
+        timeoutMs: Int = 2_400,
+        onProgress: ((Int, Int) -> Unit)? = null,
+    ): FetchReport = withContext(Dispatchers.IO) {
+        if (entries.isEmpty()) return@withContext FetchReport(emptyList(), emptyList(), emptyList(), 0, 0)
+        val sample = entries.take(400)
+        val hits = arrayOfNulls<FreeEntry>(sample.size)
+        val done = java.util.concurrent.atomic.AtomicInteger(0)
+        coroutineScope {
+            sample.indices.chunked(16).forEach { chunk ->
+                chunk.map { index ->
+                    async {
+                        val entry = sample[index]
+                        val ok = tcpOpen(hostOf(entry.link), portOf(entry.link), useTunnel, timeoutMs)
+                        onProgress?.invoke(done.incrementAndGet(), sample.size)
+                        if (ok) hits[index] = entry
+                    }
+                }.awaitAll()
+            }
+        }
+        val healthy = hits.mapNotNull { it }
+        FetchReport(
+            entries = if (healthy.isNotEmpty()) healthy.take(maxKeep) else entries.take(maxKeep),
+            sourcesOk = emptyList(),
+            sourcesFailed = emptyList(),
+            healthyCount = healthy.size,
+            testedCount = sample.size,
+        )
+    }
+
+    private fun tcpOpen(host: String, port: Int, useTunnel: Boolean, timeoutMs: Int): Boolean {
+        val h = host.trim().removePrefix("[").removeSuffix("]")
+        if (h.isBlank() || port !in 1..65535) return false
+        return runCatching {
+            val sock = if (useTunnel) {
+                Socket(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", MihomoRuntimeDefaults.MIXED_PORT)))
+            } else {
+                Socket()
+            }
+            sock.use { s ->
+                s.soTimeout = timeoutMs
+                s.connect(InetSocketAddress(h, port), timeoutMs)
+                s.isConnected
+            }
+        }.getOrDefault(false)
+    }
 
     /** Best-effort host extraction for the row label (vmess links carry JSON). */
     internal fun hostOf(link: String): String {
