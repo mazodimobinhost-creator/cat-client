@@ -22,7 +22,7 @@
 
 | File | Lines | Purpose | Guards (JVM · panel) |
 |---|---:|---|---|
-| `MainActivity.kt` | 4015 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivity.kt` | 4016 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAdvanced.kt` | 4081 | Settings tab: advanced screen, appearance block, chain settings, split tunnel, theme/language/DNS/routing selectors, LAN sharing, Amnezia noise, fronting IPs. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
@@ -30,7 +30,7 @@
 | `MainActivityCatWarp.kt` | 3442 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCloud.kt` | 2941 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDashboard.kt` | 1522 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 18 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDashboard.kt` | 1559 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDiagnostics.kt` | 232 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEasyTap.kt` | 260 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. | 17 JVM · 9 panel (see `affected-tests.py`) |
@@ -272,12 +272,12 @@
 
 | File | Lines | Purpose | Guards (JVM · panel) |
 |---|---:|---|---|
-| `AppAccent.kt` | 102 | Accent/surface preset — mirrors ZedSecure's `AppTheme` (Color.kt + Theme.kt) plus 8 extended skins: each preset carries both dark and light primari… | AppAccentAndSurfaceStyleTest, CatBlueDesignTokensTest · android-contrast |
-| `AppDesign.kt` | 182 | App design (ZedSecure 3.1.6 "App design"): the look of the whole app — home, shapes and motion. | AppDesignTest, Beta345MockLookTest, Beta346MockLookTest · — |
+| `AppAccent.kt` | 105 | Accent/surface preset — mirrors ZedSecure's `AppTheme` (Color.kt + Theme.kt) plus 8 extended skins: each preset carries both dark and light primari… | AppAccentAndSurfaceStyleTest, CatBlueDesignTokensTest · android-contrast |
+| `AppDesign.kt` | 198 | App design (ZedSecure 3.1.6 "App design"): the look of the whole app — home, shapes and motion. | AppDesignTest, Beta345MockLookTest, Beta346MockLookTest, Beta347MockLookTest · — |
 | `AppLanguage.kt` | 60 | — | — · — |
-| `AppTheme.kt` | 54 | — | — · — |
+| `AppTheme.kt` | 57 | — | — · — |
 | `CatAntennaView.kt` | 82 | Four rising bars — Cat's ping antenna. | Beta279CatAntennaTest · — |
-| `CatEyeView.kt` | 272 | Mock-faithful cat-eye connect control: almond sclera, iris, slit pupil, lids and a connecting sweep. | Beta345MockLookTest, Beta346MockLookTest · — |
+| `CatEyeView.kt` | 282 | Mock-faithful cat-eye connect control: almond sclera, iris, slit pupil, lids and a connecting sweep. | Beta345MockLookTest, Beta346MockLookTest, Beta347MockLookTest · — |
 | `ConnectButtonModel.kt` | 45 | — | — · — |
 | `ConnectionGlobeView.kt` | 438 | ConnectionGlobeView — a rotating 3D orthographic globe on the Cat dashboard: - Natural Earth 110m land projected onto a sphere (not a flat map), -… | Beta346MockLookTest · — |
 | `ConnectionOrbView.kt` | 882 | A smooth liquid orb button with gentle morphing, layered gradients, and particle effects - matching the Cat Client design. | — · — |
@@ -299,7 +299,7 @@
 | `ZedPortalView.kt` | 587 | The ZedSecure 3.1.6 "Portal" home stage (and the "Pixel" core), rebuilt for Views. | — · — |
 | `ZedSettingsViews.kt` | 258 | Expressive leading icon: an icon centred on a filled Material shape (ZedSecure SettingsItem). | — · — |
 | `ZedShapes.kt` | 234 | Material 3 Expressive-style shapes (cookie, burst, clover, sunny...) for plain Android Views. | AppDesignTest · — |
-| `ZedWorldMapView.kt` | 323 | View port of ZedSecure's WorldMapCanvas: faint graticule + land outlines, highlighted origin (hollow, tertiary tint) and exit (accent) countries, a… | — · — |
+| `ZedWorldMapView.kt` | 326 | View port of ZedSecure's WorldMapCanvas: faint graticule + land outlines, highlighted origin (hollow, tertiary tint) and exit (accent) countries, a… | Beta347MockLookTest · — |
 
 ### App infrastructure (settings, updates, logging, privacy)
 
@@ -358,7 +358,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_300 Kotlin files, 126042 lines._
+_300 Kotlin files, 126115 lines._
 
 ## MainActivity screens — function index
 
@@ -367,7 +367,7 @@ for the dialog/button you want to change.
 
 ### `MainActivity.kt` (116 functions)
 
-`delayUntilNextRefresh`:109, `initializeContent`:117, `attachBaseContext`:483, `onCreate`:501, `onNewIntent`:608, `handleCatClientDeepLink`:620, `buildAppShell`:696, `setConnectionTestingPageVisible`:810, `closeConnectionTestingPage`:871, `addDockTab`:879, `glassDockBackground`:916, `setDockExpanded`:928, `dockPillBackground`:948, `renderDockSelection`:963, `layoutDockWidths`:997, `openScreen`:1054, `cloudScannerSwitch`:1071, `showAppTab`:1111, `buildHomeUsageCard`:1134, `renderHomeUsageCard`:1199, `vpnStateEqualsStarted`:1262, `renderFreeConfigs`:1265, `renderConnectionDetails`:1293, `renderDashboardLocalEndpoint`:1316, `renderDashboardConnectionMetadataVisibility`:1332, `localizedError`:1345, `onStart`:1348, `onStop`:1403, `onResume`:1422, `dispatchTouchEvent`:1432, `prewarmSubscriptionSnapshots`:1445, `onPause`:1458, `onSaveInstanceState`:1464, `onBackPressed`:1477, `onDestroy`:1486, `onTrimMemory`:1500, `onActivityResult`:1516, `onRequestPermissionsResult`:1552, `setSpeedText`:1573, `applyZedHomeState`:1596, `refreshScannerSelection`:1713, `renderScannerResults`:1720, `showPanelWizardDone`:1871, `handleAutomaticConnectionProgress`:1935, `handleStateChanged`:1948, `applyRuntimeState`:2011, `handleButtonClick`:2069, `handleRefreshClick`:2104, `refreshLocationOptions`:2136, `fetchPrivateSubscriptionOnLoad`:2165, `updateLocationOptions`:2185, `handleConnectionSelected`:2225, `renderConnectionSelection`:2303, `renderHomeConnectionRows`:2343, `showLocationSelector`:2377, `dialogLocationOptions`:2399, `handleLocationSelected`:2432, `renderLocationSelection`:2464, `automaticLocationOption`:2482, `renderRoutingModeSelection`:2485, `handleDnsPrivacySelected`:2494, `commitDnsPrivacyEndpoint`:2511, `renderDnsPrivacySelection`:2554, `commitFrontingIpInput`:2602, `renderLanSharingControls`:2645, `renderConnectionOptionsControls`:2679, `renderFrontingIpChips`:2733, `renderAdvancedControls`:2763, `beginConnectFlow`:2782, `requestNotificationPermissionIfNeeded`:2791, `requestVpnPermissionThenConnect`:2811, `startPendingConnectAction`:2837, `startVpnService`:2844, `requestActiveConnectionSwitch`:2857, `renderAlwaysOnStatus`:2867, `catGpLiveInfo`:2880, `catGpLocationLine`:2905, `beginLiveGeoCheck`:2920, `activePhysicalNetwork`:2993, `renderPingValue`:3005, `measureTunnelPingQuietly`:3016, `runTunnelPing`:3047, `appTrafficRidesVpn`:3100, `refreshDashboardIp`:3108, `runPingAll`:3118, `renderConnectionPath`:3190, `setPathDiagramVisible`:3297, `toggleConnectionPathDiagram`:3318, `closeConnectionPathDiagram`:3331, `renderRealIpLine`:3338, `currentVpnStateIsStarted`:3349, `pendingGlobeCountry`:3351, `connectPillGradient`:3363, `applyConnectPillStyle`:3372, `connectHapticEnabled`:3397, `connectHaptic`:3400, `isPersianUi`:3416, `showConnectionFaultDialog`:3420, `renderState`:3447, `startTimerUpdates`:3646, `setTimerText`:3652, `toggleAppTheme`:3666, `updateTransferSpeeds`:3673, `renderTrafficBars`:3716, `fitHomeStage`:3734, `selectedRowColor`:3776, `applyHomeBackdrop`:3779, `syncShellBackdrop`:3789, `resetTransferSpeeds`:3810, `bytesPerSecond`:3827, `formatDuration`:3832, `glassSurfaceDrawable`:3840, `catClientPopupMenu`:3936, `withAlpha`:3939, `dp`:3952, `accentFor`:3954
+`delayUntilNextRefresh`:109, `initializeContent`:117, `attachBaseContext`:484, `onCreate`:502, `onNewIntent`:609, `handleCatClientDeepLink`:621, `buildAppShell`:697, `setConnectionTestingPageVisible`:811, `closeConnectionTestingPage`:872, `addDockTab`:880, `glassDockBackground`:917, `setDockExpanded`:929, `dockPillBackground`:949, `renderDockSelection`:964, `layoutDockWidths`:998, `openScreen`:1055, `cloudScannerSwitch`:1072, `showAppTab`:1112, `buildHomeUsageCard`:1135, `renderHomeUsageCard`:1200, `vpnStateEqualsStarted`:1263, `renderFreeConfigs`:1266, `renderConnectionDetails`:1294, `renderDashboardLocalEndpoint`:1317, `renderDashboardConnectionMetadataVisibility`:1333, `localizedError`:1346, `onStart`:1349, `onStop`:1404, `onResume`:1423, `dispatchTouchEvent`:1433, `prewarmSubscriptionSnapshots`:1446, `onPause`:1459, `onSaveInstanceState`:1465, `onBackPressed`:1478, `onDestroy`:1487, `onTrimMemory`:1501, `onActivityResult`:1517, `onRequestPermissionsResult`:1553, `setSpeedText`:1574, `applyZedHomeState`:1597, `refreshScannerSelection`:1714, `renderScannerResults`:1721, `showPanelWizardDone`:1872, `handleAutomaticConnectionProgress`:1936, `handleStateChanged`:1949, `applyRuntimeState`:2012, `handleButtonClick`:2070, `handleRefreshClick`:2105, `refreshLocationOptions`:2137, `fetchPrivateSubscriptionOnLoad`:2166, `updateLocationOptions`:2186, `handleConnectionSelected`:2226, `renderConnectionSelection`:2304, `renderHomeConnectionRows`:2344, `showLocationSelector`:2378, `dialogLocationOptions`:2400, `handleLocationSelected`:2433, `renderLocationSelection`:2465, `automaticLocationOption`:2483, `renderRoutingModeSelection`:2486, `handleDnsPrivacySelected`:2495, `commitDnsPrivacyEndpoint`:2512, `renderDnsPrivacySelection`:2555, `commitFrontingIpInput`:2603, `renderLanSharingControls`:2646, `renderConnectionOptionsControls`:2680, `renderFrontingIpChips`:2734, `renderAdvancedControls`:2764, `beginConnectFlow`:2783, `requestNotificationPermissionIfNeeded`:2792, `requestVpnPermissionThenConnect`:2812, `startPendingConnectAction`:2838, `startVpnService`:2845, `requestActiveConnectionSwitch`:2858, `renderAlwaysOnStatus`:2868, `catGpLiveInfo`:2881, `catGpLocationLine`:2906, `beginLiveGeoCheck`:2921, `activePhysicalNetwork`:2994, `renderPingValue`:3006, `measureTunnelPingQuietly`:3017, `runTunnelPing`:3048, `appTrafficRidesVpn`:3101, `refreshDashboardIp`:3109, `runPingAll`:3119, `renderConnectionPath`:3191, `setPathDiagramVisible`:3299, `toggleConnectionPathDiagram`:3319, `closeConnectionPathDiagram`:3332, `renderRealIpLine`:3339, `currentVpnStateIsStarted`:3350, `pendingGlobeCountry`:3352, `connectPillGradient`:3364, `applyConnectPillStyle`:3373, `connectHapticEnabled`:3398, `connectHaptic`:3401, `isPersianUi`:3417, `showConnectionFaultDialog`:3421, `renderState`:3448, `startTimerUpdates`:3647, `setTimerText`:3653, `toggleAppTheme`:3667, `updateTransferSpeeds`:3674, `renderTrafficBars`:3717, `fitHomeStage`:3735, `selectedRowColor`:3777, `applyHomeBackdrop`:3780, `syncShellBackdrop`:3790, `resetTransferSpeeds`:3811, `bytesPerSecond`:3828, `formatDuration`:3833, `glassSurfaceDrawable`:3841, `catClientPopupMenu`:3937, `withAlpha`:3940, `dp`:3953, `accentFor`:3955
 
 ### `MainActivityAdvanced.kt` (59 functions)
 
@@ -399,7 +399,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityDashboard.kt` (4 functions)
 
-`buildFlowMeterRow`:110, `buildDashboard`:190, `showMapPage`:1229, `buildZedTicket`:1456
+`buildFlowMeterRow`:110, `buildDashboard`:190, `showMapPage`:1266, `buildZedTicket`:1493
 
 ### `MainActivityDiagnostics.kt` (9 functions)
 

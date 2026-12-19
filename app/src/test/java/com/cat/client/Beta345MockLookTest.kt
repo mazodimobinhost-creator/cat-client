@@ -19,9 +19,9 @@ class Beta345MockLookTest {
     @Test
     fun versionsShip345AndPanel6988() {
         val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 413"))
-        assertTrue(g.contains("1.10.0-beta346"))
-        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.98.9'"))
+        assertTrue(g.contains("versionCode = 414"))
+        assertTrue(g.contains("1.10.0-beta347"))
+        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.0'"))
     }
 
     @Test
@@ -40,7 +40,7 @@ class Beta345MockLookTest {
             assertTrue(w.contains("id=\"locRadar\""))
         } else {
             // CI copies the minified APK artifact over the worker before JVM tests.
-            assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.9'"))
+            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
             assertTrue(w.contains("uico"))
         }
     }

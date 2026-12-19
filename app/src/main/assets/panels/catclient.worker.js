@@ -64,7 +64,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.98.9';
+const CAT_PANEL_VERSION = '6.99.0';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -94,7 +94,7 @@ const VAYDNS_RECORD_TYPES = Object.freeze(['txt', 'cname', 'a', 'aaaa', 'mx', 'n
 // BASE_CSS) — the wallpapers are layered gradients, so the panel stays a single
 // self-contained file: no image assets, no CDN, no network request.
 const PANEL_THEMES = ['clean', 'aurora', 'nebula', 'ocean', 'ember', 'forest', 'steel', 'turquoise', 'cyberpunk', 'gold', 'amoled', 'nord', 'daylight'];
-const DEFAULT_PANEL_THEME = 'aurora'; // 6.98.9: Drive-mock dark shell is the default; light skins stay one tap away
+const DEFAULT_PANEL_THEME = 'aurora'; // 6.99.0: Drive-mock dark shell is the default; light skins stay one tap away
 // Scheme assembled at runtime — the worker source carries no plaintext URI scheme
 // (nothing for naive payload scanners to fingerprint).
 const PROTO_VLESS = 'vl' + 'ess';
@@ -1658,8 +1658,9 @@ function normalizeSettings(raw) {
   })).filter((p) => p.name && p.ips.length).slice(0, 20);
   s.customCdns = normalizeCustomCdns(s.customCdns);
   s.locPool = normalizeLocPool(s.locPool);
-  // 6.98.9: stop forcing aurora → clean so a fresh panel can ship the Drive-mock dark shell.
-  if (s.uiCleanV !== 2) { s.uiCleanV = 2; }
+  // 6.99.0: persisted «clean»/«daylight» hid the Drive-mock navy shell. Always fold them to aurora.
+  if (s.uiTheme === 'clean' || s.uiTheme === 'daylight') s.uiTheme = 'aurora';
+  if (s.uiCleanV !== 3) s.uiCleanV = 3;
   // 6.75.0: an `ip#CC` / `ip:port#CC` that reaches settings directly (API, bot, old backup) used to stay inside the
   // address and produce a broken link (`@1.2.3.4#DE:443`) — split the tag into ipCountries instead.
   const ipTagCc = {};
@@ -9977,7 +9978,7 @@ const BASE_CSS = `
 :root{
 --bg:#080F24;--bg2:#0D1932;--flat:rgba(13,25,50,.72);--card:rgba(17,36,67,.72);--card2:rgba(22,43,76,.72);
 --line:rgba(40,66,97,.90);--line2:rgba(56,189,248,.28);--b05:rgba(241,248,255,.045);
---text:#F1F8FF;--mute:#B8CAE1;--dim:#819AB7;
+--text:#F1F8FF;--mute:#9DB7D8;--muted:#9DB7D8;--dim:#819AB7;
 --violet:#38BDF8;--violet2:#7DD3FC;--fuchsia:#0EA5E9;--pink:#7DD3FC;
 --green:#22C55E;--amber:#FBBF24;--red:#F87171;--cyan:#38BDF8;--blue:#38BDF8;--lime:#7DD3FC;
 --glow:rgba(56,189,248,.40);--nav-bg:rgba(56,189,248,.16);--input-bg:rgba(241,248,255,.045);
@@ -10232,7 +10233,7 @@ html.dark{--bg:#0b1220;--card:#111a2e;--text:#e2e8f0;--muted:#94a3b8;--line:#1e2
 .nm{font-size:19px;font-weight:800}.mute{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 .pill{padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);cursor:pointer;font-size:16px;flex:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:14px}@media(min-width:860px){.stats{grid-template-columns:repeat(4,1fr)}}.st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px 18px}
 .sl{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.si{width:28px;height:28px;border-radius:9px;background:var(--soft);display:grid;place-items:center}.sv{font-size:18px;font-weight:800;margin-top:8px}.ss{color:var(--muted);font-size:12px}
 .bar{height:7px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc1),var(--acc2))}
 h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.lc4{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -10573,7 +10574,7 @@ html:is([data-theme=clean],[data-theme=daylight]) .sb-nav>button.on{color:#fff;b
 .card,.sec{border-radius:26px}
 .st{border-radius:26px;padding:16px 18px;position:relative;transition:transform .4s var(--spring)}
 .st:hover{transform:translateY(-4px)}
-.st .n{font-size:28px;font-weight:800;direction:ltr;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible}
+.st .n{font-size:30px;font-weight:800;direction:ltr;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible}
 .st .k{color:var(--mute);font-size:13px}
 .st .ic{position:absolute;inset-inline-end:14px;top:14px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
 #locRadar.radar{width:176px;height:176px;margin:12px auto;display:block;flex:none}
@@ -12319,7 +12320,7 @@ ${vDoctor}
 /* Skin: the server already rendered the saved one on <html data-theme>. This fallback
    only matters on KV-less panels, where settings cannot persist — the cookie keeps the
    owner's choice instead of resetting to the default skin on every reload. */
-try{var tm=document.cookie.match(/(?:^|;\\s*)catTheme=([a-z]+)/);if(tm&&${JSON.stringify(PANEL_THEMES)}.indexOf(tm[1])>=0){document.documentElement.setAttribute('data-theme',tm[1])}}catch(e){}
+try{var tm=document.cookie.match(/(?:^|;\\s*)catTheme=([a-z]+)/);if(tm&&${JSON.stringify(PANEL_THEMES)}.indexOf(tm[1])>=0&&tm[1]!=='clean'&&tm[1]!=='daylight'){document.documentElement.setAttribute('data-theme',tm[1])}}catch(e){}
 var HOST=${JSON.stringify(host)}, UUID=${JSON.stringify(masterUuid)}, VERSION=${JSON.stringify(CAT_PANEL_VERSION)};
 var FIREWALL_PRESETS_UI=${JSON.stringify(firewallPresetUi)};
 var I18N={
@@ -12425,7 +12426,7 @@ $$('[data-view]').forEach(function(b){b.addEventListener('click',function(){show
 function themeSwatch(a,b){return 'radial-gradient(90% 80% at 15% 10%,'+a+',transparent 62%),radial-gradient(90% 80% at 88% 92%,'+b+',transparent 60%),linear-gradient(160deg,#0c0e16,#06060c)'}
 var THEME_META={clean:['th_clean','radial-gradient(90% 80% at 85% 10%,rgba(56,189,248,.35),transparent 62%),radial-gradient(90% 80% at 12% 92%,rgba(14,165,233,.32),transparent 60%),linear-gradient(160deg,#ffffff,#EAF5FF)'],aurora:['th_aurora',themeSwatch('rgba(56,189,248,.55)','rgba(14,165,233,.50)')],nebula:['th_nebula',themeSwatch('rgba(139,92,246,.60)','rgba(236,72,153,.45)')],ocean:['th_ocean',themeSwatch('rgba(56,189,248,.55)','rgba(79,70,229,.50)')],ember:['th_ember',themeSwatch('rgba(255,176,32,.50)','rgba(244,63,94,.42)')],forest:['th_forest',themeSwatch('rgba(52,211,153,.50)','rgba(6,182,212,.45)')],steel:['th_steel',themeSwatch('rgba(148,163,184,.42)','rgba(71,85,105,.50)')],turquoise:['th_turquoise',themeSwatch('rgba(0,212,200,.58)','rgba(2,132,199,.50)')],cyberpunk:['th_cyberpunk',themeSwatch('rgba(255,42,133,.62)','rgba(0,240,255,.52)')],gold:['th_gold',themeSwatch('rgba(245,176,65,.58)','rgba(217,119,6,.48)')],amoled:['th_amoled',themeSwatch('rgba(0,255,157,.50)','rgba(0,212,255,.40)')],nord:['th_nord',themeSwatch('rgba(136,192,208,.52)','rgba(94,129,172,.50)')],daylight:['th_daylight','radial-gradient(90% 80% at 15% 10%,rgba(14,165,233,.45),transparent 62%),radial-gradient(90% 80% at 88% 92%,rgba(99,102,241,.40),transparent 60%),linear-gradient(160deg,#f8fafc,#e2e8f0)']};
 function buildThemeGrid(){var g=$('#themeGrid');if(!g||g.__built)return;g.__built=1;Object.keys(THEME_META).forEach(function(id){var m=THEME_META[id];var b=document.createElement('button');b.type='button';b.setAttribute('data-t',id);b.style.setProperty('--tpw',m[1]);b.innerHTML='<i></i><span></span>';b.querySelector('span').textContent=t(m[0]);g.appendChild(b)})}
-function renderTheme(){var cur=document.documentElement.getAttribute('data-theme')||'clean';$$('#themeGrid button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===cur)})}
+function renderTheme(){var cur=document.documentElement.getAttribute('data-theme')||'aurora';$$('#themeGrid button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===cur)})}
 function openThemePick(){buildThemeGrid();renderTheme();var p=$('#themePick');if(p)p.classList.add('show')}
 function closeThemePick(){var p=$('#themePick');if(p)p.classList.remove('show')}
 function colorWave(){try{var w=document.createElement('i');w.className='cwave';document.body.appendChild(w);setTimeout(function(){w.remove()},900)}catch(e){}}

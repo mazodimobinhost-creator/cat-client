@@ -56,7 +56,10 @@ enum class ColorContrast(val wireName: String, @StringRes val labelRes: Int) {
 class AppDesignPreferenceStore(context: Context) {
     private val prefs = context.getSharedPreferences("cat_client_theme", Context.MODE_PRIVATE)
 
-    fun design(): AppDesign = AppDesign.fromWireName(prefs.getString(KEY_DESIGN, null))
+    fun design(): AppDesign {
+        applyDriveMockLookOnce(prefs)
+        return AppDesign.fromWireName(prefs.getString(KEY_DESIGN, null))
+    }
     fun saveDesign(design: AppDesign) = prefs.edit().putString(KEY_DESIGN, design.wireName).apply()
 
     fun colorStyle(): ColorStyle = ColorStyle.fromWireName(prefs.getString(KEY_STYLE, null))
@@ -75,6 +78,19 @@ class AppDesignPreferenceStore(context: Context) {
         const val KEY_CONTRAST = "color_contrast"
         const val KEY_DYNAMIC = "dynamic_color"
     }
+}
+
+/** One-shot: saved Pixel/light prefs hid the Drive-mock home (navy + almond eye + map). */
+internal fun applyDriveMockLookOnce(prefs: android.content.SharedPreferences) {
+    if (prefs.getBoolean("mock_look_347", false)) return
+    prefs.edit()
+        .putBoolean("mock_look_347", true)
+        .putString("app_design", AppDesign.Cat.wireName)
+        .putString("theme", AppThemeMode.Dark.wireName)
+        .putString("color_style", ColorStyle.Cat.wireName)
+        .putString("accent", "lavender")
+        .putBoolean("dynamic_color", false)
+        .apply()
 }
 
 internal fun dynamicColorAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

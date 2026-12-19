@@ -69,7 +69,10 @@ enum class AppAccent(
 class AppAccentPreferenceStore(context: Context) {
     private val prefs = context.getSharedPreferences("cat_client_theme", Context.MODE_PRIVATE)
 
-    fun read(): AppAccent = AppAccent.fromWireName(prefs.getString("accent", null))
+    fun read(): AppAccent {
+        applyDriveMockLookOnce(prefs)
+        return AppAccent.fromWireName(prefs.getString("accent", null))
+    }
 
     fun save(accent: AppAccent) {
         prefs.edit().putString("accent", accent.wireName).apply()

@@ -13,8 +13,8 @@ class Beta317InAppUpdateIranTest {
     fun versionIsBeta317() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 413"))
-        assertTrue(gradle.contains("1.10.0-beta346"))
+        assertTrue(gradle.contains("versionCode = 414"))
+        assertTrue(gradle.contains("1.10.0-beta347"))
     }
 
     @Test
@@ -31,10 +31,10 @@ class Beta317InAppUpdateIranTest {
         val pointer = listOf(File("docs/latest-release.json"), File("../docs/latest-release.json"))
             .first { it.isFile }.readText()
         val parsed = GitHubReleaseClient.parseLatestPointer(pointer, ApkVariant.Arm64V8a)
-        assertEquals("v1.10.0-beta346", parsed.version)
+        assertEquals("v1.10.0-beta347", parsed.version)
         assertTrue(parsed.downloadable)
         assertEquals(
-            "https://github.com/mazodimobinhost-creator/cat-client/releases/download/v1.10.0-beta346/CatClient-V1.10.0-beta346-arm64-v8a.apk",
+            "https://github.com/mazodimobinhost-creator/cat-client/releases/download/v1.10.0-beta347/CatClient-V1.10.0-beta347-arm64-v8a.apk",
             parsed.apk!!.url,
         )
         val src = src("AppUpdate.kt")

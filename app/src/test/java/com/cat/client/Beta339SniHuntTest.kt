@@ -24,8 +24,8 @@ class Beta339SniHuntTest {
     fun versionIsBeta339() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 413"))
-        assertTrue(gradle.contains("1.10.0-beta346"))
+        assertTrue(gradle.contains("versionCode = 414"))
+        assertTrue(gradle.contains("1.10.0-beta347"))
     }
 
     @Test
@@ -44,7 +44,7 @@ class Beta339SniHuntTest {
     @Test
     fun panelEmptySniAndComboFallback() {
         val w = worker()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.9'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
         if (w.contains("lean single-file")) {
             assertTrue(w.contains("function ssPool()"))
             assertTrue(w.contains("if(!out.length){out=ssPool()"))

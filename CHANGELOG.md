@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta347] — 2026-12-19 (Panel 6.99.0)
+
+Force the Drive-mock look: navy panel, 2D map + almond cat-eye home. Saved light/Pixel prefs no longer hide it.
+
+### Changed
+- **Panel 6.99.0:** `:root` navy `#080F24` / `#38BDF8`; always fold `clean`/`daylight` (and stale `catTheme` cookies) to aurora; 2×2 KPI cards at 26px radius.
+- **Cat home:** flat world map behind a 188×132 almond eye with gold rim; dark theme + Cat design applied once on upgrade.
+
 ## [1.10.0-beta346] — 2026-12-19 (Panel 6.98.9)
 
 Drive-mock look on the live panel and Cat home — not a light restyle.

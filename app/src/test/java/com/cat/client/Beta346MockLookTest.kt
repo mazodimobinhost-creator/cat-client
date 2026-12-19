@@ -18,9 +18,9 @@ class Beta346MockLookTest {
     @Test
     fun versionsShip346AndPanel6989() {
         val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 413"))
-        assertTrue(g.contains("1.10.0-beta346"))
-        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.98.9'"))
+        assertTrue(g.contains("versionCode = 414"))
+        assertTrue(g.contains("1.10.0-beta347"))
+        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.0'"))
     }
 
     @Test
@@ -38,7 +38,7 @@ class Beta346MockLookTest {
             assertTrue(w.contains("uiTheme: 'aurora'"))
             assertTrue(!w.contains("if (s.uiTheme === 'aurora') s.uiTheme = 'clean'"))
         } else {
-            assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.9'"))
+            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
         }
     }
 
@@ -49,7 +49,7 @@ class Beta346MockLookTest {
             "src/main/java/com/cat/client/MainActivityDashboard.kt",
         ).readText()
         assertTrue(dash.contains("connectionGlobe.setHeroMode(true)"))
-        assertTrue(dash.contains("FrameLayout.LayoutParams(dp(132), dp(132))"))
+        assertTrue(dash.contains("FrameLayout.LayoutParams(dp(188), dp(132))"))
         val eye = file(
             "app/src/main/java/com/cat/client/CatEyeView.kt",
             "src/main/java/com/cat/client/CatEyeView.kt",

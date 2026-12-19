@@ -32,6 +32,8 @@ class ZedWorldMapView(context: Context) : View(context) {
     var accent: Int = 0xFF38BDF8.toInt()
     var originColor: Int = 0xFFFF5FA2.toInt()
     var landColor: Int = Color.WHITE
+    /** Home hero sits under the cat-eye — don't steal scroll/taps. */
+    var interactive: Boolean = true
 
     private var countries: List<WorldMap.Country> = emptyList()
     private val land = Path()
@@ -164,6 +166,7 @@ class ZedWorldMapView(context: Context) : View(context) {
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!interactive) return false
         scaleDetector.onTouchEvent(event)
         if (!scaleDetector.isInProgress) gestureDetector.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)

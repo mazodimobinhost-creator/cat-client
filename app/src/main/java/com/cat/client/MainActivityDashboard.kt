@@ -784,26 +784,63 @@ internal fun MainActivity.buildDashboard(): View {
             connectionBlob.visibility = View.GONE
             homeHeroCluster?.visibility = View.GONE
             connectionGlobe.setHeroMode(true)
-            if (connectionGlobe.parent == null) {
-                heroFrame.addView(
-                    connectionGlobe,
-                    0,
-                    FrameLayout.LayoutParams(-1, -1),
-                )
+            connectionGlobe.visibility = View.GONE
+            val heroMap = ZedWorldMapView(this).apply {
+                accent = TEAL
+                originColor = TEAL
+                landColor = 0xFF9DB7D8.toInt()
+                interactive = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
+            heroMapView = heroMap
+            heroFrame.addView(heroMap, 0, FrameLayout.LayoutParams(-1, -1))
+            heroFrame.addView(
+                View(this).apply {
+                    background = GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(BACKGROUND, Color.TRANSPARENT),
+                    )
+                    isClickable = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                },
+                FrameLayout.LayoutParams(-1, dp(70)).apply { gravity = Gravity.TOP },
+            )
+            heroFrame.addView(
+                View(this).apply {
+                    background = GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(Color.TRANSPARENT, BACKGROUND),
+                    )
+                    isClickable = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                },
+                FrameLayout.LayoutParams(-1, dp(110)).apply { gravity = Gravity.BOTTOM },
+            )
             if (catEye.parent == null) {
                 heroFrame.addView(
                     catEye,
-                    FrameLayout.LayoutParams(dp(132), dp(132)).apply {
+                    FrameLayout.LayoutParams(dp(188), dp(132)).apply {
                         gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                        bottomMargin = dp(10)
+                        bottomMargin = dp(6)
                     },
                 )
             }
             (heroStateText.parent as? ViewGroup)?.removeView(heroStateText)
             heroStateText.textSize = 30f
-            heroStateText.setTextColor(TEAL)
+            heroStateText.setTextColor(TEXT_PRIMARY)
             timerText.visibility = View.VISIBLE
+            activityScope.launch {
+                val list = withContext(Dispatchers.IO) { WorldMap.countries(this@buildDashboard) }
+                heroMap.setCountries(list)
+                val originCc = getSharedPreferences("cat_client_theme", Context.MODE_PRIVATE)
+                    .getString("origin_code", null)?.takeIf { it.length == 2 } ?: "IR"
+                val originName = getSharedPreferences("cat_client_theme", Context.MODE_PRIVATE)
+                    .getString("origin_label", null)?.takeIf { it.isNotBlank() } ?: "Tehran"
+                val o = WorldMap.anchorOf(list, originCc)?.let {
+                    ZedWorldMapView.Point(it.first, it.second, originName, originCc)
+                }
+                heroMap.setRoute(o, null)
+            }
         }
     }
     heroFrame.bringChildToFront(connectionPathStage)

@@ -269,6 +269,7 @@ class MainActivity : Activity() {
     internal var liveSelectableConnectionFingerprints: Set<String> = emptySet()
 
     internal lateinit var connectionGlobe: ConnectionGlobeView
+    internal var heroMapView: ZedWorldMapView? = null
     internal lateinit var connectionPathView: ConnectionPathView
     internal lateinit var connectionPathWebView: ConnectionPathWebView
     internal lateinit var connectionPathStage: FrameLayout
@@ -3306,9 +3307,8 @@ class MainActivity : Activity() {
             }
             AppDesign.Cat -> {
                 catEyeView?.visibility = if (show) View.INVISIBLE else View.VISIBLE
-                if (::connectionGlobe.isInitialized) {
-                    connectionGlobe.visibility = if (show) View.INVISIBLE else View.VISIBLE
-                }
+                heroMapView?.visibility = if (show) View.INVISIBLE else View.VISIBLE
+                if (::connectionGlobe.isInitialized) connectionGlobe.visibility = View.GONE
             }
         }
         if (::heroPingAction.isInitialized) {
@@ -3753,7 +3753,7 @@ class MainActivity : Activity() {
         connectionBlob.layoutParams = (connectionBlob.layoutParams as FrameLayout.LayoutParams).apply { width = blob; height = blob }
         catEyeView?.layoutParams = (catEyeView?.layoutParams as? FrameLayout.LayoutParams)?.apply {
             if (appDesign == AppDesign.Cat) {
-                width = dp(132)
+                width = dp(188)
                 height = dp(132)
             } else {
                 width = blob

@@ -126,6 +126,7 @@ class CatEyeView(context: Context) : View(context) {
         val live = state == VpnState.Started
         val busy = state == VpnState.Starting
         val accent = palette.teal
+        val gold = 0xFFF5B93F.toInt()
         val scleraTop = if (palette.isDark) Color.rgb(42, 48, 62) else Color.rgb(236, 240, 246)
         val scleraBot = if (palette.isDark) Color.rgb(22, 26, 36) else Color.rgb(214, 220, 230)
 
@@ -150,10 +151,19 @@ class CatEyeView(context: Context) : View(context) {
         eyePath.close()
         eyePath.computeBounds(bounds, true)
 
-        if (busy || live) {
-            ringPaint.color = withAlpha(accent, if (live) 160 else 90)
-            canvas.drawPath(eyePath, ringPaint.apply { style = Paint.Style.STROKE })
-            ringPaint.style = Paint.Style.STROKE
+        ringPaint.style = Paint.Style.STROKE
+        if (!live && !busy) {
+            // Drive mock: warm gold rim + glow while disconnected.
+            ringPaint.strokeWidth = 3.2f * density
+            ringPaint.color = withAlpha(gold, 70)
+            canvas.drawPath(eyePath, ringPaint)
+            ringPaint.strokeWidth = 2.2f * density
+            ringPaint.color = withAlpha(gold, 210)
+            canvas.drawPath(eyePath, ringPaint)
+        } else {
+            ringPaint.strokeWidth = 2.2f * density
+            ringPaint.color = withAlpha(accent, if (live) 200 else 90)
+            canvas.drawPath(eyePath, ringPaint)
         }
 
         canvas.save()
