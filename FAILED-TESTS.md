@@ -1,4 +1,4 @@
-# Android failure report (b33d7a1)
+# Android failure report (f3ead6b)
 
 
 ## files with compile errors
@@ -10,7 +10,7 @@
   ✓ the policy tests cover the anti-flap rules (one failure is noise, one success resets)
 
 orbot engine: 53 passed, 0 FAILED
-(node:3125) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3312) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -49,7 +49,7 @@ Not implemented: Window's scrollTo() method
 ✓ still no JS errors
 
 all devcop-parity checks passed
-(node:3138) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -113,7 +113,7 @@ all bestping-custom checks passed
 ✓ angle brackets are stripped from free text
 ✓ oversized report is refused
 ✓ owner view needs sign-in
-(node:3151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3337) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -126,7 +126,7 @@ To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/
 app report: all passed
 ### step18.log
 ✓ /api/version reports needsUser=true for the default admin identity
-(node:3346) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3539) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -155,7 +155,7 @@ KV PERSISTENCE TESTS PASSED
 ✓ angle brackets are stripped from free text
 ✓ oversized report is refused
 ✓ owner view needs sign-in
-(node:3365) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3558) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -166,7 +166,7 @@ To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/
 ✓ section text exists in Persian and English
 
 app report: all passed
-artifact: /home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js (972836 bytes)
+artifact: /home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js (979883 bytes)
   ✓ PanelUpdate.kt still defines PANEL_VERSION_MARKER
   ✓ deploy-bot still reads the marker with a regex literal
   ✓ wizard still builds its marker regex as «marker + \s*=\s*'([^']+)'»
@@ -233,7 +233,7 @@ PANEL UPDATE CONTRACT PASSED
 ✓ a region set in the Cloudflare dashboard survives the self-update
 ✓ dashboard Smart survives the self-update
 ✓ region API is owner-only
-(node:3392) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3585) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
