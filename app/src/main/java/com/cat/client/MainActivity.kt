@@ -3191,7 +3191,8 @@ class MainActivity : Activity() {
         if (!::connectionPathView.isInitialized) return
         val live = state == VpnState.Started || state == VpnState.Starting || state is VpnState.Error
         if (::connectActionButton.isInitialized) {
-            connectActionButton.visibility = if (appDesign == AppDesign.Cat || !live) View.GONE else View.VISIBLE
+            connectActionButton.visibility = if (live) View.VISIBLE else View.GONE
+            if (appDesign == AppDesign.Cat) connectActionButton.visibility = View.GONE
         }
         val selectedSubscriptionId = SubscriptionStore(this).readSelectedSubscriptionId()
         val selected = connectionSelectionPreferenceStore.readSelectedProfile(
