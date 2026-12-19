@@ -7,21 +7,21 @@ import java.io.File
 
 /** beta345: Drive-mock look — SVG flags, user avatars, cat-eye connect. */
 class Beta345MockLookTest {
-    private fun worker(): String = listOf(
-        File("app/src/main/assets/panels/catclient.worker.js"),
-        File("src/main/assets/panels/catclient.worker.js"),
-    ).first { it.isFile }.readText()
+    private fun file(vararg names: String): File = names.map(::File).first { it.isFile }
+
+    private fun worker(): String = file(
+        "app/src/main/assets/panels/catclient.worker.js",
+        "src/main/assets/panels/catclient.worker.js",
+    ).readText()
 
     private fun readable(w: String): Boolean = w.contains("window.__autoUp") && w.contains("function flagI")
 
     @Test
     fun versionsShip345AndPanel6988() {
-        val gradle = File("app/build.gradle.kts").takeIf { it.isFile } ?: File("build.gradle.kts")
-        val g = gradle.readText()
+        val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
         assertTrue(g.contains("versionCode = 412"))
         assertTrue(g.contains("1.10.0-beta345"))
-        val w = worker()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.8'"))
+        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.98.8'"))
     }
 
     @Test
@@ -48,12 +48,15 @@ class Beta345MockLookTest {
     @Test
     fun appHasCatEyeDesignAndCircularFlags() {
         assertEquals(AppDesign.Cat, AppDesign.fromWireName(null))
-        assertTrue(File("app/src/main/java/com/cat/client/CatEyeView.kt").isFile)
-        val dash = File("app/src/main/java/com/cat/client/MainActivityDashboard.kt").readText()
+        assertTrue(file("app/src/main/java/com/cat/client/CatEyeView.kt", "src/main/java/com/cat/client/CatEyeView.kt").isFile)
+        val dash = file(
+            "app/src/main/java/com/cat/client/MainActivityDashboard.kt",
+            "src/main/java/com/cat/client/MainActivityDashboard.kt",
+        ).readText()
         assertTrue(dash.contains("circle = true"))
         assertTrue(dash.contains("CatEyeView"))
-        val en = File("app/src/main/res/values/strings.xml").readText()
-        val fa = File("app/src/main/res/values-fa/strings.xml").readText()
+        val en = file("app/src/main/res/values/strings.xml", "src/main/res/values/strings.xml").readText()
+        val fa = file("app/src/main/res/values-fa/strings.xml", "src/main/res/values-fa/strings.xml").readText()
         assertTrue(en.contains("name=\"design_cat\""))
         assertTrue(fa.contains("name=\"design_cat\""))
     }
