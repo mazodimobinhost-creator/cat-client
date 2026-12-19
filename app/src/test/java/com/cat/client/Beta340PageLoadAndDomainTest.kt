@@ -90,7 +90,7 @@ class Beta340PageLoadAndDomainTest {
             java.io.File("app/src/main/assets/panels/catclient.worker.js"),
             java.io.File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.8'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.9'"))
         // CI copies the minified paste artifact over catclient.worker.js before JVM tests.
         if (w.contains("lean single-file")) {
             assertTrue(w.contains("/api/domain-attach"))

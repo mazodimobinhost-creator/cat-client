@@ -22,4 +22,4 @@ The bundled Persian font is Vazirmatn. Estedad is **not** bundled in the provide
 
 ## Scope and limitations
 
-This pass migrates the shared native Android design tokens and resource colors, and updates the globe accent. It does not claim a pixel-perfect recreation of every screen, a redesigned Windows client, or a successful APK build. VPN and networking logic are left unchanged.
+Cat home (default App design) follows the Drive mock: dotted/orthographic globe, almond cat-eye connect, jelly bottom dock. The panel shell uses the same navy / sky tokens with a sliding nav blob and 26px cards. VPN and networking logic are left unchanged.

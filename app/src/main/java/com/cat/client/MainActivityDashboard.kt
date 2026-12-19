@@ -782,13 +782,28 @@ internal fun MainActivity.buildDashboard(): View {
         AppDesign.Old -> Unit
         AppDesign.Cat -> {
             connectionBlob.visibility = View.GONE
-            heroFrame.addView(
-                catEye,
-                FrameLayout.LayoutParams(dp(250), dp(176)).apply {
-                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                    topMargin = dp(28)
-                },
-            )
+            homeHeroCluster?.visibility = View.GONE
+            connectionGlobe.setHeroMode(true)
+            if (connectionGlobe.parent == null) {
+                heroFrame.addView(
+                    connectionGlobe,
+                    0,
+                    FrameLayout.LayoutParams(-1, -1),
+                )
+            }
+            if (catEye.parent == null) {
+                heroFrame.addView(
+                    catEye,
+                    FrameLayout.LayoutParams(dp(132), dp(132)).apply {
+                        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                        bottomMargin = dp(10)
+                    },
+                )
+            }
+            (heroStateText.parent as? ViewGroup)?.removeView(heroStateText)
+            heroStateText.textSize = 30f
+            heroStateText.setTextColor(TEAL)
+            timerText.visibility = View.VISIBLE
         }
     }
     heroFrame.bringChildToFront(connectionPathStage)
@@ -801,9 +816,13 @@ internal fun MainActivity.buildDashboard(): View {
         val heroHeight = when (appDesign) {
             AppDesign.Portal -> dp(450)
             AppDesign.Pixel -> dp(430)
-            AppDesign.Old, AppDesign.Cat -> dp(350)
+            AppDesign.Cat -> dp(352)
+            AppDesign.Old -> dp(350)
         }
         addView(heroFrame, LinearLayout.LayoutParams(-1, heroHeight))
+        if (appDesign == AppDesign.Cat) {
+            addView(heroStateText, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        }
         if (appDesign == AppDesign.Portal) {
             addView(homeHintText, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
@@ -1167,8 +1186,14 @@ internal fun MainActivity.buildDashboard(): View {
         }
         AppDesign.Old, AppDesign.Cat -> dashboardContent.apply {
             addView(headerBlock, contentParams(dp(12)))
-            addView(locationPill, contentParams(dp(14)))
-            addView(signalSection, contentParams(dp(4)))
+            if (appDesign == AppDesign.Cat) {
+                locationPill.visibility = View.VISIBLE
+                addView(signalSection, contentParams(dp(0)))
+                addView(locationPill, contentParams(dp(10)))
+            } else {
+                addView(locationPill, contentParams(dp(14)))
+                addView(signalSection, contentParams(dp(4)))
+            }
             addView(trafficRow, contentParams(dp(18)))
             addView(activeConfigCard, contentParams(dp(14)))
             addView(realInternetCard, contentParams(dp(8)))

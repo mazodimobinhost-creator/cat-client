@@ -4,6 +4,14 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta346] — 2026-12-19 (Panel 6.98.9)
+
+Drive-mock look on the live panel and Cat home — not a light restyle.
+
+### Changed
+- **Panel 6.98.9:** dark aurora default, jelly nav blob, 26px cards, 28px KPI numbers, 176px IP radar, colour-wave on skin change, 70px mobile dock. VPN/worker logic unchanged.
+- **Cat home:** 3D globe behind the almond eye (132dp, pointer tracking), status + timer under the hero, always-on location card, equal-width labelled dock.
+
 ## [1.10.0-beta345] — 2026-12-19 (Panel 6.98.8)
 
 Mock look: SVG flags, user avatars, cat-eye connect.

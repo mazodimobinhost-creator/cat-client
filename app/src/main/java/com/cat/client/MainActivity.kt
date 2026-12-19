@@ -730,7 +730,7 @@ class MainActivity : Activity() {
         val tabs = TabLayout(this).apply {
             appTabsPending = this
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-            minimumHeight = dp(64)
+            minimumHeight = dp(70)
             background = glassDockBackground()
             elevation = dp(6).toFloat()
             setSelectedTabIndicatorHeight(0)
@@ -779,7 +779,7 @@ class MainActivity : Activity() {
         val tabsHost = FrameLayout(this).apply {
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(dp(18), 0, dp(18), dp(18))
-            addView(tabs, FrameLayout.LayoutParams(-1, dp(64)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            addView(tabs, FrameLayout.LayoutParams(-1, dp(70)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         }
         ViewCompat.setOnApplyWindowInsetsListener(tabsHost) { view, insets ->
             val navigationBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -915,7 +915,7 @@ class MainActivity : Activity() {
     /** Telegram-iOS style frosted glass dock: translucent gradient fill + hairline. */
     private fun glassDockBackground(): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(32).toFloat()
+        cornerRadius = dp(30).toFloat()
         orientation = GradientDrawable.Orientation.TL_BR
         colors = intArrayOf(withAlpha(palette.surfaceElevated1, 214), withAlpha(palette.surface, 182))
         setStroke(dp(1), withAlpha(palette.outline, 150))
@@ -967,7 +967,7 @@ class MainActivity : Activity() {
             tab.pill.background = dockPillBackground(active)
             tab.icon.setColorFilter(if (active) palette.onAccent else TEXT_SECONDARY)
             tab.label.setTextColor(if (active) palette.onAccent else TEXT_SECONDARY)
-            val showLabel = active
+            val showLabel = active || appDesign == AppDesign.Cat
             if (showLabel) {
                 tab.label.visibility = View.VISIBLE
                 tab.label.animate().cancel()
@@ -996,6 +996,17 @@ class MainActivity : Activity() {
      */
     private fun layoutDockWidths(activeIndex: Int, animate: Boolean) {
         if (!::appTabsPending.isInitialized || dockTabs.isEmpty()) return
+        if (appDesign == AppDesign.Cat) {
+            val n = dockTabs.size
+            for (i in 0 until n) {
+                val v = appTabsPending.getTabAt(i)?.view ?: continue
+                val lp = (v.layoutParams as? LinearLayout.LayoutParams) ?: continue
+                lp.width = 0
+                lp.weight = 1f
+                v.layoutParams = lp
+            }
+            return
+        }
         val bar = appTabsPending
         if (!dockWidthListener) {
             dockWidthListener = true
@@ -1416,6 +1427,15 @@ class MainActivity : Activity() {
         appUpdateUi.onResume()
         prewarmSubscriptionSnapshots()
         runCatching { UiStallWatchdog.setActive(this, true) }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (appDesign == AppDesign.Cat &&
+            (ev.actionMasked == MotionEvent.ACTION_MOVE || ev.actionMasked == MotionEvent.ACTION_DOWN)
+        ) {
+            catEyeView?.lookAtScreen(ev.rawX, ev.rawY)
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     /**
@@ -3171,7 +3191,7 @@ class MainActivity : Activity() {
         if (!::connectionPathView.isInitialized) return
         val live = state == VpnState.Started || state == VpnState.Starting || state is VpnState.Error
         if (::connectActionButton.isInitialized) {
-            connectActionButton.visibility = if (live) View.VISIBLE else View.GONE
+            connectActionButton.visibility = if (appDesign == AppDesign.Cat || !live) View.GONE else View.VISIBLE
         }
         val selectedSubscriptionId = SubscriptionStore(this).readSelectedSubscriptionId()
         val selected = connectionSelectionPreferenceStore.readSelectedProfile(
@@ -3283,7 +3303,12 @@ class MainActivity : Activity() {
             AppDesign.Old -> if (::connectionBlob.isInitialized) {
                 connectionBlob.visibility = if (show) View.INVISIBLE else View.VISIBLE
             }
-            AppDesign.Cat -> catEyeView?.visibility = if (show) View.INVISIBLE else View.VISIBLE
+            AppDesign.Cat -> {
+                catEyeView?.visibility = if (show) View.INVISIBLE else View.VISIBLE
+                if (::connectionGlobe.isInitialized) {
+                    connectionGlobe.visibility = if (show) View.INVISIBLE else View.VISIBLE
+                }
+            }
         }
         if (::heroPingAction.isInitialized) {
             heroPingAction.visibility = if (buttonModel.state == VpnState.Started) View.VISIBLE else View.GONE
@@ -3457,7 +3482,9 @@ class MainActivity : Activity() {
                 }
             }
         }
-        if (::homeLocationPill.isInitialized) homeLocationPill.visibility = if (state == VpnState.Started) View.VISIBLE else View.GONE
+        if (::homeLocationPill.isInitialized) {
+            homeLocationPill.visibility = if (appDesign == AppDesign.Cat || state == VpnState.Started) View.VISIBLE else View.GONE
+        }
         if (::heroPingAction.isInitialized) heroPingAction.visibility = if (state == VpnState.Started) View.VISIBLE else View.GONE
         applyZedHomeState(state)
         applyHomeBackdrop(state)
@@ -3706,6 +3733,7 @@ class MainActivity : Activity() {
      */
     private fun fitHomeStage(scrollView: ScrollView) {
         val hero = homeHeroFrame ?: return
+        if (appDesign == AppDesign.Cat) return
         if (homeStageFitting || scrollView.height == 0) return
         val wrapper = scrollView.getChildAt(0) as? ViewGroup ?: return
         val content = wrapper.getChildAt(0) ?: return // dashboardContent (wrap_content; the wrapper is fillViewport)
@@ -3723,8 +3751,13 @@ class MainActivity : Activity() {
         heroClusterParams?.topMargin = target / 2 + blob / 2 - dp(32)
         connectionBlob.layoutParams = (connectionBlob.layoutParams as FrameLayout.LayoutParams).apply { width = blob; height = blob }
         catEyeView?.layoutParams = (catEyeView?.layoutParams as? FrameLayout.LayoutParams)?.apply {
-            width = blob
-            height = (blob * 176 / 250).coerceAtLeast(dp(120))
+            if (appDesign == AppDesign.Cat) {
+                width = dp(132)
+                height = dp(132)
+            } else {
+                width = blob
+                height = (blob * 176 / 250).coerceAtLeast(dp(120))
+            }
         }
         if (::connectionPathStage.isInitialized) {
             val pathH = (target - dp(52)).coerceIn(dp(180), dp(340))

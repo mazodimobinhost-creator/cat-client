@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let failures = 0;
 const check = (n, c, x) => { if (c) console.log('✓ ' + n); else { failures++; console.error('✗ ' + n + (x ? ' — ' + x : '')); } };
 
-check('panel version is 6.98.8', T.CAT_PANEL_VERSION === '6.98.8', T.CAT_PANEL_VERSION);
+check('panel version is 6.98.9', T.CAT_PANEL_VERSION === '6.98.9', T.CAT_PANEL_VERSION);
 check('lineSubClient is exported', typeof T.lineSubClient === 'function');
 check('LINE_PROBE_ADDRS is dual-stack', T.LINE_PROBE_ADDRS.some((a) => a.includes(':')) && T.LINE_PROBE_ADDRS.some((a) => /^\d+\.\d+\.\d+\.\d+$/.test(a)));
 

@@ -96,6 +96,14 @@ class ConnectionGlobeView(context: Context) : View(context) {
     private var yaw = -51.4f
     private var lastFrameAt = 0L
     private var frameRunning = false
+    private var heroMode = false
+
+    /** Full-bleed sphere behind the cat-eye (Drive mock home). */
+    fun setHeroMode(enabled: Boolean) {
+        if (heroMode == enabled) return
+        heroMode = enabled
+        invalidate()
+    }
 
     private val frame = object : Runnable {
         override fun run() {
@@ -171,28 +179,30 @@ class ConnectionGlobeView(context: Context) : View(context) {
         val accent = accentColor()
         val dark = palette.isDark
 
-        val panelLeft = dp(10f)
-        val panelRight = w - dp(10f)
-        val panelTop = dp(8f)
-        val panelBottom = h - dp(58f)
+        val panelLeft = if (heroMode) 0f else dp(10f)
+        val panelRight = if (heroMode) w else w - dp(10f)
+        val panelTop = if (heroMode) 0f else dp(8f)
+        val panelBottom = if (heroMode) h else h - dp(58f)
         val panel = RectF(panelLeft, panelTop, panelRight, panelBottom)
-        panelPaint.shader = LinearGradient(
-            0f, panelTop, 0f, panelBottom,
-            intArrayOf(
-                withAlpha(palette.surfaceElevated1, if (dark) 235 else 250),
-                withAlpha(palette.surface, if (dark) 205 else 235),
-            ),
-            floatArrayOf(0f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRoundRect(panel, dp(22f), dp(22f), panelPaint)
-        panelPaint.shader = null
-        panelStroke.color = withAlpha(accent, if (state == VpnState.Started) 90 else 55)
-        canvas.drawRoundRect(panel, dp(22f), dp(22f), panelStroke)
+        if (!heroMode) {
+            panelPaint.shader = LinearGradient(
+                0f, panelTop, 0f, panelBottom,
+                intArrayOf(
+                    withAlpha(palette.surfaceElevated1, if (dark) 235 else 250),
+                    withAlpha(palette.surface, if (dark) 205 else 235),
+                ),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(panel, dp(22f), dp(22f), panelPaint)
+            panelPaint.shader = null
+            panelStroke.color = withAlpha(accent, if (state == VpnState.Started) 90 else 55)
+            canvas.drawRoundRect(panel, dp(22f), dp(22f), panelStroke)
+        }
 
-        val r = min(panel.width(), panel.height()) * 0.42f
+        val r = min(panel.width(), panel.height()) * if (heroMode) 0.46f else 0.42f
         val cx = panel.centerX()
-        val cy = panel.centerY()
+        val cy = if (heroMode) panel.centerY() - panel.height() * 0.06f else panel.centerY()
         val tilt = 16f
 
         fun sx(v: Globe3d.Vec) = cx + v.x * r
@@ -301,21 +311,23 @@ class ConnectionGlobeView(context: Context) : View(context) {
             }
         }
 
-        val title = when (state) {
-            VpnState.Started -> destinationLabel.ifBlank { context.getString(R.string.globe_route_active) }
-            VpnState.Starting -> context.getString(R.string.globe_route_connecting)
-            VpnState.Stopping -> context.getString(R.string.globe_route_closing)
-            is VpnState.Error -> context.getString(R.string.globe_route_unavailable)
-            VpnState.DailyLimitReached -> context.getString(R.string.globe_route_limit)
-            VpnState.Stopped -> context.getString(R.string.globe_route_idle)
-        }
-        labelPaint.textSize = dp(12.5f)
-        labelPaint.color = palette.textPrimary
-        canvas.drawText(title, panel.centerX(), h - dp(34f), labelPaint)
-        if (destinationIp.isNotBlank() && state == VpnState.Started) {
-            labelPaint.textSize = dp(10f)
-            labelPaint.color = palette.textSecondary
-            canvas.drawText(destinationIp, panel.centerX(), h - dp(17f), labelPaint)
+        if (!heroMode) {
+            val title = when (state) {
+                VpnState.Started -> destinationLabel.ifBlank { context.getString(R.string.globe_route_active) }
+                VpnState.Starting -> context.getString(R.string.globe_route_connecting)
+                VpnState.Stopping -> context.getString(R.string.globe_route_closing)
+                is VpnState.Error -> context.getString(R.string.globe_route_unavailable)
+                VpnState.DailyLimitReached -> context.getString(R.string.globe_route_limit)
+                VpnState.Stopped -> context.getString(R.string.globe_route_idle)
+            }
+            labelPaint.textSize = dp(12.5f)
+            labelPaint.color = palette.textPrimary
+            canvas.drawText(title, panel.centerX(), h - dp(34f), labelPaint)
+            if (destinationIp.isNotBlank() && state == VpnState.Started) {
+                labelPaint.textSize = dp(10f)
+                labelPaint.color = palette.textSecondary
+                canvas.drawText(destinationIp, panel.centerX(), h - dp(17f), labelPaint)
+            }
         }
     }
 

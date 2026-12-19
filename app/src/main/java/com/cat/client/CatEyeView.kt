@@ -15,6 +15,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.LinearInterpolator
+import kotlin.math.hypot
 import kotlin.math.min
 
 /**
@@ -50,8 +51,26 @@ class CatEyeView(context: Context) : View(context) {
     private var press = 1f
     private var blink = 0f
     private var spin = 0f
+    private var lookX = 0f
+    private var lookY = 0f
     private var lastBlinkAt = 0L
     private val blinkEveryMs = 4200L
+
+    /** Mock pupil tracking: screen coordinates of the pointer. */
+    fun lookAtScreen(rawX: Float, rawY: Float) {
+        if (width <= 0 || height <= 0) return
+        val loc = IntArray(2)
+        getLocationOnScreen(loc)
+        val cx = loc[0] + width / 2f
+        val cy = loc[1] + height / 2f
+        val dx = rawX - cx
+        val dy = rawY - cy
+        val dd = hypot(dx, dy).coerceAtLeast(1f)
+        val m = min(10f * density, dd / 14f)
+        lookX = dx / dd * m
+        lookY = dy / dd * m * 0.35f
+        invalidate()
+    }
 
     private val spinAnim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 2200L
@@ -150,10 +169,10 @@ class CatEyeView(context: Context) : View(context) {
 
         val irisR = bounds.height() * 0.36f
         irisRect.set(
-            bounds.centerX() - irisR,
-            bounds.centerY() - irisR * 0.92f,
-            bounds.centerX() + irisR,
-            bounds.centerY() + irisR * 1.08f,
+            bounds.centerX() - irisR + lookX,
+            bounds.centerY() - irisR * 0.92f + lookY,
+            bounds.centerX() + irisR + lookX,
+            bounds.centerY() + irisR * 1.08f + lookY,
         )
         val irisShader = SweepGradient(
             irisRect.centerX(), irisRect.centerY(),

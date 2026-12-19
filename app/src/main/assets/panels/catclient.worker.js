@@ -64,7 +64,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.98.8';
+const CAT_PANEL_VERSION = '6.98.9';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -94,7 +94,7 @@ const VAYDNS_RECORD_TYPES = Object.freeze(['txt', 'cname', 'a', 'aaaa', 'mx', 'n
 // BASE_CSS) — the wallpapers are layered gradients, so the panel stays a single
 // self-contained file: no image assets, no CDN, no network request.
 const PANEL_THEMES = ['clean', 'aurora', 'nebula', 'ocean', 'ember', 'forest', 'steel', 'turquoise', 'cyberpunk', 'gold', 'amoled', 'nord', 'daylight'];
-const DEFAULT_PANEL_THEME = 'clean'; // beta199: DevCop-style light shell is the default; dark skins stay one tap away
+const DEFAULT_PANEL_THEME = 'aurora'; // 6.98.9: Drive-mock dark shell is the default; light skins stay one tap away
 // Scheme assembled at runtime — the worker source carries no plaintext URI scheme
 // (nothing for naive payload scanners to fingerprint).
 const PROTO_VLESS = 'vl' + 'ess';
@@ -1572,7 +1572,7 @@ function defaultSettings() {
     title: '',
     passwordHash: '',   // sha256(password); empty → PANEL_PASSWORD env or UUID
     lang: 'fa',
-    uiTheme: 'clean',   // «Cat Glass» skin id — cosmetic only, never affects configs
+    uiTheme: 'aurora',  // «Cat Glass» skin id — cosmetic only, never affects configs
     ips: [],            // owner's clean IPs / domains (first in every subscription)
     repoAuto: true,     // append up to 8 free feed IPs to subs by default; never persists them to ips
     repoAutoDefaultMigrated: true, // legacy default-off values are migrated once, preserving an explicit recent opt-out
@@ -1658,7 +1658,8 @@ function normalizeSettings(raw) {
   })).filter((p) => p.name && p.ips.length).slice(0, 20);
   s.customCdns = normalizeCustomCdns(s.customCdns);
   s.locPool = normalizeLocPool(s.locPool);
-  if (s.uiCleanV !== 1) { if (s.uiTheme === 'aurora') s.uiTheme = 'clean'; s.uiCleanV = 1; }
+  // 6.98.9: stop forcing aurora → clean so a fresh panel can ship the Drive-mock dark shell.
+  if (s.uiCleanV !== 2) { s.uiCleanV = 2; }
   // 6.75.0: an `ip#CC` / `ip:port#CC` that reaches settings directly (API, bot, old backup) used to stay inside the
   // address and produce a broken link (`@1.2.3.4#DE:443`) — split the tag into ipCountries instead.
   const ipTagCc = {};
@@ -10562,6 +10563,27 @@ html[data-theme=clean] .ncard{border-radius:16px;box-shadow:var(--sh)}
 .radar{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);flex:none;background:radial-gradient(circle,transparent 29%,var(--line) 30%,transparent 31%),radial-gradient(circle,transparent 59%,var(--line) 60%,transparent 61%)}
 .radar.go::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 290deg,color-mix(in srgb,var(--violet) 55%,transparent) 360deg);animation:rspin 2s linear infinite}
 @keyframes rspin{to{transform:rotate(360deg)}}
+/* 6.98.9 Drive-mock look — cosmetics only (nav blob, KPI, jelly dock, radar, colour wave) */
+.sb-nav{position:relative}
+.navblob{position:absolute;inset-inline:0;top:0;height:46px;border-radius:99px;background:var(--violet);opacity:0;pointer-events:none;z-index:0;transition:transform .55s var(--spring),height .3s;box-shadow:0 0 26px color-mix(in srgb,var(--violet) 45%,transparent)}
+.sb-nav>button{position:relative;z-index:1;border-radius:99px;min-height:46px;padding:0 16px;gap:12px;color:var(--mute);font-weight:600;transition:color .3s,transform .3s var(--spring)}
+.sb-nav>button:hover{transform:translateX(-3px)}
+.sb-nav>button.on{color:#06101f;background:transparent}
+html:is([data-theme=clean],[data-theme=daylight]) .sb-nav>button.on{color:#fff;background:transparent}
+.card,.sec{border-radius:26px}
+.st{border-radius:26px;padding:16px 18px;position:relative;transition:transform .4s var(--spring)}
+.st:hover{transform:translateY(-4px)}
+.st .n{font-size:28px;font-weight:800;direction:ltr;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible}
+.st .k{color:var(--mute);font-size:13px}
+.st .ic{position:absolute;inset-inline-end:14px;top:14px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
+#locRadar.radar{width:176px;height:176px;margin:12px auto;display:block;flex:none}
+.cwave{position:fixed;left:50%;top:42%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;pointer-events:none;z-index:200;opacity:.4;background:var(--violet);animation:cwave .85s ease-out forwards}
+@keyframes cwave{to{transform:scale(90);opacity:0}}
+.mbdock{position:relative;overflow:hidden}
+.dockblob{position:absolute;top:7px;bottom:7px;left:0;width:16%;border-radius:24px;background:var(--violet);opacity:0;pointer-events:none;z-index:0;transition:transform .55s var(--spring),width .35s;box-shadow:0 0 28px color-mix(in srgb,var(--violet) 55%,transparent)}
+@media(max-width:860px){.mbdock{height:70px;border-radius:30px;padding:7px;align-items:stretch}.mbdock button{position:relative;z-index:1;border-radius:24px}.mbdock button.on{background:transparent;color:#06101f;font-weight:800}html:is([data-theme=clean],[data-theme=daylight]) .mbdock button.on{color:#fff}}
+.side .sbrand{display:flex;align-items:center;gap:10px}
+.side .sbrand .lg{border-radius:14px}
 `;
 
 function panelPageBuild(env, settings, host, masterUuid) {
@@ -10968,6 +10990,7 @@ ${CLEAN_CSS}
   <button type="button" data-view="settings">${uiIcon('settings')}<span class="lbl" data-i="n_settings"></span></button>
   <button type="button" data-view="backup">${uiIcon('backup')}<span class="lbl" data-i="n_bak"></span></button>
   <button type="button" data-view="about">${uiIcon('help')}<span class="lbl">${tr2('راهنما و درباره', 'Help & about')}</span></button>
+  <span class="navblob" id="navBlob"></span>
  </div>
  <div class="sb-bot">
   <a class="sb-out" href="/logout" data-al="al_logout" title="Logout" aria-label="Logout">${uiIcon('logout')}</a>
@@ -12284,6 +12307,7 @@ ${vDoctor}
  <button type="button" data-view="tools"><b>🧰</b><span>${tr2('ابزارها', 'Tools')}</span></button>
  <button type="button" data-view="settings"><b>⚙️</b><span data-i="n_set"></span></button>
  <button type="button" data-theme-open><b>🎨</b><span data-i="n_theme"></span></button>
+ <span class="dockblob" id="dockBlob"></span>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Quick search"><div class="box"><input id="cmdkIn" type="search" autocomplete="off" spellcheck="false" placeholder="${tr2('کجا بروم یا چه کار کنم؟ (مثلاً «کاربر» یا «پینگ»)', 'Where to go or what to do? (e.g. «user» or «ping»)')}"><ul id="cmdkList"></ul><div class="kb">↑ ↓ · Enter · Esc — ${tr2('میان‌بر: Ctrl+K', 'shortcut: Ctrl+K')}</div></div></div>
@@ -12384,6 +12408,7 @@ var CFG=null, USERS=[], editing=null, dirtyScan=false;
 function show(v){var ptk='';if(typeof PT_AL!=='undefined'&&PT_AL[v]){ptk=PT_AL[v][1];v=PT_AL[v][0]}if(!document.getElementById('v-'+v))v='dash';if(ptk&&typeof ptApply==='function')ptApply(v,ptk);
  /* a page = its own section + every section that declares data-in="<page>" (beta199 grouping) */
  $$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v||s.getAttribute('data-in')===v)});$$('[data-view]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-view')===v)});
+ placeNavBlob();
  setPage();
  if(v==='about'&&CFG)renderDiag();
  if(CFG){try{if(v==='dash'){renderHome();loadErrors();renderDash()}else if(v==='scan'){poolsList();if(document.body.getAttribute('data-plat')==='node')nipLoad(false)}else if(v==='loc'){locLoad();renderLocPath();renderSocks()}else if(v==='region')plcLoad();else if(v==='clients')renderSubLinks();else if(v==='inbounds')renderInbounds();else if(v==='link')lkLoad()}catch(e){}}
@@ -12403,7 +12428,11 @@ function buildThemeGrid(){var g=$('#themeGrid');if(!g||g.__built)return;g.__buil
 function renderTheme(){var cur=document.documentElement.getAttribute('data-theme')||'clean';$$('#themeGrid button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===cur)})}
 function openThemePick(){buildThemeGrid();renderTheme();var p=$('#themePick');if(p)p.classList.add('show')}
 function closeThemePick(){var p=$('#themePick');if(p)p.classList.remove('show')}
+function colorWave(){try{var w=document.createElement('i');w.className='cwave';document.body.appendChild(w);setTimeout(function(){w.remove()},900)}catch(e){}}
+function placeNavBlob(){try{var nav=document.querySelector('.sb-nav'),b=document.getElementById('navBlob'),on=nav&&nav.querySelector('button.on');if(b&&on){b.style.opacity='1';b.style.height=on.offsetHeight+'px';b.style.transform='translateY('+on.offsetTop+'px)'}var m=document.getElementById('mbDock'),d=document.getElementById('dockBlob'),on2=m&&m.querySelector('button.on');if(d&&on2){d.style.opacity='1';d.style.width=on2.offsetWidth+'px';d.style.transform='translateX('+on2.offsetLeft+'px)'}}catch(e){}}
+addEventListener('resize',function(){placeNavBlob()});
 function setTheme(id,persist){if(!THEME_META[id])return;document.documentElement.setAttribute('data-theme',id);try{document.cookie='catTheme='+id+';path=/;max-age=31536000;samesite=lax'}catch(e){}
+ colorWave();placeNavBlob();
  renderTheme();if(!persist)return;api('/api/settings',{method:'PUT',body:{uiTheme:id}}).then(function(j){if(!j.ok)throw 0;CFG.settings.uiTheme=id;toast(j.persisted?t('th_saved'):t('saved_nokv'),!j.persisted)}).catch(function(){toast(t('saved_nokv'),true)})}
 document.addEventListener('click',function(e){var o=e.target.closest('[data-theme-open]');if(o){openThemePick();return}
  var c=e.target.closest('[data-tpclose]');if(c){closeThemePick();return}

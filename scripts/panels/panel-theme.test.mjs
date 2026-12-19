@@ -62,7 +62,7 @@ check('default skin lives in :root', html.includes('--wall:radial-gradient'));
 check('twelve alternate skins declared', ['clean', 'nebula', 'ocean', 'ember', 'forest', 'steel', 'turquoise', 'cyberpunk', 'gold', 'amoled', 'nord', 'daylight'].every((t) => html.includes('[data-theme=' + t + ']{')));
 
 /* ── 2. server-rendered skin (no flash of the wrong colour) ───────────── */
-check('default skin rendered server-side', document.documentElement.getAttribute('data-theme') === 'clean', document.documentElement.getAttribute('data-theme'));
+check('default skin rendered server-side', document.documentElement.getAttribute('data-theme') === 'aurora', document.documentElement.getAttribute('data-theme'));
 
 /* ── 3. the picker works end to end ───────────────────────────────────── */
 const btn = document.querySelector('[data-theme-open]');
@@ -72,7 +72,7 @@ check('picker opens', document.querySelector('#themePick').classList.contains('s
 const swatches = [...document.querySelectorAll('#themeGrid button')];
 check('thirteen skins offered', swatches.length === 13, String(swatches.length));
 check('skin names translated (fa)', swatches.map((b) => b.querySelector('span').textContent).join(',') === 'تمیز روشن,شفق,سحابی,اقیانوس,اخگر,جنگل,فولاد,فیروزه‌ای,سایبرپانک,طلایی VIP,مشکی مطلق,قطبی نورد,روشن مرواریدی', swatches.map((b) => b.querySelector('span').textContent).join(','));
-check('active skin marked', swatches.filter((b) => b.classList.contains('on')).map((b) => b.getAttribute('data-t')).join() === 'clean');
+check('active skin marked', swatches.filter((b) => b.classList.contains('on')).map((b) => b.getAttribute('data-t')).join() === 'aurora');
 check('every swatch carries a preview gradient', swatches.every((b) => (b.getAttribute('style') || '').includes('--tpw')));
 
 swatches.find((b) => b.getAttribute('data-t') === 'nebula').click(); await sleep(200);
