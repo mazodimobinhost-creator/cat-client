@@ -23,7 +23,10 @@ enum class AppThemeMode(
 class AppThemePreferenceStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    fun read(): AppThemeMode = AppThemeMode.fromWireName(prefs.getString(KEY_THEME, null))
+    fun read(): AppThemeMode {
+        applyDriveMockLookOnce(prefs)
+        return AppThemeMode.fromWireName(prefs.getString(KEY_THEME, null))
+    }
 
     fun save(mode: AppThemeMode) {
         prefs.edit().putString(KEY_THEME, mode.wireName).apply()

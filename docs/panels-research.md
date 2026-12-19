@@ -1,5 +1,19 @@
 # Panel & service research (2026-09-21)
 
+## Upstream check (2026-12-18)
+
+| Panel | Latest | Folded into Cat 6.98.2 |
+| --- | --- | --- |
+| **Z-E-U-S** [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | **v2.4.5** (pushed 2026-12-18; proprietary, ideas only) | Custom-domain attach + Host/SNI; ISP fragment presets already in Cat; scanner must prove a page, not only TLS/speed |
+| BPB Worker Panel | v5.1.1 (2026-07-19) | already folded (formats, fragment, Best Ping) |
+| Nova Proxy | v5.0.0 (2026-10-21) | already folded (clean-IP radar ideas) |
+| Blue-Knight | v5.2.7 (2026-10-06) | already folded (DoH, QR, themes) |
+| Apex | 1.0.2 (2026-09-22) | already folded (quotas / path) |
+| BUB | v0.2.4 (2026-10-21) | catalog only |
+| Epeius | no release | already folded (multi-format sub) |
+
+Zeus 2.4.5 still matches Cat: VLESS/Trojan/SS, ECH, ISP fragment presets, Patterniha `fm`/`cs`, clean-IP scanner. New product gap on Cat was **Workers custom domain attach** (Zeus documents Host/SNI masking; Cat only had a DNS check + a text field). Not copied: Zeus D1 quotas, Telegram mini-app, Three.js waves, GOST relay script (Cat already has SOCKS5 VIP + build command).
+
 Research pass over the panel list requested for Cat Client. For every open
 project we captured the canonical repository and, where it fits the app, added
 it to the **Cloud tab catalog** (`CloudflareWorker.kt`). Commercial/closed
@@ -12,7 +26,7 @@ services are listed for reference only.
 | Name | Repo | Notes |
 | --- | --- | --- |
 | **Cat Panel (built-in)** | this repo | VLESS-WS/Trojan-WS/WARP, SNI whitelist, clean CF IPs, REMOTE full-TCP mode |
-| Z-E-U-S | [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | chain proxy, clean-IP scanner, DoH, fragment, Warp+ |
+| Z-E-U-S | [panel-zeus/Z-E-U-S](https://github.com/panel-zeus/Z-E-U-S) | v2.4.5 — chain proxy, clean-IP scanner, DoH, fragment, Warp+ |
 | BPB Worker Panel | [bia-pain-bache/BPB-Worker-Panel](https://github.com/bia-pain-bache/BPB-Worker-Panel) | VLESS/Trojan/Warp, fragment, clean-IP, full format output |
 | BUB Panel | [hoabba3i-dev/BUB-Panel](https://github.com/hoabba3i-dev/BUB-Panel) | multi-protocol (Warp/VLESS/Chain) |
 | Nova Proxy | [IRNova/Nova-Proxy](https://github.com/IRNova/Nova-Proxy) | free-tier worker, VLESS/Trojan/SS over WS/gRPC/XHTTP, Nova Radar clean-IP scanner, WARP node, backend mode |
@@ -20,6 +34,11 @@ services are listed for reference only.
 | Apex Panel | [netrair/Apex](https://github.com/netrair/Apex) | CF Workers + D1, multi-user, quotas/expiry, panel password + secure path |
 | Epeius | [cmliu/epeius](https://github.com/cmliu/epeius) | Trojan-over-WS proxy + subscription engine (Clash/Sing-box/Surge/Loon), PROXYIP preferred clean-IP management |
 | Blue-Knight Panel | [BlueKnightNet/Blue-Knight-Panel](https://github.com/BlueKnightNet/Blue-Knight-Panel) | CF edge or Node 22, encrypted-DNS gateway, WARP registration, Amnezia (noise) profiles |
+| TechNamooz Worker (video) | [technamooz/panel-technamooz-VPN-cloudflare](https://github.com/technamooz/panel-technamooz-VPN-cloudflare) | Separate opt-in installer for the video’s pinned third-party bundle; not the VPS project listed below. See security note and pin details below. |
+
+The video Worker is fetched only when the user explicitly installs it; its 406,285-byte bundle is not copied into Cat Client. The installer pins commit `c88d2bfc0a0a123b9da791e8a3f5b398305e78a8` and SHA-256 `1c475c36a7cd720c23b5ec236eeb5548e14fbf90ee8f90d449ecb704ec1e7829`, then checks the exact size/hash before making Cloudflare writes. Required bindings are `UUID`, `TR_PASS`, `SUB_PATH` and KV binding `kv`; credentials are generated or chosen per install. The upstream repository currently declares no software license, and the minified source has not had a full independent security audit. Static inspection found references to `api.cloudflareclient.com` (WARP registration) and `ip-api.com` (IP/geolocation lookup). Hash pinning is not a safety review; the README’s anti-ban, free-tier and AI-access claims are not verified. The app does not create accounts or use the public sample password.
+
+Cat Panel already provides the analogous controls in its own panel: VLESS/Trojan, clean-IP scanning, Proxy IP, Host/SNI, fingerprint and normal/raw/fragment/WARP/WARP Pro subscription variants. The video’s example IP/Host are deliberately not hard-coded because they can be stale or fail on a particular ISP.
 
 ### Server / VPS panels (install guides)
 
