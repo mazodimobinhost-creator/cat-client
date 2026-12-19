@@ -1,8 +1,6 @@
-# Android failure report (2fa1a3a)
+# Android failure report (44218e5)
 
     - java.lang.AssertionError" type="java.lang.AssertionError">java.lang.AssertionError
-    - java.lang.AssertionError" type="java.lang.AssertionError">java.lang.AssertionError
-    - org.junit.ComparisonFailure: expected:&lt;v1.10.0-beta34[6]&gt; but was:&lt;v1.10.0-beta34[5]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;v1.10.0-beta34[6]&gt; but was:&lt;v1.10.0-beta34[5]&gt;
 
 ## files with compile errors
       6 app/src/main/java/com/cat/client/MainActivity.kt
@@ -33,7 +31,7 @@
   ✓ the policy tests cover the anti-flap rules (one failure is noise, one success resets)
 
 orbot engine: 53 passed, 0 FAILED
-(node:3330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3196) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -72,7 +70,7 @@ Not implemented: Window's scrollTo() method
 ✓ still no JS errors
 
 all devcop-parity checks passed
-(node:3344) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3209) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -136,7 +134,7 @@ all bestping-custom checks passed
 ✓ angle brackets are stripped from free text
 ✓ oversized report is refused
 ✓ owner view needs sign-in
-(node:3356) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3227) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -151,43 +149,43 @@ app report: all passed
 # Subtest: the free clean-IP library / ProxyIP feeds never reach a node sub (CI with network: 32 lines)
 ok 6 - the free clean-IP library / ProxyIP feeds never reach a node sub (CI with network: 32 lines)
   ---
-  duration_ms: 1.790227
+  duration_ms: 1.705124
   type: 'test'
   ...
 # Subtest: a user pinned to Germany: their 🎯 ProxyIP and 🧦 SOCKS exits are in their sub on a node
 ok 7 - a user pinned to Germany: their 🎯 ProxyIP and 🧦 SOCKS exits are in their sub on a node
   ---
-  duration_ms: 1.598258
+  duration_ms: 1.380268
   type: 'test'
   ...
 # Subtest: no exits typed → no built-in default ProxyIP lines on a node
 ok 8 - no exits typed → no built-in default ProxyIP lines on a node
   ---
-  duration_ms: 0.645727
+  duration_ms: 0.537966
   type: 'test'
   ...
 # Subtest: data plane on a node: a pinned 🎯 ProxyIP carries the Cloudflare-hosted names, other sites go direct
 ok 9 - data plane on a node: a pinned 🎯 ProxyIP carries the Cloudflare-hosted names, other sites go direct
   ---
-  duration_ms: 2.254464
+  duration_ms: 1.887374
   type: 'test'
   ...
 # Subtest: panel page on a node: «server IPs» view present, body marked node (Clean IP no longer blank)
 ok 10 - panel page on a node: «server IPs» view present, body marked node (Clean IP no longer blank)
   ---
-  duration_ms: 7.089223
+  duration_ms: 5.869294
   type: 'test'
   ...
 # Subtest: rendered page: node CSS shows the server-IP view and Locations (Vercel still hides Locations)
 ok 11 - rendered page: node CSS shows the server-IP view and Locations (Vercel still hides Locations)
   ---
-  duration_ms: 11.64805
+  duration_ms: 10.190187
   type: 'test'
   ...
 # Subtest: /api/node/ips: each typed IP comes back ✅/❌ with its test result; the page has the per-host capability list + save & test
 ok 12 - /api/node/ips: each typed IP comes back ✅/❌ with its test result; the page has the per-host capability list + save & test
   ---
-  duration_ms: 51.670916
+  duration_ms: 45.334938
   type: 'test'
   ...
 1..12
@@ -198,7 +196,7 @@ ok 12 - /api/node/ips: each typed IP comes back ✅/❌ with its test result; th
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6230.749708
+# duration_ms 6201.564512
 ✓ ClientHello SNI parser: a real hello → its SNI
 ✓ ClientHello SNI parser: half a hello → «wait for more» (null), HTTP → null
 ✓ X25519 pair in Xray text form (43 base64url chars each) + 8-hex shortId
@@ -226,7 +224,7 @@ ok 12 - /api/node/ips: each typed IP comes back ✅/❌ with its test result; th
 ✓ Reality off → status off and the lines (Reality + SS-2022) leave the sub
 
 ALL PASSED
-(node:4013) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3886) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -239,7 +237,7 @@ tunnel grain tests passed
 
 SNI Lab — live SNI testing (panel 6.67.4)
 
-(node:4021) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
+(node:3893) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/cat-client/cat-client/app/src/main/assets/panels/catclient.worker.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/runner/work/cat-client/cat-client/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -308,8 +306,8 @@ w: file:///home/runner/work/cat-client/cat-client/app/build.gradle.kts:142:9: 'j
 	application@android:dataExtractionRules was tagged at AndroidManifest.xml:26 to replace other declarations but no other declaration present
 
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/AppAccent.kt:13:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
@@ -317,7 +315,7 @@ w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/clie
 - To keep applying to the value parameter only, use the '@param:' annotation target.
 
 See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/AppAccent.kt:82:50 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/AppAccent.kt:85:50 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
 - To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
 - To keep applying to the value parameter only, use the '@param:' annotation target.
 
@@ -350,11 +348,11 @@ w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/clie
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/DefaultNetworkMonitor.kt:145:26 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/IpGeolocation.kt:165:51 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:736:13 'fun setSelectedTabIndicatorHeight(p0: Int): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1509:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1519:26 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1519:43 'static fun parseActivityResult(p0: Int, p1: Int, p2: Intent!): IntentResult!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:2995:12 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:741:13 'fun setSelectedTabIndicatorHeight(p0: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1521:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1531:26 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:1531:43 'static fun parseActivityResult(p0: Int, p1: Int, p2: Intent!): IntentResult!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivity.kt:3007:12 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityAdvanced.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityAmneziaSstp.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityAntiFilterTools.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
@@ -374,8 +372,8 @@ w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/clie
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityRealInternet.kt:153:19 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityScanner.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivitySubscriptions.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivitySubscriptions.kt:1800:5 'constructor(p0: Activity!): IntentIntegrator' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivitySubscriptions.kt:1802:42 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivitySubscriptions.kt:1832:5 'constructor(p0: Activity!): IntentIntegrator' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivitySubscriptions.kt:1834:42 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MainActivityUiKit.kt:81:8 'class IntentIntegrator : Any' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/MapOrigin.kt:33:30 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/client/SmartRouteScout.kt:61:35 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
@@ -384,29 +382,9 @@ w: file:///home/runner/work/cat-client/cat-client/app/src/main/java/com/cat/clie
 > Task :app:bundleDebugClassesToCompileJar
 > Task :app:compileDebugUnitTestKotlin
 
-BUILD SUCCESSFUL in 2m 51s
+BUILD SUCCESSFUL in 2m 23s
 19 actionable tasks: 19 executed
 ### build-log.txt
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
-C/C++:       |                                              ^
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:44: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
-C/C++:       |                                            ^
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:44: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
-C/C++:       |                                              ^
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:44: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
-C/C++:       |                                            ^
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
-C/C++:       |                                              ^
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
-C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
 C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
 C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
 C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
@@ -445,6 +423,26 @@ C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
 C/C++:       |                                              ^
 C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
 C/C++: 12 warnings generated.
+C/C++: In file included from /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/main.c:11:
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
+C/C++:       |                                              ^
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:44: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
+C/C++:       |                                            ^
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
+C/C++:       |                                              ^
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+C/C++: 8 warnings generated.
+C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/packets.c:48:35: warning: unknown attribute 'nonstring' ignored [-Wunknown-attributes]
+C/C++:    48 | char http_data[43] __attribute__((nonstring)) = {
+C/C++:       |                                   ^~~~~~~~~
+C/C++: 1 warning generated.
 C/C++: In file included from /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/proxy.c:13:
 C/C++: /home/runner/work/cat-client/cat-client/app/src/main/cpp/byedpi/error.h:65:46: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
 C/C++:    65 |         __android_log_print(s, "proxy", str, ##__VA_ARGS__)
@@ -505,7 +503,7 @@ C/C++: 23 warnings generated.
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 1m 3s
+BUILD SUCCESSFUL in 1m 1s
 46 actionable tasks: 29 executed, 17 up-to-date
 ### unit-test.log
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
@@ -539,16 +537,10 @@ BUILD SUCCESSFUL in 1m 3s
 
 > Task :app:testDebugUnitTest
 
-Beta300HomeConnectionPathTest > homeShowsPathWhenConnectedWithoutExtraButton FAILED
-    java.lang.AssertionError at Beta300HomeConnectionPathTest.kt:115
+Beta348MockLookTest > versionsShip348AndPanel6991 FAILED
+    java.lang.AssertionError at Beta348MockLookTest.kt:21
 
-Beta301ConnectionPathHtmlTest > htmlAssetExposesCatPathAndHomeUsesWebView FAILED
-    java.lang.AssertionError at Beta301ConnectionPathHtmlTest.kt:139
-
-Beta317InAppUpdateIranTest > browserMirrorAndPointerAndFinder FAILED
-    org.junit.ComparisonFailure at Beta317InAppUpdateIranTest.kt:34
-
-1045 tests completed, 3 failed
+1050 tests completed, 1 failed
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -561,5 +553,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 12s
+BUILD FAILED in 10s
 24 actionable tasks: 4 executed, 20 up-to-date
