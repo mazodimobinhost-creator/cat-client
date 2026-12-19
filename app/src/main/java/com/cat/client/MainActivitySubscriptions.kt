@@ -167,7 +167,20 @@ internal fun MainActivity.buildSubscriptionsScreen(): View {
         orientation = LinearLayout.HORIZONTAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.CENTER_VERTICAL
-        addView(headerAction(R.drawable.ic_speedometer, R.string.action_ping_all) { runPingAll(autoConnect = false) }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        if (appDesign == AppDesign.Cat) {
+            addView(
+                mockGradientButton(if (appLanguagePreferenceStore.read() == AppLanguage.Persian) "تست همه" else "Test all") {
+                    runPingAll(autoConnect = false)
+                }.apply {
+                    minHeight = dp(38)
+                    minimumHeight = dp(38)
+                    textSize = 13f
+                },
+                LinearLayout.LayoutParams(-2, dp(38)).apply { marginEnd = dp(6) },
+            )
+        } else {
+            addView(headerAction(R.drawable.ic_speedometer, R.string.action_ping_all) { runPingAll(autoConnect = false) }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        }
         addView(headerAction(R.drawable.ic_connection_test, R.string.subscription_action_test) { showConnectionTestingPage() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         addView(headerAction(R.drawable.ic_more_vert, R.string.subscription_add) { showAddServerSheet() }, LinearLayout.LayoutParams(dp(42), dp(42)))
     }
@@ -179,6 +192,24 @@ internal fun MainActivity.buildSubscriptionsScreen(): View {
         addView(headerActions, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
     })
     content.addView(featureFinderBar(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+    if (appDesign == AppDesign.Cat) {
+        val fa = appLanguagePreferenceStore.read() == AppLanguage.Persian
+        val actions = mockCard()
+        actions.addView(TextView(this).apply {
+            text = if (fa) "اقدامات" else "Actions"
+            textSize = 15f
+            typeface = CatClientBodyBoldTypeface
+            setTextColor(TEXT_PRIMARY)
+            includeFontPadding = false
+        })
+        actions.addView(mockRow(if (fa) "افزودن لینک / QR" else "Add link / QR", if (fa) "سابسکریپشن" else "Subscription") {
+            showAddServerSheet()
+        })
+        actions.addView(mockRow(if (fa) "آزمایش اتصال‌ها" else "Connection tests", if (fa) "پینگ / سرعت" else "Ping / speed") {
+            showConnectionTestingPage()
+        })
+        content.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+    }
     // "Auto · All servers" — ZedSecure's first row: bolt badge + connect to the fastest server.
     content.addView(
         LinearLayout(this).apply {
@@ -611,8 +642,9 @@ internal fun MainActivity.subscriptionCard(
         ColorStateList.valueOf(withAlpha(TEAL, 36)),
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(22).toFloat()
+            cornerRadius = dp(18).toFloat()
             setColor(if (selected) selectedRowColor() else palette.surfaceElevated1)
+            setStroke(dp(1), if (selected) TEAL else palette.outline)
         },
         null,
     )

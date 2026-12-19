@@ -152,6 +152,90 @@ internal fun MainActivity.buildAetherScreen(): View {
         },
     )
 
+    val isFa = isFarsi
+    val warpCard = mockCard()
+    warpCard.addView(
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(this@buildAetherScreen).apply {
+                text = "🚀"
+                gravity = Gravity.CENTER
+                textSize = 18f
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(14).toFloat()
+                    setColor(TEAL)
+                }
+            }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(LinearLayout(this@buildAetherScreen).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                addView(TextView(this@buildAetherScreen).apply {
+                    text = "Cat Warp"
+                    textSize = 17f
+                    typeface = CatClientBodyBoldTypeface
+                    setTextColor(TEXT_PRIMARY)
+                    textDirection = View.TEXT_DIRECTION_LTR
+                    includeFontPadding = false
+                })
+                addView(TextView(this@buildAetherScreen).apply {
+                    text = "MASQUE / WG / Gool / Psiphon / Tor"
+                    textSize = 12.5f
+                    setTextColor(TEXT_SECONDARY)
+                    includeFontPadding = false
+                })
+            }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
+        },
+        LinearLayout.LayoutParams(-1, -2),
+    )
+    val wheel = WarpWheelView(this)
+    wheel.onPicked = { slot ->
+        val store = AetherPreferenceStore(this)
+        store.save(store.read().copy(mode = slot.mode, chainTarget = slot.chain, enabled = true))
+        refreshAetherEngineSummary?.invoke()
+    }
+    runCatching {
+        val cur = AetherPreferenceStore(this).read()
+        val idx = wheel.slots.indexOfFirst { it.mode == cur.mode && it.chain == cur.chainTarget }
+            .takeIf { it >= 0 } ?: wheel.slots.indexOfFirst { it.mode == cur.mode }.coerceAtLeast(0)
+        wheel.pick(idx, fromUser = false)
+    }
+    warpCard.addView(wheel, LinearLayout.LayoutParams(dp(250), dp(250)).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        topMargin = dp(8)
+    })
+    warpCard.addView(
+        mockGradientButton(if (isFa) "تست روی این خط" else "Test on this line") {
+            wheel.markStatus(if (isFa) "در حال تست…" else "Testing…")
+            runPingAll(autoConnect = false)
+            wheel.postDelayed({
+                val ping = livePingMs
+                wheel.markStatus(if (ping != null) "$ping ms" else if (isFa) "آماده" else "Ready")
+            }, 1600)
+        },
+        LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) },
+    )
+    body.addView(warpCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+    val warpRows = mockCard()
+    warpRows.addView(mockRow(if (isFa) "کلید WARP" else "WARP key", if (isFa) "ساخت و وضعیت" else "Create & status") {
+        showWarpKeysStatusDialog()
+    })
+    warpRows.addView(mockRow(if (isFa) "خروجی" else "Exit", if (isFa) "کشور / IP" else "Country / IP") {
+        showAetherExitLocationPickerDialog()
+    })
+    warpRows.addView(mockRow(if (isFa) "اسکن endpoint روی این خط" else "Scan endpoint on this line", if (isFa) "پورت عوض نمی‌شود" else "Port stays the same") {
+        showAetherAutoScanAndBuildWizard()
+    })
+    warpRows.addView(mockRow(if (isFa) "WhiteDNS / تونل DNS" else "WhiteDNS / DNS tunnel", "CottenMax · StormDNS · DNSTT") {
+        showWhiteDnsResolverMethodsDialog()
+    })
+    warpRows.addView(mockRow(if (isFa) "آزمایش DPI" else "DPI test", if (isFa) "فرگمنت TLS روی این نت" else "TLS fragment on this net") {
+        showDpiPresetTesterDialog()
+    })
+    body.addView(warpRows, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
     body.addView(featureFinderBar(), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
     body.addView(buildEasyTapConnectCard(), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })

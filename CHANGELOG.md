@@ -4,6 +4,16 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta348] — 2026-12-19 (Panel 6.99.1)
+
+Every app tab follows the Drive mock chrome: Warp wheel, gradient pills, 26px cards, shortcuts.
+
+### Changed
+- **ضدسانسور:** Cat Warp dial (MASQUE / WG / Gool / Psiphon / Tor) + «تست روی این خط».
+- **سرورها:** gradient «تست همه»; selected rows use cyan outline.
+- **خانه:** 2×2 tiles + میانبرها under the map/eye.
+- **کلود / پنل:** accent buttons are the mock cyan gradient; KPI cards already navy.
+
 ## [1.10.0-beta347] — 2026-12-19 (Panel 6.99.0)
 
 Force the Drive-mock look: navy panel, 2D map + almond cat-eye home. Saved light/Pixel prefs no longer hide it.

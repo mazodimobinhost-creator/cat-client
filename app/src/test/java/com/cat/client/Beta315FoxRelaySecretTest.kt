@@ -18,8 +18,8 @@ class Beta315FoxRelaySecretTest {
     fun versionIsBeta315() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 414"))
-        assertTrue(gradle.contains("1.10.0-beta347"))
+        assertTrue(gradle.contains("versionCode = 415"))
+        assertTrue(gradle.contains("1.10.0-beta348"))
     }
 
     @Test

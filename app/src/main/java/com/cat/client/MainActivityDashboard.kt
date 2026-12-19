@@ -101,6 +101,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 import java.text.DateFormat
+import com.cat.client.MainActivity.Companion.SCREEN_AETHER
 import com.cat.client.MainActivity.Companion.SCREEN_SERVERS
 
 // Home tab: dashboard, traffic meter row, world map page, home ticket.
@@ -1015,6 +1016,47 @@ internal fun MainActivity.buildDashboard(): View {
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) },
         )
     }
+    val catTrafficBlock: View = if (appDesign == AppDesign.Cat) {
+        fun metricValue(initial: String) = TextView(this).apply {
+            text = initial
+            textSize = 15f
+            typeface = CatClientDataTypeface
+            setTextColor(TEXT_PRIMARY)
+            includeFontPadding = false
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_LTR
+        }
+        val pingView = metricValue("— ms")
+        val speedView = metricValue("0 Mb/s")
+        val dlView = metricValue("0 B")
+        val ulView = metricValue("0 B")
+        mockHomePing = pingView
+        mockHomeSpeed = speedView
+        mockHomeDl = dlView
+        mockHomeUl = ulView
+        val fa = appLanguagePreferenceStore.read() == AppLanguage.Persian
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(
+                LinearLayout(this@buildDashboard).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                    addView(mockTile(if (fa) "دانلود" else "Download", dlView, TEAL), LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(mockTile(if (fa) "آپلود" else "Upload", ulView, palette.secondary), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
+            addView(
+                LinearLayout(this@buildDashboard).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                    addView(mockTile(if (fa) "تأخیر" else "Latency", pingView, palette.amber), LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(mockTile(if (fa) "سرعت زنده" else "Live speed", speedView, TEAL), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
+                },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) },
+            )
+        }
+    } else trafficRow
 
     locationSelectorRow = DashboardDataRowView(this).apply {
         setRow(getString(R.string.location_label), getString(R.string.option_automatic))
@@ -1231,7 +1273,34 @@ internal fun MainActivity.buildDashboard(): View {
                 addView(locationPill, contentParams(dp(14)))
                 addView(signalSection, contentParams(dp(4)))
             }
-            addView(trafficRow, contentParams(dp(18)))
+            addView(catTrafficBlock, contentParams(dp(18)))
+            if (appDesign == AppDesign.Cat) {
+                val fa = appLanguagePreferenceStore.read() == AppLanguage.Persian
+                val shortcuts = mockCard()
+                shortcuts.addView(TextView(this@buildDashboard).apply {
+                    text = if (fa) "میانبرها" else "Shortcuts"
+                    textSize = 15f
+                    typeface = CatClientBodyBoldTypeface
+                    setTextColor(TEXT_PRIMARY)
+                    includeFontPadding = false
+                })
+                shortcuts.addView(mockRow(if (fa) "شبکه‌های رایگان" else "Free networks", "Psiphon · Proton · Edge · Fox") {
+                    openScreen(SCREEN_SERVERS)
+                })
+                shortcuts.addView(mockRow("Cat Edge", if (fa) "کشورهای همین خط" else "Countries on this line") {
+                    showCatGpEdgeDialog()
+                })
+                shortcuts.addView(mockRow("Cat Fox", if (fa) "Mozilla + رله" else "Mozilla + relay") {
+                    openScreen(SCREEN_AETHER)
+                })
+                shortcuts.addView(mockRow(if (fa) "آزمایش اتصال‌ها" else "Connection tests", if (fa) "پینگ / سرعت" else "Ping / speed") {
+                    showConnectionTestingPage()
+                })
+                shortcuts.addView(mockRow(if (fa) "نقشه" else "Map", if (fa) "جهان" else "World") {
+                    showMapPage()
+                })
+                addView(shortcuts, contentParams(dp(12)))
+            }
             addView(activeConfigCard, contentParams(dp(14)))
             addView(realInternetCard, contentParams(dp(8)))
         }

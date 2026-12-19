@@ -11,13 +11,13 @@ class Beta344GmailAndPanelUpdateTest {
     @Test
     fun versionsShip344AndPanel6987() {
         val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 414"))
-        assertTrue(g.contains("1.10.0-beta347"))
+        assertTrue(g.contains("versionCode = 415"))
+        assertTrue(g.contains("1.10.0-beta348"))
         val w = file(
             "app/src/main/assets/panels/catclient.worker.js",
             "src/main/assets/panels/catclient.worker.js",
         ).readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.1'"))
         assertTrue(w.contains("CF_ACCOUNT_EMAIL"))
         if (w.contains("window.__autoUp")) assertTrue(w.contains("ov_mail"))
         val cloud = file(

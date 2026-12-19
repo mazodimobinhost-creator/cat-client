@@ -499,13 +499,25 @@ internal fun MainActivity.cloudActionButton(
     insetBottom = 0
     cornerRadius = dp(18)
     setPaddingRelative(dp(16), 0, dp(16), 0)
-    backgroundTintList = ColorStateList.valueOf(if (accent) withAlpha(TEAL, 42) else withAlpha(palette.surfaceElevated2, 190))
-    strokeWidth = dp(1)
-    strokeColor = ColorStateList.valueOf(if (accent) withAlpha(TEAL, 180) else withAlpha(OUTLINE, 220))
+    if (accent) {
+        backgroundTintList = null
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF7DD3FC.toInt(), 0xFF38BDF8.toInt(), 0xFF2563EB.toInt()),
+        ).apply { cornerRadius = dp(99).toFloat() }
+        strokeWidth = 0
+        cornerRadius = dp(99)
+        iconTint = ColorStateList.valueOf(0xFF04121F.toInt())
+        setTextColor(0xFF04121F.toInt())
+    } else {
+        backgroundTintList = ColorStateList.valueOf(withAlpha(palette.surfaceElevated2, 190))
+        strokeWidth = dp(1)
+        strokeColor = ColorStateList.valueOf(withAlpha(OUTLINE, 220))
+        setTextColor(TEXT_PRIMARY)
+    }
     rippleColor = ColorStateList.valueOf(withAlpha(TEAL, 36))
-    elevation = dp(2).toFloat()
+    elevation = 0f
     stateListAnimator = null
-    setTextColor(if (accent) TEAL else TEXT_PRIMARY)
     setOnClickListener(action)
 }
 

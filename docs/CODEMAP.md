@@ -22,15 +22,15 @@
 
 | File | Lines | Purpose | Guards (JVM · panel) |
 |---|---:|---|---|
-| `MainActivity.kt` | 4016 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivity.kt` | 4034 | App shell: lifecycle, shared screen state, dock/tabs, connect button, small UI helpers. Big screens/dialogs live in MainActivity<Area>.kt. | 17 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAdvanced.kt` | 4081 | Settings tab: advanced screen, appearance block, chain settings, split tunnel, theme/language/DNS/routing selectors, LAN sharing, Amnezia noise, fronting IPs. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAmneziaSstp.kt` | 666 | Amnezia / WireGuard config dialogs and Cat SSTP (VPN Gate) dialogs. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityAntiFilterTools.kt` | 1763 | Anti-filter tool dialogs (fronting, relays, NetMelli, DNS tunnels, fusion, labs). | 18 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCatGp.kt` | 441 | beta249 🌐 Cat GP (UI). | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityCatWarp.kt` | 3442 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 20 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityCatWarp.kt` | 3526 | Cat Warp tab: add/edit Cat Warp configs, WARP keys, exit picker, auto scan & build, exit-IP probe, identity export/import. | 21 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityCloud.kt` | 2941 | Cloud tab: panel deployment, history, secrets, installers, panel status/manage/recovery, panel update + wizard, panel probe. | 19 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityConnectionTesting.kt` | 1930 | Connection testing page (ping/speed lists, chain picker). | 17 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityDashboard.kt` | 1559 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 19 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityDashboard.kt` | 1628 | Home tab: dashboard, traffic meter row, world map page, home ticket. | 20 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDiagnostics.kt` | 232 | Diagnostics: copy/share logs and crash, update check, external links. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityDpiTester.kt` | 140 | beta247 🧪 find the TLS-fragmenting method that works on this internet (UI). | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityEasyTap.kt` | 260 | Separate one-button Auto on the anti-censorship tab: WARP, Opera, VeePN, Proton, Psiphon, Tor. | 17 JVM · 9 panel (see `affected-tests.py`) |
@@ -45,8 +45,8 @@
 | `MainActivityRealInternet.kt` | 264 | Home-screen «real internet test» card (beta220) + the opt-in «📨 report to panel» dialog. | 15 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityScanner.kt` | 4055 | IP scanner tab and scanner dialogs (whitelist, SNI, UDP/TCP, inject into subscription), IP health, foreign test, scan history, results list. | 16 JVM · 9 panel (see `affected-tests.py`) |
 | `MainActivityShareLinkEditor.kt` | 289 | v2rayNG / V2Box-style sectioned editor for one share link. | 16 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivitySubscriptions.kt` | 2519 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 20 JVM · 9 panel (see `affected-tests.py`) |
-| `MainActivityUiKit.kt` | 516 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivitySubscriptions.kt` | 2551 | Servers tab: subscription list, cards, add/edit dialog, free configs, optimizer, add/import/share/QR, subscription actions. | 21 JVM · 9 panel (see `affected-tests.py`) |
+| `MainActivityUiKit.kt` | 528 | Shared card/tile/segment widgets (zed* look) used by many screens. | 16 JVM · 9 panel (see `affected-tests.py`) |
 
 ### VPN service, lifecycle & state
 
@@ -135,6 +135,7 @@
 | `VoidlyFree.kt` | 88 | 🛡️ Cat Voidly — pick a live region, generate on their page, Cat brings the `.conf` in. | Beta287VoidlyWireGuardTest, Beta288VoidlyLocationTest · — |
 | `WarpEndpointHunt.kt` | 58 | Varvara-style WARP hunt: try known Cloudflare anycast + Amnezia junk presets and keep the exact `IP:port` that is a public peer. | Beta334WarpHuntAether25FeedTest · — |
 | `WarpRegistration.kt` | 486 | Real Cloudflare WARP registration for `awg://auto@…` / `wireguard://auto@…` configs. | Beta209WarpEditorTest, Beta210WarpAutoKeyTest, Beta265IranMethodsTest · — |
+| `WarpWheelView.kt` | 180 | Drive-mock Cat Warp dial: five modes on a ring, pointer, centre label. | Beta348MockLookTest · — |
 | `WhiteDnsSmartScanner.kt` | 3274 | Conceptual smart scanner & resolver toolkit combining: 1) 6-port Cloudflare TLS + SNI Pool scanner (inspired by WhiteDNS-cleanip-finder) 2) Multi-t… | AetherSelectionTest, Beta291SpoofAndSlipNetTest, Beta293DnsTunnelTestNotLoopbackDead, WhiteDnsSmartScannerTest · — |
 | `WhiteDnsToolkit.kt` | 853 | Scanner toolkit inspired by the sections of WhiteDNS IP Scanner (independent implementation, no code copied): ASN → CIDR export, CIDR → IP list, op… | Beta238FoxWebChannelTest, WhiteDnsToolkitTest · — |
 | `XrayEngine.kt` | 262 | Runs the official Xray-core (XTLS/Xray-core, MPL-2.0 — built unmodified from source in CI by `scripts/build-xray-core.sh` together with Cat's tiny… | Beta223XrayEngineTest · — |
@@ -350,6 +351,7 @@
 | `LiveNetPing.kt` | 204 | Connect time on THIS network (protected socket, so a running VPN does not fake the RTT). | Beta260LivePingTest, Beta263CatWindTest, Beta265IranMethodsTest · — |
 | `MethodFinderPlan.kt` | 312 | beta246 🧭 «Which method works on my internet?» — the pure part (no Android, unit-tested). | Beta246MethodFinderTest, Beta292DnsCfHostMethodsTest, Beta309Ipv6ScoutTest, Beta319ClientFixesTest · — |
 | `MethodFinderSources.kt` | 217 | beta246 🧭: collects what the method finder tests. | Beta246MethodFinderTest · — |
+| `MockChrome.kt` | 171 | Drive-mock chrome: 26px cards, cyan gradient pills, icon rows. | Beta348MockLookTest · — |
 | `OperaEngine.kt` | 332 | Opera's free VPN (SurfEasy) as ordinary Cat `https://` CONNECT-over-TLS links (mihomo `http` + `tls`). | Beta332EasyTapOperaVeepnTest · — |
 | `PrivacyPolicyAcceptance.kt` | 32 | — | — · — |
 | `ProtocolConnect.kt` | 191 | Dedicated Cat editors for TUIC, WireGuard and Cat Warp (Aether). | Beta267CatConnectKitTest · — |
@@ -358,7 +360,7 @@
 | `SplitTunnel.kt` | 175 | — | Beta328ConnectLikeOtherAppsTest, WhiteDnsSmartScannerTest · — |
 | `TelegramProxyFinder.kt` | 281 | beta239 — Telegram proxy (MTProto / MTProxy) finder. | Beta239ProtocolsTelegramTest · — |
 
-_300 Kotlin files, 126115 lines._
+_302 Kotlin files, 126681 lines._
 
 ## MainActivity screens — function index
 
@@ -367,7 +369,7 @@ for the dialog/button you want to change.
 
 ### `MainActivity.kt` (116 functions)
 
-`delayUntilNextRefresh`:109, `initializeContent`:117, `attachBaseContext`:484, `onCreate`:502, `onNewIntent`:609, `handleCatClientDeepLink`:621, `buildAppShell`:697, `setConnectionTestingPageVisible`:811, `closeConnectionTestingPage`:872, `addDockTab`:880, `glassDockBackground`:917, `setDockExpanded`:929, `dockPillBackground`:949, `renderDockSelection`:964, `layoutDockWidths`:998, `openScreen`:1055, `cloudScannerSwitch`:1072, `showAppTab`:1112, `buildHomeUsageCard`:1135, `renderHomeUsageCard`:1200, `vpnStateEqualsStarted`:1263, `renderFreeConfigs`:1266, `renderConnectionDetails`:1294, `renderDashboardLocalEndpoint`:1317, `renderDashboardConnectionMetadataVisibility`:1333, `localizedError`:1346, `onStart`:1349, `onStop`:1404, `onResume`:1423, `dispatchTouchEvent`:1433, `prewarmSubscriptionSnapshots`:1446, `onPause`:1459, `onSaveInstanceState`:1465, `onBackPressed`:1478, `onDestroy`:1487, `onTrimMemory`:1501, `onActivityResult`:1517, `onRequestPermissionsResult`:1553, `setSpeedText`:1574, `applyZedHomeState`:1597, `refreshScannerSelection`:1714, `renderScannerResults`:1721, `showPanelWizardDone`:1872, `handleAutomaticConnectionProgress`:1936, `handleStateChanged`:1949, `applyRuntimeState`:2012, `handleButtonClick`:2070, `handleRefreshClick`:2105, `refreshLocationOptions`:2137, `fetchPrivateSubscriptionOnLoad`:2166, `updateLocationOptions`:2186, `handleConnectionSelected`:2226, `renderConnectionSelection`:2304, `renderHomeConnectionRows`:2344, `showLocationSelector`:2378, `dialogLocationOptions`:2400, `handleLocationSelected`:2433, `renderLocationSelection`:2465, `automaticLocationOption`:2483, `renderRoutingModeSelection`:2486, `handleDnsPrivacySelected`:2495, `commitDnsPrivacyEndpoint`:2512, `renderDnsPrivacySelection`:2555, `commitFrontingIpInput`:2603, `renderLanSharingControls`:2646, `renderConnectionOptionsControls`:2680, `renderFrontingIpChips`:2734, `renderAdvancedControls`:2764, `beginConnectFlow`:2783, `requestNotificationPermissionIfNeeded`:2792, `requestVpnPermissionThenConnect`:2812, `startPendingConnectAction`:2838, `startVpnService`:2845, `requestActiveConnectionSwitch`:2858, `renderAlwaysOnStatus`:2868, `catGpLiveInfo`:2881, `catGpLocationLine`:2906, `beginLiveGeoCheck`:2921, `activePhysicalNetwork`:2994, `renderPingValue`:3006, `measureTunnelPingQuietly`:3017, `runTunnelPing`:3048, `appTrafficRidesVpn`:3101, `refreshDashboardIp`:3109, `runPingAll`:3119, `renderConnectionPath`:3191, `setPathDiagramVisible`:3299, `toggleConnectionPathDiagram`:3319, `closeConnectionPathDiagram`:3332, `renderRealIpLine`:3339, `currentVpnStateIsStarted`:3350, `pendingGlobeCountry`:3352, `connectPillGradient`:3364, `applyConnectPillStyle`:3373, `connectHapticEnabled`:3398, `connectHaptic`:3401, `isPersianUi`:3417, `showConnectionFaultDialog`:3421, `renderState`:3448, `startTimerUpdates`:3647, `setTimerText`:3653, `toggleAppTheme`:3667, `updateTransferSpeeds`:3674, `renderTrafficBars`:3717, `fitHomeStage`:3735, `selectedRowColor`:3777, `applyHomeBackdrop`:3780, `syncShellBackdrop`:3790, `resetTransferSpeeds`:3811, `bytesPerSecond`:3828, `formatDuration`:3833, `glassSurfaceDrawable`:3841, `catClientPopupMenu`:3937, `withAlpha`:3940, `dp`:3953, `accentFor`:3955
+`delayUntilNextRefresh`:109, `initializeContent`:117, `attachBaseContext`:488, `onCreate`:506, `onNewIntent`:613, `handleCatClientDeepLink`:625, `buildAppShell`:701, `setConnectionTestingPageVisible`:815, `closeConnectionTestingPage`:876, `addDockTab`:884, `glassDockBackground`:921, `setDockExpanded`:933, `dockPillBackground`:953, `renderDockSelection`:968, `layoutDockWidths`:1002, `openScreen`:1059, `cloudScannerSwitch`:1076, `showAppTab`:1123, `buildHomeUsageCard`:1146, `renderHomeUsageCard`:1211, `vpnStateEqualsStarted`:1274, `renderFreeConfigs`:1277, `renderConnectionDetails`:1305, `renderDashboardLocalEndpoint`:1328, `renderDashboardConnectionMetadataVisibility`:1344, `localizedError`:1357, `onStart`:1360, `onStop`:1415, `onResume`:1434, `dispatchTouchEvent`:1444, `prewarmSubscriptionSnapshots`:1457, `onPause`:1470, `onSaveInstanceState`:1476, `onBackPressed`:1489, `onDestroy`:1498, `onTrimMemory`:1512, `onActivityResult`:1528, `onRequestPermissionsResult`:1564, `setSpeedText`:1585, `applyZedHomeState`:1608, `refreshScannerSelection`:1725, `renderScannerResults`:1732, `showPanelWizardDone`:1883, `handleAutomaticConnectionProgress`:1947, `handleStateChanged`:1960, `applyRuntimeState`:2023, `handleButtonClick`:2081, `handleRefreshClick`:2116, `refreshLocationOptions`:2148, `fetchPrivateSubscriptionOnLoad`:2177, `updateLocationOptions`:2197, `handleConnectionSelected`:2237, `renderConnectionSelection`:2315, `renderHomeConnectionRows`:2355, `showLocationSelector`:2389, `dialogLocationOptions`:2411, `handleLocationSelected`:2444, `renderLocationSelection`:2476, `automaticLocationOption`:2494, `renderRoutingModeSelection`:2497, `handleDnsPrivacySelected`:2506, `commitDnsPrivacyEndpoint`:2523, `renderDnsPrivacySelection`:2566, `commitFrontingIpInput`:2614, `renderLanSharingControls`:2657, `renderConnectionOptionsControls`:2691, `renderFrontingIpChips`:2745, `renderAdvancedControls`:2775, `beginConnectFlow`:2794, `requestNotificationPermissionIfNeeded`:2803, `requestVpnPermissionThenConnect`:2823, `startPendingConnectAction`:2849, `startVpnService`:2856, `requestActiveConnectionSwitch`:2869, `renderAlwaysOnStatus`:2879, `catGpLiveInfo`:2892, `catGpLocationLine`:2917, `beginLiveGeoCheck`:2932, `activePhysicalNetwork`:3005, `renderPingValue`:3017, `measureTunnelPingQuietly`:3030, `runTunnelPing`:3061, `appTrafficRidesVpn`:3114, `refreshDashboardIp`:3122, `runPingAll`:3132, `renderConnectionPath`:3204, `setPathDiagramVisible`:3312, `toggleConnectionPathDiagram`:3332, `closeConnectionPathDiagram`:3345, `renderRealIpLine`:3352, `currentVpnStateIsStarted`:3363, `pendingGlobeCountry`:3365, `connectPillGradient`:3377, `applyConnectPillStyle`:3386, `connectHapticEnabled`:3411, `connectHaptic`:3414, `isPersianUi`:3430, `showConnectionFaultDialog`:3434, `renderState`:3461, `startTimerUpdates`:3660, `setTimerText`:3666, `toggleAppTheme`:3680, `updateTransferSpeeds`:3687, `renderTrafficBars`:3735, `fitHomeStage`:3753, `selectedRowColor`:3795, `applyHomeBackdrop`:3798, `syncShellBackdrop`:3808, `resetTransferSpeeds`:3829, `bytesPerSecond`:3846, `formatDuration`:3851, `glassSurfaceDrawable`:3859, `catClientPopupMenu`:3955, `withAlpha`:3958, `dp`:3971, `accentFor`:3973
 
 ### `MainActivityAdvanced.kt` (59 functions)
 
@@ -387,7 +389,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityCatWarp.kt` (19 functions)
 
-`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:279, `showGetNewWarpKeysDialog`:403, `runOneTapPattNgMimPsiphonSetup`:752, `showAetherConfigEditor`:913, `showWarpKeysStatusDialog`:1285, `showAddAetherDialog`:1395, `showAetherAutoScanAndBuildWizard`:2668, `probeAndShowAetherExitIpDialog`:3057, `subscriptionAetherLines`:3118, `aetherLineTitle`:3128, `editSubscriptionOrAetherConfig`:3134, `openCatWarpEditorForCurrentConfig`:3200, `openCatWarpEditorForLink`:3215, `showDeadLocalRowExplanation`:3260, `saveEditedAetherLine`:3284, `prewarmWarpKeyInBackground`:3342, `exportAetherIdentityToClipboard`:3366, `importAetherIdentityFromClipboard`:3400
+`buildAetherScreen`:109, `showAetherExitLocationPickerDialog`:363, `showGetNewWarpKeysDialog`:487, `runOneTapPattNgMimPsiphonSetup`:836, `showAetherConfigEditor`:997, `showWarpKeysStatusDialog`:1369, `showAddAetherDialog`:1479, `showAetherAutoScanAndBuildWizard`:2752, `probeAndShowAetherExitIpDialog`:3141, `subscriptionAetherLines`:3202, `aetherLineTitle`:3212, `editSubscriptionOrAetherConfig`:3218, `openCatWarpEditorForCurrentConfig`:3284, `openCatWarpEditorForLink`:3299, `showDeadLocalRowExplanation`:3344, `saveEditedAetherLine`:3368, `prewarmWarpKeyInBackground`:3426, `exportAetherIdentityToClipboard`:3450, `importAetherIdentityFromClipboard`:3484
 
 ### `MainActivityCloud.kt` (47 functions)
 
@@ -399,7 +401,7 @@ for the dialog/button you want to change.
 
 ### `MainActivityDashboard.kt` (4 functions)
 
-`buildFlowMeterRow`:110, `buildDashboard`:190, `showMapPage`:1266, `buildZedTicket`:1493
+`buildFlowMeterRow`:111, `buildDashboard`:191, `showMapPage`:1335, `buildZedTicket`:1562
 
 ### `MainActivityDiagnostics.kt` (9 functions)
 
@@ -459,11 +461,11 @@ for the dialog/button you want to change.
 
 ### `MainActivitySubscriptions.kt` (49 functions)
 
-`buildSubscriptionsScreen`:112, `buildFreeConfigsSection`:304, `renderSubscriptions`:461, `subscriptionCard`:582, `showSubscriptionDialog`:851, `optimizeUserSubscription`:1119, `fetchFreeConfigs`:1400, `freeConfigRow`:1460, `copyFreeConfig`:1529, `addSingleConfig`:1536, `showQuickConfigMenu`:1565, `showQuickConfigDialog`:1586, `testFreeConfigs`:1633, `importFreeConfigs`:1646, `ensureFreeSubscription`:1681, `showConfigQrCodes`:1700, `subscriptionUsageLine`:1752, `openSubscriptionConnectionTesting`:1780, `startSubscriptionQrScan`:1799, `showAddSubscriptionMenu`:1809, `saveAetherConfigIntoMainSubscriptionList`:1869, `connectCatWarpAfterSave`:1913, `addSubscriptionFromClipboard`:1922, `importAndConnectAetherSelection`:1956, `showAddSubscriptionDialog`:2008, `unescapeHtmlEntities`:2012, `pushChainToPanelSuspend`:2025, `pushChainToPanelApi`:2058, `showEditSubscriptionDialog`:2078, `testSubscription`:2080, `refreshSubscription`:2087, `refreshBuiltInSubscription`:2097, `runSubscriptionAction`:2107, `collectVerifiedEndpointsForFailover`:2128, `rotateProfileRouteInSubscription`:2182, `showConnectionShareMenu`:2213, `subscriptionLink`:2293, `copySubscriptionLink`:2295, `shareSubscriptionLink`:2301, `openSubscriptionInApp`:2315, `openSubscriptionInfoPage`:2334, `confirmDeleteSubscription`:2347, `onSubscriptionSelected`:2361, `connectionCountLabel`:2400, `localizedSubscriptionError`:2403, `selectedSubscriptionName`:2408, `builtInSubscriptionName`:2414, `showProfileValuesEditorDialog`:2422, `showSubscriptionSelectorMenu`:2497
+`buildSubscriptionsScreen`:112, `buildFreeConfigsSection`:335, `renderSubscriptions`:492, `subscriptionCard`:613, `showSubscriptionDialog`:883, `optimizeUserSubscription`:1151, `fetchFreeConfigs`:1432, `freeConfigRow`:1492, `copyFreeConfig`:1561, `addSingleConfig`:1568, `showQuickConfigMenu`:1597, `showQuickConfigDialog`:1618, `testFreeConfigs`:1665, `importFreeConfigs`:1678, `ensureFreeSubscription`:1713, `showConfigQrCodes`:1732, `subscriptionUsageLine`:1784, `openSubscriptionConnectionTesting`:1812, `startSubscriptionQrScan`:1831, `showAddSubscriptionMenu`:1841, `saveAetherConfigIntoMainSubscriptionList`:1901, `connectCatWarpAfterSave`:1945, `addSubscriptionFromClipboard`:1954, `importAndConnectAetherSelection`:1988, `showAddSubscriptionDialog`:2040, `unescapeHtmlEntities`:2044, `pushChainToPanelSuspend`:2057, `pushChainToPanelApi`:2090, `showEditSubscriptionDialog`:2110, `testSubscription`:2112, `refreshSubscription`:2119, `refreshBuiltInSubscription`:2129, `runSubscriptionAction`:2139, `collectVerifiedEndpointsForFailover`:2160, `rotateProfileRouteInSubscription`:2214, `showConnectionShareMenu`:2245, `subscriptionLink`:2325, `copySubscriptionLink`:2327, `shareSubscriptionLink`:2333, `openSubscriptionInApp`:2347, `openSubscriptionInfoPage`:2366, `confirmDeleteSubscription`:2379, `onSubscriptionSelected`:2393, `connectionCountLabel`:2432, `localizedSubscriptionError`:2435, `selectedSubscriptionName`:2440, `builtInSubscriptionName`:2446, `showProfileValuesEditorDialog`:2454, `showSubscriptionSelectorMenu`:2529
 
 ### `MainActivityUiKit.kt` (14 functions)
 
-`zedTone`:109, `zedSectionLabel`:116, `zedApplyGroupCorners`:128, `zedCardBackground`:147, `zedChevron`:156, `zedSettingsItem`:164, `zedPageHero`:225, `zedGuideCard`:259, `zedSegmented`:308, `zedTitledCard`:359, `zedPickTile`:386, `nodeHostCard`:431, `cloudActionButton`:477, `cloudScopeLabel`:512
+`zedTone`:109, `zedSectionLabel`:116, `zedApplyGroupCorners`:128, `zedCardBackground`:147, `zedChevron`:156, `zedSettingsItem`:164, `zedPageHero`:225, `zedGuideCard`:259, `zedSegmented`:308, `zedTitledCard`:359, `zedPickTile`:386, `nodeHostCard`:431, `cloudActionButton`:477, `cloudScopeLabel`:524
 
 ## Where is type X declared?
 
@@ -1139,6 +1141,7 @@ for the dialog/button you want to change.
 | `VpnWidgetProvider` | `VpnWidgetProvider.kt` |
 | `WarpEndpointHunt` | `WarpEndpointHunt.kt` |
 | `WarpRegistration` | `WarpRegistration.kt` |
+| `WarpWheelView` | `WarpWheelView.kt` |
 | `WhiteDnsAutoTunePreset` | `WhiteDnsSmartScanner.kt` |
 | `WhiteDnsRecordMode` | `WhiteDnsSmartScanner.kt` |
 | `WhiteDnsResolverCategory` | `WhiteDnsSmartScanner.kt` |

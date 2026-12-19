@@ -3503,10 +3503,10 @@ internal fun MainActivity.advancedSettingsPanel(): LinearLayout {
     return LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-        background = glassSurfaceDrawable(radiusDp = 22)
+        background = glassSurfaceDrawable(radiusDp = 26)
         clipToOutline = true
         elevation = 0f
-        setPadding(dp(8), dp(8), dp(8), dp(14))
+        setPadding(dp(16), dp(14), dp(16), dp(14))
     }
 }
 

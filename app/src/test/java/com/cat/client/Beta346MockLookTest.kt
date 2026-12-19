@@ -18,9 +18,9 @@ class Beta346MockLookTest {
     @Test
     fun versionsShip346AndPanel6989() {
         val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 414"))
-        assertTrue(g.contains("1.10.0-beta347"))
-        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.0'"))
+        assertTrue(g.contains("versionCode = 415"))
+        assertTrue(g.contains("1.10.0-beta348"))
+        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.1'"))
     }
 
     @Test
@@ -38,7 +38,7 @@ class Beta346MockLookTest {
             assertTrue(w.contains("uiTheme: 'aurora'"))
             assertTrue(!w.contains("if (s.uiTheme === 'aurora') s.uiTheme = 'clean'"))
         } else {
-            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
+            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.1'"))
         }
     }
 

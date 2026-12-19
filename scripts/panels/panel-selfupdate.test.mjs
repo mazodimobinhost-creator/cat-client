@@ -77,9 +77,9 @@ async function scenario(name, map, expect) {
 }
 
 // 1) a newer, marked release asset is offered and served
-await scenario('newer release asset', { [RELEASE]: { body: marked('6.99.0') } }, (n, x) => {
-  check(n + ': update-check → latest is the newer version', x.rc.status === 200 && x.jc.ok === true && x.jc.latest === '6.99.0' && x.jc.current === cur, JSON.stringify(x.jc));
-  check(n + ': update-download serves it', x.rd.status === 200 && x.bodyD === marked('6.99.0') && /attachment; filename="catclient\.worker\.js"/.test(x.rd.headers.get('content-disposition') || ''), x.rd.status);
+await scenario('newer release asset', { [RELEASE]: { body: marked('6.99.1') } }, (n, x) => {
+  check(n + ': update-check → latest is the newer version', x.rc.status === 200 && x.jc.ok === true && x.jc.latest === '6.99.1' && x.jc.current === cur, JSON.stringify(x.jc));
+  check(n + ': update-download serves it', x.rd.status === 200 && x.bodyD === marked('6.99.1') && /attachment; filename="catclient\.worker\.js"/.test(x.rd.headers.get('content-disposition') || ''), x.rd.status);
 });
 
 // 2) THE downgrade lure: release unreachable, the only source is an OLDER snapshot (5.23.13)
@@ -107,13 +107,13 @@ await scenario('unmarked sources', { [RELEASE]: { body: UNMARKED }, [SNAPSHOT]: 
 });
 
 // 6) fallback works: release unmarked, snapshot newer + marked
-await scenario('release unmarked, newer snapshot', { [RELEASE]: { body: UNMARKED }, [SNAPSHOT]: { body: marked('6.99.0') } }, (n, x) => {
-  check(n + ': snapshot used as the fallback', x.jc && x.jc.latest === '6.99.0', JSON.stringify(x.jc));
+await scenario('release unmarked, newer snapshot', { [RELEASE]: { body: UNMARKED }, [SNAPSHOT]: { body: marked('6.99.1') } }, (n, x) => {
+  check(n + ': snapshot used as the fallback', x.jc && x.jc.latest === '6.99.1', JSON.stringify(x.jc));
 });
 
 // 6b) blocked 1101 version (6.69.12) is skipped and falls back to valid snapshot
-await scenario('release is blocked 6.69.12, valid snapshot', { [RELEASE]: { body: marked('6.69.12') }, [SNAPSHOT]: { body: marked('6.99.0') } }, (n, x) => {
-  check(n + ': blocked 6.69.12 skipped, snapshot used', x.jc && x.jc.latest === '6.99.0', JSON.stringify(x.jc));
+await scenario('release is blocked 6.69.12, valid snapshot', { [RELEASE]: { body: marked('6.69.12') }, [SNAPSHOT]: { body: marked('6.99.1') } }, (n, x) => {
+  check(n + ': blocked 6.69.12 skipped, snapshot used', x.jc && x.jc.latest === '6.99.1', JSON.stringify(x.jc));
 });
 
 // 7) source discipline, across everything requested above

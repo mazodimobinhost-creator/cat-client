@@ -18,9 +18,9 @@ class Beta347MockLookTest {
     @Test
     fun versionsShip347AndPanel6990() {
         val g = file("app/build.gradle.kts", "build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 414"))
-        assertTrue(g.contains("1.10.0-beta347"))
-        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.0'"))
+        assertTrue(g.contains("versionCode = 415"))
+        assertTrue(g.contains("1.10.0-beta348"))
+        assertTrue(worker().contains("CAT_PANEL_VERSION = '6.99.1'"))
     }
 
     @Test
@@ -34,7 +34,7 @@ class Beta347MockLookTest {
             assertTrue(w.contains(".stats{display:grid;grid-template-columns:repeat(2,1fr)"))
             assertTrue(w.contains("border-radius:26px"))
         } else {
-            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.0'"))
+            assertTrue(w.contains("CAT_PANEL_VERSION = '6.99.1'"))
         }
     }
 

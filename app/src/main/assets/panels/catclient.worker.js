@@ -64,7 +64,7 @@
  *   PANEL_TITLE     header title     DNS_UPSTREAM  DoH upstream for /dns-query
  */
 
-const CAT_PANEL_VERSION = '6.99.0';
+const CAT_PANEL_VERSION = '6.99.1';
 
 const NON_CF_WHITELIST_TARGETS = Object.freeze([
   { id: 'akamai-edge-1', provider: 'Akamai', ip: '23.212.251.15', port: 443, sni: 'dl.WindowsUpdate.com' },
@@ -10053,7 +10053,7 @@ const BASE_CSS = `
 --glow:rgba(2,132,199,.25);--nav-bg:rgba(2,132,199,.08);--surface:#fff;--surface2:#F3F9FF;--muted:#506782;--accent:#0284C7;
 --wall:radial-gradient(900px 560px at 100% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(800px 520px at 0% 110%,rgba(14,165,233,.08),transparent 60%),linear-gradient(180deg,#F8FCFF,#EAF5FF);
 --wall2:none}
-[data-theme=clean] .btn.p,[data-theme=daylight] .btn.p{color:#fff}
+[data-theme=clean] .btn.p,[data-theme=daylight] .btn.p{background:linear-gradient(160deg,#7dd3fc,#38bdf8 45%,#2563eb);color:#04121f;border-color:transparent}
 .mbdock{display:none}
 @media(max-width:860px){body{padding-bottom:78px}.mbdock{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:38;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;border-radius:20px;background-image:var(--sheen);background-color:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(12px) saturate(140%);border:1px solid var(--line2);box-shadow:var(--sh)}.mbdock button{min-height:44px;border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}.mbdock button b{font-size:16px;line-height:1}.mbdock button.on{background:var(--nav-bg);color:var(--violet2)}}
 /* Browsers without backdrop-filter get opaque surfaces instead of unreadable ones. */
@@ -10082,7 +10082,7 @@ textarea{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 .btn:hover{background-color:var(--nav-bg);border-color:var(--glow);transform:translateY(-1px)}
 .btn:active{transform:scale(.955)}
 .btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
-.btn.p{background-image:linear-gradient(135deg,var(--violet),var(--fuchsia));border-color:transparent;color:#08111a;font-weight:700;box-shadow:0 8px 26px -8px var(--glow)}
+.btn.p{background-image:linear-gradient(160deg,#7dd3fc,#38bdf8 45%,#2563eb);border-color:transparent;color:#04121f;font-weight:700;box-shadow:0 8px 26px -8px var(--glow)}
 .btn.p:hover{background-image:linear-gradient(135deg,var(--violet2),var(--violet));transform:translateY(-2px)}
 .btn.g,.btn.r,.btn.a,.btn.c{background-color:rgba(255,255,255,.04)}
 .btn.sm{min-height:44px;padding:6px 14px;font-size:12px}

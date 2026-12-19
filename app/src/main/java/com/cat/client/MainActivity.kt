@@ -376,6 +376,10 @@ class MainActivity : Activity() {
     internal lateinit var heroStateText: TextView
     private var lastShownConnectionFault: String? = null
     internal var catEyeView: CatEyeView? = null
+    internal var mockHomePing: TextView? = null
+    internal var mockHomeSpeed: TextView? = null
+    internal var mockHomeDl: TextView? = null
+    internal var mockHomeUl: TextView? = null
     /** ZedSecure 3.1.6 App design (Pixel / Portal / Old / Cat) and Material 3 roles derived from the palette. */
     internal val appDesign: AppDesign by lazy { AppDesignPreferenceStore(this).design() }
     internal val zedScheme: ZedScheme by lazy { ZedScheme.from(palette) }
@@ -949,7 +953,7 @@ class MainActivity : Activity() {
     private fun dockPillBackground(selected: Boolean): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = dp(24).toFloat()
-        if (selected && appDesign.isZed) {
+        if (selected && (appDesign.isZed || appDesign == AppDesign.Cat)) {
             setColor(palette.teal)
         } else if (selected) {
             // iOS-flavored capsule: accent gradient instead of a flat fill
@@ -1076,11 +1080,18 @@ class MainActivity : Activity() {
             typeface = CatClientBodyBoldTypeface
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(9), dp(16), dp(9))
-            setTextColor(if (active) palette.onAccent else TEXT_SECONDARY)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(20).toFloat()
-                setColor(if (active) TEAL else Color.TRANSPARENT)
+            setTextColor(if (active) 0xFF04121F.toInt() else TEXT_SECONDARY)
+            background = if (active) {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF7DD3FC.toInt(), 0xFF38BDF8.toInt(), 0xFF2563EB.toInt()),
+                ).apply { cornerRadius = dp(20).toFloat() }
+            } else {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.TRANSPARENT)
+                }
             }
             setOnClickListener { onClick() }
         }
@@ -3008,6 +3019,8 @@ class MainActivity : Activity() {
         val ping = livePingMs
         pingValueText.text = if (ping != null) "$ping ms" else "—"
         pingValueText.setTextColor(if (ping == null) TEXT_SECONDARY else if (ping < 250) ZedBlobView.ZED_LIME else ERROR)
+        mockHomePing?.text = pingValueText.text
+        mockHomePing?.setTextColor(pingValueText.currentTextColor)
         if (::homeAntenna.isInitialized) {
             homeAntenna.bind(ping?.toInt(), fa = appLanguagePreferenceStore.read() == AppLanguage.Persian)
         }
@@ -3691,6 +3704,7 @@ class MainActivity : Activity() {
             val tx = bytesPerSecond(txBytes, lastTransferTxBytes, elapsedMs)
             setSpeedText(downloadSpeedText, rx)
             setSpeedText(uploadSpeedText, tx)
+            mockHomeSpeed?.let { setSpeedText(it, rx) }
             renderTrafficBars(rx, tx)
         } else {
             if (sessionRxStartBytes < 0L) {
@@ -3708,8 +3722,12 @@ class MainActivity : Activity() {
             measureTunnelPingQuietly()
         }
         if (::downloadTotalText.isInitialized && sessionRxStartBytes >= 0L) {
-            downloadTotalText.text = SubscriptionUsagePolicy.formatBytes((rxBytes - sessionRxStartBytes).coerceAtLeast(0L))
-            uploadTotalText.text = SubscriptionUsagePolicy.formatBytes((txBytes - sessionTxStartBytes).coerceAtLeast(0L))
+            val dl = SubscriptionUsagePolicy.formatBytes((rxBytes - sessionRxStartBytes).coerceAtLeast(0L))
+            val ul = SubscriptionUsagePolicy.formatBytes((txBytes - sessionTxStartBytes).coerceAtLeast(0L))
+            downloadTotalText.text = dl
+            uploadTotalText.text = ul
+            mockHomeDl?.text = dl
+            mockHomeUl?.text = ul
         }
     }
 

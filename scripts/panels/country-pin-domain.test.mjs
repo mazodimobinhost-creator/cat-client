@@ -40,7 +40,7 @@ const req = (p, { method = 'GET', headers = {}, body } = {}) => {
   return worker.fetch(new Request('https://' + HOST + p, init), ENV, { waitUntil() {} });
 };
 
-check('panel version is 6.99.0', T.CAT_PANEL_VERSION === '6.99.0');
+check('panel version is 6.99.1', T.CAT_PANEL_VERSION === '6.99.1');
 
 {
   const st = T.normalizeSettings({
