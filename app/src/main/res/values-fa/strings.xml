@@ -915,7 +915,9 @@
     <string name="cloud_get_token_short">ساخت توکن</string>
 
     <!-- بروزرسانی پنل Cat از داخل اپ -->
-    <string name="cloud_update_panel">بروزرسانی پنل</string>
+    <string name="cloud_update_panel">آپدیت پنل</string>
+    <string name="cloud_panel_gmail">جیمیل ساخت: %1$s</string>
+    <string name="cloud_panel_gmail_unknown">جیمیل ساخت: هنوز روی این گوشی ذخیره نشده</string>
     <string name="cloud_pair">جفت‌شدن با این پنل</string>
     <string name="cloud_update_not_live">بروزرسانی پنل هنوز زنده نیست</string>
     <string name="cloud_update_live_ok">نسخهٔ زندهٔ /api/version برابر v%1$s است</string>

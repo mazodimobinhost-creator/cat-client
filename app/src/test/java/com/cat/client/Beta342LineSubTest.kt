@@ -11,13 +11,13 @@ class Beta342LineSubTest {
         val gradle = java.io.File("app/build.gradle.kts").takeIf { it.isFile }
             ?: java.io.File("build.gradle.kts")
         val g = gradle.readText()
-        assertTrue(g.contains("versionCode = 410"))
-        assertTrue(g.contains("1.10.0-beta343"))
+        assertTrue(g.contains("versionCode = 411"))
+        assertTrue(g.contains("1.10.0-beta344"))
         val w = listOf(
             java.io.File("app/src/main/assets/panels/catclient.worker.js"),
             java.io.File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.6'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.7'"))
         if (w.contains("lean single-file")) {
             assertTrue(w.contains("function lineSubClient"))
             assertTrue(w.contains("LINE_PROBE_ADDRS"))

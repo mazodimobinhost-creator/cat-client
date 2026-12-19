@@ -917,6 +917,8 @@
 
     <!-- Cat Panel in-app updates -->
     <string name="cloud_update_panel">Update panel</string>
+    <string name="cloud_panel_gmail">Gmail: %1$s</string>
+    <string name="cloud_panel_gmail_unknown">Gmail: not saved on this phone yet</string>
     <string name="cloud_pair">Pair with this panel</string>
     <string name="cloud_update_not_live">Panel update not live</string>
     <string name="cloud_update_live_ok">Live /api/version is v%1$s</string>

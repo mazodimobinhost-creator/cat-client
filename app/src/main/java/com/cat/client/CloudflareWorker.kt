@@ -774,6 +774,8 @@ object CloudflareWorker {
         val accountId: String?,
         val accountName: String?,
         val missingScopes: List<String>,
+        /** Cloudflare login email (usually Gmail) when User Details:Read is on the token. */
+        val email: String? = null,
     )
 
     data class DeploymentResult(
@@ -1011,8 +1013,23 @@ object CloudflareWorker {
         if (accounts.length() == 0) return@withContext CfTokenPermissions(false, null, null,
             listOf("account_access"))
         val first = accounts.getJSONObject(0)
-        CfTokenPermissions(true, first.getString("id"), first.optString("name", ""), emptyList())
+        CfTokenPermissions(
+            true,
+            first.getString("id"),
+            first.optString("name", ""),
+            emptyList(),
+            cfUserEmail(token).takeIf { it.isNotBlank() },
+        )
     }
+
+    /** Cloudflare account login (Gmail for most Iranian owners). Empty when the token cannot read /user. */
+    fun cfUserEmail(token: String): String = runCatching {
+        cfGet(token, "https://api.cloudflare.com/client/v4/user")
+            .optJSONObject("result")
+            ?.optString("email")
+            ?.trim()
+            .orEmpty()
+    }.getOrDefault("")
 
     suspend fun deployRawSource(
         context: Context,
@@ -1113,6 +1130,7 @@ object CloudflareWorker {
         val defaults = WorkerBindingSet.canonicalDefaults().plainTextVars
         val effectivePanelUser = panelUser.ifBlank { defaults["PANEL_USER"] ?: "admin" }
         val effectivePanelPassword = panelPassword.ifBlank { defaults["PANEL_PASSWORD"] ?: "admin" }
+        val createdEmail = cfUserEmail(token)
         val authBindings = JSONArray().apply {
             put(JSONObject().put("type", "plain_text").put("name", "OPEN_SUB").put("text", defaults["OPEN_SUB"] ?: "false"))
             // beta240: tunnels on — without it every VLESS/Trojan connection gets 403.
@@ -1127,6 +1145,9 @@ object CloudflareWorker {
             }
             if (workerName.isNotBlank()) {
                 put(JSONObject().put("type", "plain_text").put("name", "CF_WORKER_NAME").put("text", workerName))
+            }
+            if (createdEmail.isNotBlank()) {
+                put(JSONObject().put("type", "plain_text").put("name", "CF_ACCOUNT_EMAIL").put("text", createdEmail))
             }
         }
         val putResult = cfUploadWorker(token, uploadUrl, script, uuid, kvId, extraBindings = authBindings)
@@ -1166,7 +1187,7 @@ object CloudflareWorker {
         // Existing owner-selected paths remain supported by the Worker, but fresh
         // deployments keep a transparent panel URL.
         val stealthPath = ""
-        PanelDeploymentStore(context).rememberLast(workerUrl, uuid, stealthPath)
+        PanelDeploymentStore(context).rememberLast(workerUrl, uuid, stealthPath, createdEmail)
         if (token.isNotBlank()) {
             PanelDeploymentStore(context).rememberToken(workerUrl, token)
         }
@@ -1288,9 +1309,10 @@ object CloudflareWorker {
         // Carry every other readable binding through the re-upload. UUID and
         // CAT_KV are re-attached from known state above.
         val extras = JSONArray()
+        val liveEmail = cfUserEmail(token)
         existing?.forEach { binding ->
             val name = binding.optString("name")
-            if (name.isBlank() || name == "UUID" || name == "CAT_KV" || name == "CF_ACCOUNT_ID" || name == "CF_WORKER_NAME" || name == "CF_API_TOKEN") return@forEach
+            if (name.isBlank() || name == "UUID" || name == "CAT_KV" || name == "CF_ACCOUNT_ID" || name == "CF_WORKER_NAME" || name == "CF_API_TOKEN" || name == "CF_ACCOUNT_EMAIL") return@forEach
             when (binding.optString("type")) {
                 "plain_text", "secret_text" -> {
                     // Unreadable secrets ride on keep_secrets — sending an empty
@@ -1320,6 +1342,13 @@ object CloudflareWorker {
         }
         if (workerName.isNotBlank()) {
             extras.put(JSONObject().put("type", "plain_text").put("name", "CF_WORKER_NAME").put("text", workerName))
+        }
+        val boundEmail = liveEmail.ifBlank {
+            existing?.firstOrNull { it.optString("name") == "CF_ACCOUNT_EMAIL" }?.optString("text").orEmpty()
+        }
+        if (boundEmail.isNotBlank()) {
+            extras.put(JSONObject().put("type", "plain_text").put("name", "CF_ACCOUNT_EMAIL").put("text", boundEmail))
+            PanelDeploymentStore(context).rememberEmail(normalized, boundEmail)
         }
 
         val rollbackBytes = runCatching { builtInWorkerScript(context).toByteArray(Charsets.UTF_8) }
@@ -1355,7 +1384,7 @@ object CloudflareWorker {
         }
         val health = waitForPanel(normalized, uuid, subscriptionKeys(context, normalized, uuid))
         val verifiedOnline = health.online && (uuid.isBlank() || health.subOk)
-        PanelDeploymentStore(context).rememberLast(normalized, uuid)
+        PanelDeploymentStore(context).rememberLast(normalized, uuid, email = boundEmail)
         if (token.isNotBlank()) {
             PanelDeploymentStore(context).rememberToken(normalized, token)
         }
@@ -2113,6 +2142,8 @@ data class PanelDeploymentRecord(
     val uuid: String,
     val createdAt: Long,
     val path: String = "",
+    /** Cloudflare/Vercel login used when this panel was created (Gmail for most CF accounts). */
+    val createdEmail: String = "",
 ) {
     val panelUrl: String
         get() {
@@ -2152,26 +2183,26 @@ class PanelDeploymentStore(context: Context) {
         return fresh
     }
 
-    fun rememberLast(workerUrl: String, uuid: String, path: String = "") {
+    fun rememberLast(workerUrl: String, uuid: String, path: String = "", email: String = "") {
         val normalized = workerUrl.trimEnd('/')
         val pathKey = "path:" + normalized.lowercase(Locale.US)
+        val emailKey = "email:" + normalized.lowercase(Locale.US)
         // Blank path = don't touch it (worker self-updates must keep the hidden path).
+        val previous = deployments().firstOrNull { it.workerUrl.equals(normalized, ignoreCase = true) }
         val effectivePath = path.ifBlank { prefs.getString(pathKey, null).orEmpty() }
+        val effectiveEmail = email.trim().ifBlank { previous?.createdEmail.orEmpty() }
+            .ifBlank { prefs.getString(emailKey, null).orEmpty() }
         if (effectivePath.isNotBlank()) prefs.edit().putString(pathKey, effectivePath).apply()
+        if (effectiveEmail.isNotBlank()) prefs.edit().putString(emailKey, effectiveEmail).apply()
         val history = deployments()
-            .filterNot { it.workerUrl == normalized }
+            .filterNot { it.workerUrl.equals(normalized, ignoreCase = true) }
             .toMutableList()
-        history.add(0, PanelDeploymentRecord(normalized, uuid, System.currentTimeMillis(), effectivePath))
-        val encoded = JSONArray().apply {
-            history.take(8).forEach { item ->
-                put(JSONObject().put("url", item.workerUrl).put("uuid", item.uuid).put("createdAt", item.createdAt).put("path", item.path))
-            }
-        }
+        history.add(0, PanelDeploymentRecord(normalized, uuid, System.currentTimeMillis(), effectivePath, effectiveEmail))
         prefs.edit()
             .putString("uuid:" + normalized.lowercase(Locale.US), uuid)
             .putString("last_url", normalized)
             .putString("last_uuid", uuid)
-            .putString("history", encoded.toString())
+            .putString("history", encodeHistory(history))
             .apply()
     }
 
@@ -2185,7 +2216,10 @@ class PanelDeploymentStore(context: Context) {
                     val url = item.optString("url").trimEnd('/')
                     val uuid = item.optString("uuid")
                     if (url.isNotBlank() && uuid.isNotBlank()) {
-                        add(PanelDeploymentRecord(url, uuid, item.optLong("createdAt", 0L), item.optString("path")))
+                        val stored = item.optString("email").ifBlank {
+                            prefs.getString("email:" + url.lowercase(Locale.US), null).orEmpty()
+                        }
+                        add(PanelDeploymentRecord(url, uuid, item.optLong("createdAt", 0L), item.optString("path"), stored))
                     }
                 }
             }
@@ -2195,7 +2229,8 @@ class PanelDeploymentStore(context: Context) {
         val legacyUrl = prefs.getString("last_url", null)?.trimEnd('/').orEmpty()
         val legacyUuid = prefs.getString("last_uuid", null).orEmpty()
         return if (legacyUrl.isNotBlank() && legacyUuid.isNotBlank()) {
-            listOf(PanelDeploymentRecord(legacyUrl, legacyUuid, 0L))
+            val email = prefs.getString("email:" + legacyUrl.lowercase(Locale.US), null).orEmpty()
+            listOf(PanelDeploymentRecord(legacyUrl, legacyUuid, 0L, createdEmail = email))
         } else {
             emptyList()
         }
@@ -2221,6 +2256,37 @@ class PanelDeploymentStore(context: Context) {
         prefs.getString("token:" + workerUrl.trimEnd('/').lowercase(Locale.US), null)?.takeIf { it.isNotBlank() }
             ?: prefs.getString("last_token", null)?.takeIf { it.isNotBlank() }
 
+    fun emailFor(workerUrl: String): String {
+        val normalized = workerUrl.trimEnd('/')
+        return prefs.getString("email:" + normalized.lowercase(Locale.US), null)?.takeIf { it.isNotBlank() }
+            ?: deployments().firstOrNull { it.workerUrl.equals(normalized, ignoreCase = true) }?.createdEmail.orEmpty()
+    }
+
+    fun rememberEmail(workerUrl: String, email: String) {
+        val trimmed = email.trim()
+        if (trimmed.isBlank()) return
+        val normalized = workerUrl.trimEnd('/')
+        prefs.edit().putString("email:" + normalized.lowercase(Locale.US), trimmed).apply()
+        val history = deployments().map {
+            if (it.workerUrl.equals(normalized, ignoreCase = true)) it.copy(createdEmail = trimmed) else it
+        }
+        prefs.edit().putString("history", encodeHistory(history)).apply()
+    }
+
+    private fun encodeHistory(history: List<PanelDeploymentRecord>): String =
+        JSONArray().apply {
+            history.take(8).forEach { item ->
+                put(
+                    JSONObject()
+                        .put("url", item.workerUrl)
+                        .put("uuid", item.uuid)
+                        .put("createdAt", item.createdAt)
+                        .put("path", item.path)
+                        .put("email", item.createdEmail),
+                )
+            }
+        }.toString()
+
     fun rememberRollbackSummary(workerUrl: String, summary: String) {
         prefs.edit().putString("rollback:" + workerUrl.trimEnd('/').lowercase(Locale.US), summary).apply()
     }
@@ -2236,16 +2302,12 @@ class PanelDeploymentStore(context: Context) {
             .remove("uuid:$key")
             .remove("path:$key")
             .remove("token:$key")
+            .remove("email:$key")
             .putString(
                 "history",
-                JSONArray().apply {
-                    deployments()
-                        .filterNot { it.workerUrl.equals(normalized, ignoreCase = true) }
-                        .take(8)
-                        .forEach { item ->
-                            put(JSONObject().put("url", item.workerUrl).put("uuid", item.uuid).put("createdAt", item.createdAt).put("path", item.path))
-                        }
-                }.toString(),
+                encodeHistory(
+                    deployments().filterNot { it.workerUrl.equals(normalized, ignoreCase = true) },
+                ),
             )
             .apply()
     }

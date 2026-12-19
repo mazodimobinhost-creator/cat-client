@@ -1149,6 +1149,19 @@ internal fun MainActivity.renderCloudDeploymentHistory() {
         titleLine.addView(versionBadge, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         card.addView(titleLine, LinearLayout.LayoutParams(-1, -2))
 
+        val gmailLine = TextView(this).apply {
+            val mail = deployment.createdEmail.ifBlank { PanelDeploymentStore(this@renderCloudDeploymentHistory).emailFor(deployment.workerUrl) }
+            text = if (mail.isNotBlank()) getString(R.string.cloud_panel_gmail, mail) else getString(R.string.cloud_panel_gmail_unknown)
+            textSize = 11.5f
+            typeface = CatClientDataTypeface
+            setTextColor(TEXT_SECONDARY)
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_LTR
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.MIDDLE
+        }
+        card.addView(gmailLine, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+
         fun rowButton(labelText: CharSequence): MaterialButton = MaterialButton(this@renderCloudDeploymentHistory).apply {
             text = labelText
             setAllCaps(false)
@@ -1166,6 +1179,25 @@ internal fun MainActivity.renderCloudDeploymentHistory() {
             setTextColor(TEAL)
         }
 
+        val update = MaterialButton(this).apply {
+            text = getString(R.string.cloud_update_panel)
+            setAllCaps(false)
+            textSize = 13.5f
+            typeface = CatClientBodyBoldTypeface
+            minWidth = 0
+            minimumWidth = 0
+            minHeight = dp(44)
+            minimumHeight = dp(44)
+            insetTop = 0
+            insetBottom = 0
+            cornerRadius = dp(16)
+            backgroundTintList = ColorStateList.valueOf(TEAL)
+            strokeWidth = 0
+            setTextColor(Color.WHITE)
+            setOnClickListener { showPanelUpdateDialog(deployment) }
+        }
+        card.addView(update, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_LOCALE
@@ -1175,19 +1207,15 @@ internal fun MainActivity.renderCloudDeploymentHistory() {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(deployment.panelUrl))) }
             }
         }
-        val update = rowButton(getString(R.string.cloud_update_panel)).apply {
-            setOnClickListener { showPanelUpdateDialog(deployment) }
+        val pair = rowButton(getString(R.string.cloud_pair)).apply {
+            setOnClickListener { showPanelPairDialog(deployment) }
         }
         buttons.addView(open, LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = dp(8) })
-        buttons.addView(update, LinearLayout.LayoutParams(0, -2, 1f).apply {
+        buttons.addView(pair, LinearLayout.LayoutParams(0, -2, 1f).apply {
             topMargin = dp(8)
             marginStart = dp(8)
         })
         card.addView(buttons, LinearLayout.LayoutParams(-1, -2))
-        val pair = rowButton(getString(R.string.cloud_pair)).apply {
-            setOnClickListener { showPanelPairDialog(deployment) }
-        }
-        card.addView(pair, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         // «📊 وضعیت کامل»: everything the panel currently serves, fetched live
         val status = rowButton(getString(R.string.panel_status_btn)).apply {
             setOnClickListener { showPanelStatusDialog(deployment.workerUrl) }
@@ -1205,6 +1233,16 @@ internal fun MainActivity.renderCloudDeploymentHistory() {
             if (!liveDot.isAttachedToWindow) return@launch
             liveDot.text = PanelLiveDot.of(state)
             liveDot.contentDescription = PanelLiveDot.word(state, appLanguagePreferenceStore.read() == AppLanguage.Persian)
+        }
+        if (deployment.createdEmail.isBlank()) {
+            activityScope.launch {
+                val store = PanelDeploymentStore(this@renderCloudDeploymentHistory)
+                val token = store.tokenFor(deployment.workerUrl) ?: return@launch
+                val mail = withContext(Dispatchers.IO) { CloudflareWorker.cfUserEmail(token) }
+                if (mail.isBlank() || !gmailLine.isAttachedToWindow) return@launch
+                store.rememberEmail(deployment.workerUrl, mail)
+                gmailLine.text = getString(R.string.cloud_panel_gmail, mail)
+            }
         }
         // Live version check: deployed (/api/version) vs newest (release asset / bundle).
         activityScope.launch {
@@ -2769,7 +2807,9 @@ internal fun MainActivity.showCloudDeploymentDialog(result: CloudflareWorker.Dep
         panelVersion = result.panelVersion,
     )
     val kvLine = if (result.kvBound) getString(R.string.cloud_kv_bound) else getString(R.string.cloud_kv_missing)
-    val message = status + "\n" + kvLine + "\n\n" +
+    val gmail = PanelDeploymentStore(this).emailFor(result.workerUrl)
+    val gmailLine = if (gmail.isNotBlank()) getString(R.string.cloud_panel_gmail, gmail) + "\n" else ""
+    val message = status + "\n" + kvLine + "\n" + gmailLine + "\n" +
         getString(R.string.cloud_panel_url) + ":\n" + result.panelUrl + "\n\n" +
         getString(R.string.cloud_sub_label) + ":\n" + result.subscriptionUrl + "\n\n" +
         getString(R.string.cloud_uuid_is_password, result.uuid)

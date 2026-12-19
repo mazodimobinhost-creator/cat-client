@@ -4,6 +4,17 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta344] — 2026-12-19 (Panel 6.98.7)
+
+Owner: see the Gmail that created each panel; tap Update on that card.
+
+### Added
+- **Gmail on each panel card:** the Cloudflare login used at create is stored and shown (backfilled from the saved token for older panels). The panel About/overview row shows the same address when `CF_ACCOUNT_EMAIL` is bound.
+- **Manual update on each card:** full-width «آپدیت پنل» / Update panel, matching the Drive HTML cloud tab — still never asks for a Cloudflare token.
+
+### Changed
+- **Panel 6.98.7:** overview shows create-time Gmail when bound; ⚡ / app update still use the bound token.
+
 ## [1.10.0-beta343] — 2026-12-18 (Panel 6.98.6)
 
 Owner: panel updates itself. Never ask for a Cloudflare token again.
