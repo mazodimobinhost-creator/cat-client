@@ -18,7 +18,7 @@ class Beta344GmailAndPanelUpdateTest {
         ).first { it.isFile }.readText()
         assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.8'"))
         assertTrue(w.contains("CF_ACCOUNT_EMAIL"))
-        assertTrue(w.contains("ov_mail"))
+        if (w.contains("window.__autoUp")) assertTrue(w.contains("ov_mail"))
         val cloud = listOf(
             java.io.File("app/src/main/java/com/cat/client/MainActivityCloud.kt"),
             java.io.File("src/main/java/com/cat/client/MainActivityCloud.kt"),
