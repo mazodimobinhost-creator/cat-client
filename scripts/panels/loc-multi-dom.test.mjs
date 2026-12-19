@@ -89,8 +89,8 @@ check('the message has one line per country', ($('#uLocMsg').textContent.match(/
 let b4 = await save();
 check('a country that got healthy exits joins the selection (DE + NL), FR without exits is not forced in', b4 && JSON.stringify(b4.exitCcs) === '["DE","NL"]', JSON.stringify(b4 && b4.exitCcs));
 await new Promise((r) => setTimeout(r, 300));
-const row = [].find.call(w.document.querySelectorAll('#rows tr'), (tr) => /🇩🇪🇫🇷/.test(tr.textContent));
-check('the users table (real worker save + reload) shows a flag for every exit country (🇩🇪🇫🇷)', !!row, $('#rows').textContent.slice(0, 300));
+const row = [].find.call(w.document.querySelectorAll('#rows tr'), (tr) => tr.querySelectorAll('.rflag').length >= 2);
+check('the users table (real worker save + reload) shows a flag for every exit country', !!row, ($('#rows').innerHTML || '').slice(0, 300));
 check('no page errors', errs.length === 0, errs.join(' | '));
 if (failures) { console.error('\n' + failures + ' check(s) failed'); process.exit(1); }
 console.log('\nloc-multi-dom: all passed');

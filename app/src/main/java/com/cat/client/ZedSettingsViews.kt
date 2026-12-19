@@ -112,6 +112,7 @@ internal class DesignPreviewView(
             AppDesign.Pixel -> drawPixel(canvas, w, h)
             AppDesign.Portal -> drawPortal(canvas, w, h)
             AppDesign.Old -> drawOld(canvas, w, h)
+            AppDesign.Cat -> drawCat(canvas, w, h)
         }
     }
 
@@ -203,6 +204,29 @@ internal class DesignPreviewView(
         round(p + half + 5 * d, top, w - p, top + 26 * d, 7 * d, scheme.surfaceContainerHighest, canvas)
         round(p, top + 33 * d, w - p, top + 51 * d, 7 * d, scheme.primaryContainer, canvas)
         round(p, top + 58 * d, w - p, top + 76 * d, 9 * d, scheme.primary, canvas)
+    }
+
+    private fun drawCat(canvas: Canvas, w: Float, h: Float) {
+        val cx = w / 2f
+        val cy = h * 0.38f
+        val pathEye = Path()
+        val rw = w * 0.38f
+        val rh = h * 0.16f
+        pathEye.moveTo(cx - rw, cy)
+        pathEye.cubicTo(cx - rw * 0.45f, cy - rh * 1.6f, cx + rw * 0.45f, cy - rh * 1.7f, cx + rw, cy - rh * 0.2f)
+        pathEye.cubicTo(cx + rw * 0.4f, cy + rh * 1.5f, cx - rw * 0.4f, cy + rh * 1.6f, cx - rw, cy)
+        pathEye.close()
+        paint.shader = RadialGradient(cx, cy, rw, intArrayOf(scheme.primaryContainer, scheme.primary, scheme.tertiary), null, Shader.TileMode.CLAMP)
+        canvas.drawPath(pathEye, paint)
+        paint.shader = null
+        paint.color = Color.BLACK
+        canvas.drawOval(cx - 4 * d, cy - 10 * d, cx + 4 * d, cy + 12 * d, paint)
+        paint.color = Color.WHITE
+        canvas.drawCircle(cx - 5 * d, cy - 6 * d, 2.2f * d, paint)
+        val p = 10 * d
+        val top = cy + rh + 14 * d
+        round(p, top, w - p, top + 12 * d, 6 * d, scheme.surfaceContainerHigh, canvas)
+        round(p, top + 18 * d, w - p, top + 36 * d, 9 * d, scheme.primary, canvas)
     }
 }
 

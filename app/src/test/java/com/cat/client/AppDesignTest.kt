@@ -6,11 +6,13 @@ import org.junit.Test
 
 class AppDesignTest {
     @Test
-    fun designWireNamesRoundTripAndDefaultToPortal() {
+    fun designWireNamesRoundTripAndDefaultToCat() {
         AppDesign.entries.forEach { assertEquals(it, AppDesign.fromWireName(it.wireName)) }
-        assertEquals(AppDesign.Portal, AppDesign.fromWireName(null))
-        assertEquals(AppDesign.Portal, AppDesign.fromWireName("unknown"))
-        assertEquals(listOf("pixel", "portal", "old"), AppDesign.entries.map { it.wireName })
+        assertEquals(AppDesign.Cat, AppDesign.fromWireName(null))
+        assertEquals(AppDesign.Cat, AppDesign.fromWireName("unknown"))
+        assertEquals(listOf("pixel", "portal", "old", "cat"), AppDesign.entries.map { it.wireName })
+        assertEquals(true, AppDesign.Portal.isZed)
+        assertEquals(false, AppDesign.Cat.isZed)
     }
 
     @Test

@@ -100,8 +100,8 @@ console.log('\nHow-to-use — scan, then country, then ProxyIP/SOCKS\n');
     html.includes('id="swSniRot"') && html.includes('id="sniSpoofAdv"') && html.includes('id="sniSpoofExtra"')
     && html.indexOf('id="sniSpoofAdv"') < html.indexOf('id="swSniRot"')
     && html.indexOf('id="sniSpoofExtra"') < html.indexOf('name="extraSnis"'));
-  ok('user names in the list are prefixed with 🐈‍⬛',
-    html.includes('<div class="b">🐈‍⬛ \'+esc(u.name)') && html.includes('<span class="nm">🐈‍⬛ \'+esc(u.name)'));
+  ok('user names in the list use colour avatars (not the cat-emoji prefix)',
+    html.includes('userAv(u.name,u.id)') && html.includes('function userAv') && html.includes('class="uav"'));
 }
 
 console.log('\n' + (fail === 0 ? `how-to-use: ALL ${pass} PASSED` : `how-to-use: ${pass} passed, ${fail} FAILED`) + '\n');

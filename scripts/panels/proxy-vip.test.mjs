@@ -227,8 +227,8 @@ console.log('\nOutbound proxies / VIP (panel 6.67.5)\n');
     document.querySelectorAll('#vipList [data-vip]').length === 2 && document.querySelectorAll('#vipList > div').length === 3,
     'rows: ' + document.querySelectorAll('#vipList > div').length);
   ok('each row carries the country flag and the host:port',
-    /🇩🇪 DE/.test(document.querySelector('#vipList').textContent) && document.querySelector('#vipList').textContent.includes('10.0.0.1:1080'),
-    document.querySelector('#vipList').textContent.slice(0, 120));
+    !!document.querySelector('#vipList .rflag') && document.querySelector('#vipList').textContent.includes('DE') && document.querySelector('#vipList').textContent.includes('10.0.0.1:1080'),
+    document.querySelector('#vipList').innerHTML.slice(0, 180));
   {
     const rows = document.querySelectorAll('#vipList > div');
     const starred = Array.from(rows).filter((r) => /★/.test(r.textContent));

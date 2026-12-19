@@ -16,8 +16,8 @@ class Beta332EasyTapOperaVeepnTest {
     fun versionIsBeta332() {
         val gradle = listOf(File("app/build.gradle.kts"), File("build.gradle.kts"))
             .first { it.isFile }.readText()
-        assertTrue(gradle.contains("versionCode = 411"))
-        assertTrue(gradle.contains("1.10.0-beta344"))
+        assertTrue(gradle.contains("versionCode = 412"))
+        assertTrue(gradle.contains("1.10.0-beta345"))
     }
 
     @Test

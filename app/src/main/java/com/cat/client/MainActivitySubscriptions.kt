@@ -198,7 +198,7 @@ internal fun MainActivity.buildSubscriptionsScreen(): View {
                 null,
             )
             setOnClickListener { runPingAll(autoConnect = true) }
-            if (appDesign != AppDesign.Old) {
+            if (appDesign.isZed) {
                 // ZedSecure 3.1.6 Auto card: bolt on a cookie, tonal container
                 background = zedCardBackground(zedScheme.surfaceContainer, ripple = true)
                 addView(

@@ -10,13 +10,13 @@ class Beta344GmailAndPanelUpdateTest {
         val gradle = java.io.File("app/build.gradle.kts").takeIf { it.isFile }
             ?: java.io.File("build.gradle.kts")
         val g = gradle.readText()
-        assertTrue(g.contains("versionCode = 411"))
-        assertTrue(g.contains("1.10.0-beta344"))
+        assertTrue(g.contains("versionCode = 412"))
+        assertTrue(g.contains("1.10.0-beta345"))
         val w = listOf(
             java.io.File("app/src/main/assets/panels/catclient.worker.js"),
             java.io.File("src/main/assets/panels/catclient.worker.js"),
         ).first { it.isFile }.readText()
-        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.7'"))
+        assertTrue(w.contains("CAT_PANEL_VERSION = '6.98.8'"))
         assertTrue(w.contains("CF_ACCOUNT_EMAIL"))
         assertTrue(w.contains("ov_mail"))
         val cloud = listOf(

@@ -13,10 +13,14 @@ enum class AppDesign(val wireName: String, @StringRes val labelRes: Int) {
     Pixel("pixel", R.string.design_pixel),
     Portal("portal", R.string.design_portal),
     Old("old", R.string.design_old),
+    Cat("cat", R.string.design_cat),
     ;
 
+    /** Pixel / Portal keep the ZedSecure stage. Cat / Old use the mock home (eye or blob). */
+    val isZed: Boolean get() = this == Pixel || this == Portal
+
     companion object {
-        fun fromWireName(value: String?): AppDesign = entries.firstOrNull { it.wireName == value } ?: Portal
+        fun fromWireName(value: String?): AppDesign = entries.firstOrNull { it.wireName == value } ?: Cat
     }
 }
 

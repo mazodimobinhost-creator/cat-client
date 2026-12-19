@@ -4,6 +4,18 @@ All notable changes to Cat Client are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.10.0-beta345] — 2026-12-19 (Panel 6.98.8)
+
+Mock look: SVG flags, user avatars, cat-eye connect.
+
+### Added
+- **Panel SVG flags:** circular `.rflag` marks (IR uses the cat, not a sun-lion); scan/loc/VIP/users use them instead of emoji chips.
+- **User avatars:** hashed-colour initials on user rows, cards, dashboard and the public user page.
+- **Cat-eye home:** new App design «Cat eye» (default) — almond connect control from the Drive mock. Pixel / Portal / Old stay available.
+
+### Changed
+- **Panel 6.98.8:** glass nav icons (Kubai-style chips) and a small IP radar next to current location.
+
 ## [1.10.0-beta344] — 2026-12-19 (Panel 6.98.7)
 
 Owner: see the Gmail that created each panel; tap Update on that card.

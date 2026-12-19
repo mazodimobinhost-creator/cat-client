@@ -374,7 +374,8 @@ class MainActivity : Activity() {
     internal lateinit var serversCountText: TextView
     internal lateinit var heroStateText: TextView
     private var lastShownConnectionFault: String? = null
-    /** ZedSecure 3.1.6 App design (Pixel / Portal / Old) and Material 3 roles derived from the palette. */
+    internal var catEyeView: CatEyeView? = null
+    /** ZedSecure 3.1.6 App design (Pixel / Portal / Old / Cat) and Material 3 roles derived from the palette. */
     internal val appDesign: AppDesign by lazy { AppDesignPreferenceStore(this).design() }
     internal val zedScheme: ZedScheme by lazy { ZedScheme.from(palette) }
     internal var portalView: ZedPortalView? = null
@@ -947,7 +948,7 @@ class MainActivity : Activity() {
     private fun dockPillBackground(selected: Boolean): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = dp(24).toFloat()
-        if (selected && appDesign != AppDesign.Old) {
+        if (selected && appDesign.isZed) {
             setColor(palette.teal)
         } else if (selected) {
             // iOS-flavored capsule: accent gradient instead of a flat fill
@@ -1551,7 +1552,7 @@ class MainActivity : Activity() {
     /** Big value · small unit, as in ZedSecure's flow meter (Pixel/Portal designs). */
     internal fun setSpeedText(view: TextView, bytesPerSecond: Long) {
         val raw = formatTransferSpeed(bytesPerSecond)
-        if (appDesign == AppDesign.Old) {
+        if (!appDesign.isZed) {
             view.text = raw
             return
         }
@@ -1573,7 +1574,7 @@ class MainActivity : Activity() {
 
     /** Mirrors the VPN state into the Pixel/Portal home (title tint, Pixel card tone, connect hint). */
     private fun applyZedHomeState(state: VpnState) {
-        if (appDesign == AppDesign.Old || !::heroStateText.isInitialized) return
+        if (!appDesign.isZed || !::heroStateText.isInitialized) return
         val s = zedScheme
         val live = state == VpnState.Started
         homeHintText?.visibility = if (state == VpnState.Stopped) View.VISIBLE else View.GONE
@@ -1602,6 +1603,7 @@ class MainActivity : Activity() {
                 )
                 homeHintText?.setTextColor(s.primary)
             }
+            AppDesign.Cat, AppDesign.Old -> Unit
             AppDesign.Portal -> {
                 title.setTextColor(if (state is VpnState.Error) s.error else s.onSurface)
                 if (live) {
@@ -1618,7 +1620,6 @@ class MainActivity : Activity() {
                     title.invalidate()
                 }
             }
-            AppDesign.Old -> Unit
         }
     }
 
@@ -3282,6 +3283,7 @@ class MainActivity : Activity() {
             AppDesign.Old -> if (::connectionBlob.isInitialized) {
                 connectionBlob.visibility = if (show) View.INVISIBLE else View.VISIBLE
             }
+            AppDesign.Cat -> catEyeView?.visibility = if (show) View.INVISIBLE else View.VISIBLE
         }
         if (::heroPingAction.isInitialized) {
             heroPingAction.visibility = if (buttonModel.state == VpnState.Started) View.VISIBLE else View.GONE
@@ -3436,6 +3438,7 @@ class MainActivity : Activity() {
             connectionBlob.setVpnState(state)
             if (state != VpnState.Started) connectionBlob.setCenterText("C")
         }
+        catEyeView?.setVpnState(state)
         if (::heroStateText.isInitialized) {
             if (state is VpnState.Error && state.message.isNotBlank()) {
                 val fault = ConnectionFaultExplainer.explain(state.message)
@@ -3719,6 +3722,10 @@ class MainActivity : Activity() {
         // Zed HomeFabCluster: anchored at the blob's lower-right, running down past the state label.
         heroClusterParams?.topMargin = target / 2 + blob / 2 - dp(32)
         connectionBlob.layoutParams = (connectionBlob.layoutParams as FrameLayout.LayoutParams).apply { width = blob; height = blob }
+        catEyeView?.layoutParams = (catEyeView?.layoutParams as? FrameLayout.LayoutParams)?.apply {
+            width = blob
+            height = (blob * 176 / 250).coerceAtLeast(dp(120))
+        }
         if (::connectionPathStage.isInitialized) {
             val pathH = (target - dp(52)).coerceIn(dp(180), dp(340))
             connectionPathStage.layoutParams = (connectionPathStage.layoutParams as FrameLayout.LayoutParams).apply {
@@ -3747,7 +3754,7 @@ class MainActivity : Activity() {
 
     /** Zed paints the Home gradient edge to edge — behind the status bar and under the floating dock. */
     private fun syncShellBackdrop() {
-        if (appDesign != AppDesign.Old) {
+        if (appDesign.isZed) {
             // Pixel/Portal keep a calm, flat page — the stage itself carries the colour.
             homeBackdrop?.background = null
             liveBackdrop?.stop()

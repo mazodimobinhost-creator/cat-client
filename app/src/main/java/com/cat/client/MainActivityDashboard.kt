@@ -595,6 +595,17 @@ internal fun MainActivity.buildDashboard(): View {
             true
         }
     }
+    val catEye = CatEyeView(this).apply {
+        contentDescription = getString(R.string.connect_action_connect)
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { handleButtonClick() }
+        setOnLongClickListener {
+            copyDiagnosticsToClipboard()
+            true
+        }
+    }
+    catEyeView = catEye
     heroStateText = TextView(this).apply {
         gravity = Gravity.CENTER
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
@@ -769,6 +780,16 @@ internal fun MainActivity.buildDashboard(): View {
             })
         }
         AppDesign.Old -> Unit
+        AppDesign.Cat -> {
+            connectionBlob.visibility = View.GONE
+            heroFrame.addView(
+                catEye,
+                FrameLayout.LayoutParams(dp(250), dp(176)).apply {
+                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                    topMargin = dp(28)
+                },
+            )
+        }
     }
     heroFrame.bringChildToFront(connectionPathStage)
     heroFrame.bringChildToFront(heroCluster)
@@ -780,7 +801,7 @@ internal fun MainActivity.buildDashboard(): View {
         val heroHeight = when (appDesign) {
             AppDesign.Portal -> dp(450)
             AppDesign.Pixel -> dp(430)
-            AppDesign.Old -> dp(350)
+            AppDesign.Old, AppDesign.Cat -> dp(350)
         }
         addView(heroFrame, LinearLayout.LayoutParams(-1, heroHeight))
         if (appDesign == AppDesign.Portal) {
@@ -817,8 +838,13 @@ internal fun MainActivity.buildDashboard(): View {
         isClickable = true
         isFocusable = true
         setOnClickListener { refreshDashboardIp() }
-        homeFlagBadge = FlagBadgeView(this@buildDashboard).apply { fallbackColor = palette.surfaceElevated2 }
-        addView(homeFlagBadge, LinearLayout.LayoutParams(dp(42), dp(30)).apply { marginEnd = dp(12) })
+        homeFlagBadge = FlagBadgeView(this@buildDashboard).apply {
+            fallbackColor = palette.surfaceElevated2
+            circle = true
+            ringWidthDp = 1.5f
+            ringColor = withAlpha(TEAL, 140)
+        }
+        addView(homeFlagBadge, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(12) })
         addView(
             LinearLayout(this@buildDashboard).apply {
                 orientation = LinearLayout.VERTICAL
@@ -921,7 +947,7 @@ internal fun MainActivity.buildDashboard(): View {
     uploadBarFill = barFill(palette.secondary)
     downloadTotalText = totalText()
     uploadTotalText = totalText()
-    val trafficRow = if (appDesign != AppDesign.Old) buildFlowMeterRow() else LinearLayout(this).apply {
+    val trafficRow = if (appDesign.isZed) buildFlowMeterRow() else LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         addView(
@@ -1048,7 +1074,7 @@ internal fun MainActivity.buildDashboard(): View {
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         textDirection = View.TEXT_DIRECTION_FIRST_STRONG
     }
-    val activeConfigCard = if (appDesign != AppDesign.Old) buildZedTicket() else LinearLayout(this).apply {
+    val activeConfigCard = if (appDesign.isZed) buildZedTicket() else LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.CENTER_VERTICAL
@@ -1139,7 +1165,7 @@ internal fun MainActivity.buildDashboard(): View {
                 addView(trafficRow, contentParams(dp(3)))
             }
         }
-        AppDesign.Old -> dashboardContent.apply {
+        AppDesign.Old, AppDesign.Cat -> dashboardContent.apply {
             addView(headerBlock, contentParams(dp(12)))
             addView(locationPill, contentParams(dp(14)))
             addView(signalSection, contentParams(dp(4)))

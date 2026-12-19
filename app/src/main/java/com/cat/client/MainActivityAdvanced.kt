@@ -130,15 +130,25 @@ internal fun MainActivity.buildInterfaceDesignBlock(): LinearLayout {
     // ---- App design
     val current = designStore.design()
     val designRow = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
+        orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
-        AppDesign.entries.forEachIndexed { index, design ->
+        AppDesign.entries.toList().chunked(2).forEachIndexed { rowIndex, pair ->
             addView(
-                zedPickTile(DesignPreviewView(this@buildInterfaceDesignBlock, design, s), getString(design.labelRes), design == current, BACKGROUND, 176) {
-                    designStore.saveDesign(design)
-                    recreate()
+                LinearLayout(this@buildInterfaceDesignBlock).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+                    pair.forEachIndexed { index, design ->
+                        addView(
+                            zedPickTile(DesignPreviewView(this@buildInterfaceDesignBlock, design, s), getString(design.labelRes), design == current, BACKGROUND, 176) {
+                                designStore.saveDesign(design)
+                                recreate()
+                            },
+                            LinearLayout.LayoutParams(0, -2, 1f).apply { if (index > 0) marginStart = dp(8) },
+                        )
+                    }
+                    if (pair.size == 1) addView(View(this@buildInterfaceDesignBlock), LinearLayout.LayoutParams(0, -2, 1f))
                 },
-                LinearLayout.LayoutParams(0, -2, 1f).apply { if (index > 0) marginStart = dp(8) },
+                LinearLayout.LayoutParams(-1, -2).apply { if (rowIndex > 0) topMargin = dp(8) },
             )
         }
     }
@@ -1959,7 +1969,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
         layoutDirection = View.LAYOUT_DIRECTION_LOCALE
         maxWidthPx = dp(520)
         setPadding(dp(24), dp(34), dp(24), dp(104))
-        if (appDesign != AppDesign.Old) {
+        if (appDesign.isZed) {
             setPadding(dp(16), dp(20), dp(16), dp(104))
             addView(
                 zedPageHero(
@@ -1979,7 +1989,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
                 includeFontPadding = false
             },
         )
-        if (appDesign == AppDesign.Old) addView(
+        if (!appDesign.isZed) addView(
             TextView(this@buildAdvancedScreen).apply {
                 setText(R.string.settings_categories_description)
                 textSize = 14f
@@ -2083,7 +2093,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
             showCategory(titleRes, content)
             onOpen?.invoke()
         }
-        if (appDesign != AppDesign.Old) {
+        if (appDesign.isZed) {
             data class ZedSpec(val group: LinearLayout, val shape: ZedShape, val hue: Float, val icon: Int)
             val spec = when (titleRes) {
                 R.string.settings_category_appearance -> ZedSpec(zedPersonalizeGroup, ZedShape.Flower, 255f, R.drawable.ic_zed_palette)
@@ -2251,7 +2261,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
         R.string.settings_category_system_detail,
         systemSettings,
     )
-    if (appDesign == AppDesign.Old) categoriesPanel.addView(
+    if (!appDesign.isZed) categoriesPanel.addView(
         MaterialButton(this).apply {
             setText(R.string.settings_reset)
             setAllCaps(false)
@@ -2271,7 +2281,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
         },
         LinearLayout.LayoutParams(-1, dp(64)),
     )
-    if (appDesign == AppDesign.Old) categoriesPanel.addView(
+    if (!appDesign.isZed) categoriesPanel.addView(
         View(this).apply { setBackgroundColor(withAlpha(OUTLINE, 150)) },
         LinearLayout.LayoutParams(-1, dp(1)).apply {
             marginStart = dp(16)
@@ -2295,7 +2305,7 @@ internal fun MainActivity.buildAdvancedScreen(): View {
         badge = updateSettingsBadge,
     )
     indexBody.addView(featureFinderBar(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-    if (appDesign == AppDesign.Old) {
+    if (!appDesign.isZed) {
         indexBody.addView(
             categoriesPanel,
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) },
